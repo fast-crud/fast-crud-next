@@ -11,7 +11,7 @@
         >
           <span class="fn-select-tag-label" :title="item.label">{{ item.label }}</span>
           <button v-if="!disabled && !item.disabled" type="button" class="fn-select-remove" tabindex="-1" :aria-label="'移除 ' + item.label" :title="'移除 ' + item.label" @mousedown.prevent @click.stop="remove(item.value)">
-            <X :size="12" aria-hidden="true" />
+            <X width="1em" height="1em" aria-hidden="true" />
           </button>
         </FnTag>
         <template v-if="singleLine">
@@ -41,16 +41,16 @@
     </div>
     <div class="fn-select-actions">
       <button v-if="clearable && canClear && !disabled" type="button" class="fn-select-action fn-select-clear" tabindex="-1" aria-label="清空选择" title="清空选择" @mousedown.prevent @click.stop="clear">
-        <X :size="14" aria-hidden="true" />
+        <X width="1em" height="1em" aria-hidden="true" />
       </button>
       <button type="button" class="fn-select-action fn-select-toggle" tabindex="-1" :disabled="disabled" :aria-label="open ? '收起选项' : '展开选项'" @mousedown.prevent @click.stop="toggle">
-        <ChevronDown :size="14" aria-hidden="true" />
+        <ChevronDown width="1em" height="1em" aria-hidden="true" />
       </button>
     </div>
   </div>
   <Teleport to="body">
     <Transition name="fn-select-panel">
-    <div v-if="open" ref="panel" class="fn-select-panel" :style="panelStyle">
+    <div v-if="open" ref="panel" class="fn-select-panel" :style="[panelStyle, crudFontSizeStyle]">
       <div :id="listId" role="listbox" :aria-label="String($attrs['aria-label'] || label || fieldLabel || placeholder)" :aria-labelledby="$attrs['aria-labelledby'] as string | undefined" :aria-multiselectable="multiple || undefined">
         <div
           v-for="(option, index) in filteredOptions"
@@ -66,7 +66,7 @@
           @click="choose(option)"
         >
           <span :title="option.label">{{ option.label }}</span>
-          <Check v-if="selectedValues.includes(option.value)" :size="15" aria-hidden="true" />
+          <Check v-if="selectedValues.includes(option.value)" width="1em" height="1em" aria-hidden="true" />
         </div>
       </div>
       <div v-if="filteredOptions.length === 0" class="fn-select-empty" role="status">无匹配选项</div>
@@ -79,6 +79,7 @@
 import { Check, ChevronDown, X } from "@lucide/vue";
 import { computed, inject, nextTick, ref, useAttrs, useId, watch, type CSSProperties, type StyleValue } from "vue";
 import { fnFieldLabelKey } from "../render/context.ts";
+import { fnCrudFontSizeKey } from "../provider/context";
 import FnTag from "../tag/fn-tag.vue";
 import { countVisibleTags } from "./select-tag-layout";
 import type { FnOptionValue, FnSelectOption } from "./types";
@@ -99,6 +100,11 @@ const emit = defineEmits<{ "update:modelValue": [value: FnOptionValue | FnOption
 
 const attrs = useAttrs();
 const fieldLabel = inject(fnFieldLabelKey, undefined);
+const crudFontSize = inject(fnCrudFontSizeKey, undefined);
+const crudFontSizeStyle = computed<CSSProperties | undefined>(() => crudFontSize ? ({
+  "--fn-crud-font-size": `${crudFontSize.value}px`,
+  "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+} as CSSProperties) : undefined);
 const field = ref<HTMLElement>();
 const content = ref<HTMLElement>();
 const inputProbe = ref<HTMLElement>();
@@ -366,7 +372,8 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
   align-items: center;
   box-sizing: border-box;
   min-width: 0;
-  width: 100%;
+  width: var(--fn-select-width, 100%);
+  max-width: 100%;
   min-height: var(--fn-control-height, 32px);
   padding: 2px 4px 2px 8px;
   gap: 2px;
@@ -460,7 +467,7 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
     border-radius: 4px;
     background: var(--fn-color-fill-alter, #f5f7fa);
     color: var(--fn-color-text-secondary, #536176);
-    font-size: 12px;
+    font-size: var(--fn-crud-font-size, 12px);
     font-variant-numeric: tabular-nums;
     line-height: 20px;
     white-space: nowrap;
@@ -517,7 +524,7 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
   color: var(--fn-color-text, #344054);
   background: var(--fn-color-bg-elevated, #fff);
   box-shadow: 0 4px 8px rgba(16, 24, 40, 0.08), 0 12px 28px rgba(16, 24, 40, 0.12);
-  font-size: 14px;
+  font-size: var(--fn-crud-font-size, 14px);
 
   .fn-select-option {
     display: flex;

@@ -45,6 +45,8 @@
 - 优先复用现有 Fn 组件和原生 HTML 控件，不为基础交互引入 UI 框架。
 - 读取或写入对象嵌套路径时优先使用 `lodash-es/get` 和 `lodash-es/set`，不要手写 `split('.')` 配合循环或 `reduce` 遍历路径；普通记录键、配置键和数组索引访问不属于路径操作，不需要强行替换。
 - 组件库已有图标使用 `@lucide/vue`。
+- FnCrud 和 Admin 的常规操作图标统一使用 `1em × 1em`，随所在控件的字号缩放。优先复用 `FnIcon` 的默认尺寸，直接使用 Lucide 图标时设置 `width="1em"` 和 `height="1em"`。消息和通知的状态图标可使用相对字号放大，复选框的对钩和半选横线按方框尺寸等比缩放。
+- 对宽度、间距等内容或容器自适应布局，优先使用 CSS 内在尺寸（max-content、fit-content、field-sizing: content 等）实现。除非 CSS 无法表达目标行为，否则不得在脚本中测量内容或计算后写入样式尺寸。
 - 所有 Vue 组件样式统一使用 `<style lang="less">`，并用 Less 大括号嵌套结构编写；默认不使用 `scoped`。选择器应尽量嵌套在组件名对应的根 class 下，避免无根 class 的全局规则；Teleport/Portal、Transition 状态等根节点外渲染的内容，可使用有明确组件前缀的独立根 class。确需使用 `scoped` 时应说明原因；可复用组件需要保留日间和夜间主题表现。
 - CRUD state 使用单一数据源。通过 `reactive<FnCrudState>()` 创建 state，调用 `useFnCrud({ state })` 初始化，并将同一份 state 通过 `v-bind` 传给 FnCrud。可按需传入 `crudRef`。
 - `useFnCrud` 将合并后的配置写入并返回同一份响应式 state。FnCrud 在内部为各内置子组件分别计算 props，再通过 `v-bind` 传给对应子组件。除控制显隐所需的 `v-if` 等条件外，子组件配置应集中在对应的 `xxxProps` 中。

@@ -18,7 +18,7 @@
                   </template>
                 </span>
                 <span v-if="column.sortable === true || column.filter" class="fn-table-heading-actions">
-                  <ArrowDown v-if="column.sortable === true" class="fn-table-sort-indicator" :size="14"
+                  <ArrowDown v-if="column.sortable === true" class="fn-table-sort-indicator" width="1em" height="1em"
                     :stroke-width="1.5" aria-hidden="true" />
                   <FnTableHeaderFilter v-if="column.filter" :options="column.filter.options"
                     :value="filterValues?.[column.key]" :title="column.title ?? column.key"
@@ -358,8 +358,7 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
         line-height: 1;
 
         .fn-table-checkbox,
-        .fn-radio-control,
-        .fn-checkbox-control {
+        .fn-radio-control {
           display: block;
           margin: 0 auto;
           vertical-align: middle;

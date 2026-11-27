@@ -16,7 +16,7 @@ const state = reactive<FnCrudState<ComponentDemoRow>>({
     scopeDisabled: { key: "scopeDisabled", title: "禁用选项", type: "dict-select", dict: disabledScopeDict, cell: { width: 140 }, form: { value: "预发布" } },
   },
   request,
-  search: { columns: { scope: { component: { placeholder: "请选择环境" } }, scopeMultiple: { component: { multiple: true, placeholder: "筛选多个环境" } } } },
+  search: { columns: { scope: { component: {  } }, scopeMultiple: { component: { multiple: true } } } },
 });
 useFnCrud({ state });
 </script>

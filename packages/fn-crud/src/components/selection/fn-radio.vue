@@ -78,7 +78,7 @@ function change(event: Event): void {
 
     &::after {
       position: absolute;
-      inset: 3px;
+      inset: 4px;
       border-radius: 50%;
       background: var(--fn-color-primary, #1677ff);
       content: "";

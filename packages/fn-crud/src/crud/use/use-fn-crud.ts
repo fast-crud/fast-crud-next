@@ -37,6 +37,7 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
       [FN_CRUD_BLANK_COLUMN_KEY]: {
         key: FN_CRUD_BLANK_COLUMN_KEY,
         title: "",
+        form:{show:false},
         cell: { width: "auto", order: state.rowHandle?.order ?? Infinity, resizable: false, setting: { show: false },render: () => null },
       },
     },
@@ -80,15 +81,15 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
       show: true,
       fixed: "left",
     },
+    size: 13,
+    "onUpdate:density": density => {
+      state.density = density;
+    },
+    "onUpdate:size": size => {
+      state.size = size;
+    },
     table: {
       show: true,
-      size: 13,
-      "onUpdate:density": density => {
-        state.table!.density = density;
-      },
-      "onUpdate:size": size => {
-        state.table!.size = size;
-      },
     },
     pagination: {
       show: true,
@@ -100,20 +101,19 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
       },
     },
   } satisfies Omit<Partial<FnCrudOptions<Row>>, "actionbar" | "form"> & Record<"actionbar" | "form", unknown>;
-  const commonTableOptions = commonOptions.table || {};
   const commonPaginationOptions = commonOptions.pagination || {};
-  const localDensity = state.table["onUpdate:density"];
-  const localSize = state.table["onUpdate:size"];
+  const localDensity = state["onUpdate:density"];
+  const localSize = state["onUpdate:size"];
   const localCurrent = state.pagination["onUpdate:current"];
   const localPageSize = state.pagination["onUpdate:pageSize"];
   const localSelectionChange = state.rowSelect.onChange;
-  state.table["onUpdate:density"] = density => {
-    state.table!.density = density;
-    (localDensity || commonTableOptions["onUpdate:density"])?.(density);
+  state["onUpdate:density"] = density => {
+    state.density = density;
+    (localDensity || commonOptions["onUpdate:density"])?.(density);
   };
-  state.table["onUpdate:size"] = size => {
-    state.table!.size = size;
-    (localSize || commonTableOptions["onUpdate:size"])?.(size);
+  state["onUpdate:size"] = size => {
+    state.size = size;
+    (localSize || commonOptions["onUpdate:size"])?.(size);
   };
   state.pagination["onUpdate:current"] = current => {
     state.pagination!.current = current;
@@ -128,9 +128,9 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
     (localSelectionChange || commonOptions.rowSelect?.onChange)?.([...selectedRowKeys]);
   };
   state.onToggleDensity = () => {
-    const currentDensity = state.table?.density || "comfort";
+    const currentDensity = state.density || "comfort";
     const nextDensity = currentDensity === "comfort" ? "compact" : "comfort";
-    state.table?.["onUpdate:density"]?.(nextDensity);
+    state["onUpdate:density"]?.(nextDensity);
   };
   // Resolve configuration overrides before Vue unwraps the default text refs.
   return merge(state, merge({}, defaultCrudOptions, commonOptions, toRaw(state)));

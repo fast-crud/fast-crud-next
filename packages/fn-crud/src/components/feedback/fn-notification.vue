@@ -2,7 +2,7 @@
   <TransitionGroup name="fn-feedback" tag="div" class="fn-notification fn-feedback-stack" aria-live="polite">
     <div v-for="item in items" :key="item.id" class="fn-feedback-entry">
       <div class="fn-notification-item">
-        <FnFeedbackIcon :type="item.type" :size="24" />
+        <FnFeedbackIcon :type="item.type" size="1.5em" />
         <div class="fn-notification-item__content">
           <div class="fn-notification-item__message">{{ item.message }}</div>
           <div v-if="item.description" class="fn-notification-item__description">{{ item.description }}</div>
@@ -13,7 +13,7 @@
           :aria-label="fnCrudContext.t('fnCrud.components.closeNotification')"
           @click="emit('dismiss', item.id)"
         >
-          <X :size="16" aria-hidden="true" />
+          <X width="1em" height="1em" aria-hidden="true" />
         </button>
       </div>
     </div>

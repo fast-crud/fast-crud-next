@@ -1,7 +1,7 @@
 <template>
   <component
     :is="icons[type] ?? icons.info"
-    :size="size"
+    :width="size" :height="size"
     class="fn-feedback-icon"
     :class="`fn-feedback-icon--${type}`"
     aria-hidden="true"
@@ -12,7 +12,7 @@
 import { CircleAlert, CircleCheck, CircleX, Info, LoaderCircle } from "@lucide/vue";
 import type { FnFeedbackItem } from "./fn-feedback.ts";
 
-defineProps<{ type: FnFeedbackItem["type"]; size: number }>();
+defineProps<{ type: FnFeedbackItem["type"]; size: string }>();
 
 const icons = {
   info: Info,

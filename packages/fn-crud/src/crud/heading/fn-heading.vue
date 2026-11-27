@@ -29,12 +29,12 @@ defineProps<{
   margin : 10px 0;
   h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: 1.3846em;
   }
   p {
     margin: 0;
     color: #8490a3;
-    font-size: 13px;
+    font-size: inherit;
   }
   .dark & p {
     color: rgba(255, 255, 255, 0.55);

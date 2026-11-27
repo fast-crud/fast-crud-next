@@ -2,7 +2,7 @@
   <FnPopover v-model:open="open" :label="label">
     <template #default="{ attrs }">
       <button v-bind="attrs" type="button" class="fn-table-header-filter" :class="{ 'is-active': values.length > 0 }" :aria-label="label" @click.stop="open = !open">
-        <ListFilter :size="14" aria-hidden="true" />
+        <ListFilter width="1em" height="1em" aria-hidden="true" />
       </button>
     </template>
     <template #content="{ close }">

@@ -7,12 +7,12 @@
       aria-haspopup="menu"
       @click="toggleMenu"
     >
-      <ChevronDown :size="14" />
+      <ChevronDown width="1em" height="1em" />
     </FnButtonBase>
     <Teleport to="body">
       <div v-if="menuOpen" class="fn-button-menu-mask" aria-hidden="true" @click="closeMenu"></div>
       <Transition name="fn-button-menu">
-        <div v-if="menuOpen" ref="menuRef" class="fn-button-menu" :style="menuStyle" role="menu">
+        <div v-if="menuOpen" ref="menuRef" class="fn-button-menu" :style="[menuStyle, crudFontSizeStyle]" role="menu">
           <button v-for="item in visibleItems" :key="item.key" class="fn-button-menu-item" :class="{ danger: item.danger }" type="button" role="menuitem" :disabled="item.disabled" @click="handleMenuClick(item)">
             {{ item.label }}
           </button>
@@ -24,13 +24,19 @@
 
 <script setup lang="ts">
 import { ChevronDown } from "@lucide/vue";
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, toValue, watch, type CSSProperties } from "vue";
+import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, ref, toValue, watch, type CSSProperties } from "vue";
 import FnButtonBase from "./fn-button-base.vue";
 import type { FnButtonItem, FnDropdownButtonProps } from "./types";
+import { fnCrudFontSizeKey } from "../provider/context";
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<FnDropdownButtonProps<void>>(), { type: "primary", shape: "default", loading: false, disabled: false, danger: false });
 const emit = defineEmits<{ select: [key: string] }>();
+const crudFontSize = inject(fnCrudFontSizeKey, undefined);
+const crudFontSizeStyle = computed<CSSProperties | undefined>(() => crudFontSize ? ({
+  "--fn-crud-font-size": `${crudFontSize.value}px`,
+  "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+} as CSSProperties) : undefined);
 const buttonComponentRef = ref<{ getElement: () => HTMLElement | undefined }>();
 const visibleItems = computed(() => (props.items || []).filter(item => item.show !== false));
 const menuOpen = ref(false);
@@ -122,6 +128,7 @@ function handleMenuClick(item: FnButtonItem<void>): void {
   border-radius: 7px;
   background: #fff;
   box-shadow: 0 8px 24px rgba(16, 24, 40, 0.14);
+  font-size: var(--fn-crud-font-size, inherit);
 }
 .fn-button-menu-mask {
   position: fixed;

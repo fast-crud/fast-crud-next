@@ -4,14 +4,14 @@
 
 优先用 `columns[key].search`。如果搜索项没有对应的表格字段，可写在 `search.columns[key]`。两处配置同名字段时，`search.columns[key]` 覆盖列的搜索配置。
 
-Fn 搜索控件默认用字段标题作为可访问名称。搜索项可通过 `title` 设置专用名称，独立搜索项也使用该属性命名。省略搜索项的 `component.name` 时，使用 `FnInput`。
+Fn 搜索控件默认用字段标题作为可访问名称。搜索项可通过 `title` 设置专用名称，独立搜索项也使用该属性命名。缺省时，搜索组件的 placeholder 使用搜索项 title，显式配置的 placeholder 优先。省略搜索项的 `component.name` 时，使用 `FnInput`。
 
 | 路径 | 类型或默认行为 | 用途 |
 | --- | --- | --- |
 | `search.show` | 默认显示 | 控制整条搜索区域。 |
 | `columns[key].search.show` | 默认显示 | 控制该搜索字段。 |
 | `columns[key].search.order` | `number`，默认 `0` | 按升序排列。 |
-| `columns[key].search.width` | `number \| string` | 数字转换为 px，也可以使用 CSS 长度。 |
+| `columns[key].search.width` | `number \| string`，数字转换为 px，也可以使用 CSS 长度。未配置时，搜索区 FnSelect 默认宽度为 100px。 |
 | `columns[key].search.component` | 组件配置对象 | `name` 指定组件，额外字段透传给组件。 |
 | `columns[key].search.component.options` | 选项数组或 Ref | 为下拉框、单选组、复选组等组件提供选项。 |
 | `search.buttons` | `Record<string, FnButtonProps<FnSearchContext>>` | 默认提供查询和重置。传入按钮对象后，由该对象完整定义按钮。 |

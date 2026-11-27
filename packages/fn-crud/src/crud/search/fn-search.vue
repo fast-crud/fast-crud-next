@@ -87,15 +87,27 @@ function reset(): void {
 </script>
 <style lang="less">
 .fn-search {
+  --fn-select-width: 100px;
+
   display: flex;
   flex: none;
   align-items: center;
   gap: 8px;
+
+  > .fn-select {
+    flex-shrink: 0;
+  }
+
   @media (max-width: 650px) {
     flex-wrap: wrap;
     > * {
       flex: 1 1 auto;
       min-width: 120px;
+    }
+
+    > .fn-select {
+      flex: 0 0 auto;
+      min-width: 0;
     }
   }
 }

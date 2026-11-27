@@ -5,7 +5,7 @@
     </div>
     <div class="fn-pagination-controls">
       <button class="fn-pagination-arrow" type="button" aria-label="上一页" :disabled="activePage <= 1" @click="changePage(activePage - 1, pageSize)">
-        <ChevronLeft :size="15" />
+        <ChevronLeft width="1em" height="1em" />
       </button>
       <template v-if="simple">
         <span class="fn-pagination-simple">{{ activePage }} <i>/</i> {{ pageCount }}</span>
@@ -27,7 +27,7 @@
         </template>
       </template>
       <button class="fn-pagination-arrow" type="button" aria-label="下一页" :disabled="activePage >= pageCount" @click="changePage(activePage + 1, pageSize)">
-        <ChevronRight :size="15" />
+        <ChevronRight width="1em" height="1em" />
       </button>
     </div>
     <div class="fn-pagination-options">
@@ -118,7 +118,7 @@ function submitJump(): void {
   gap: 20px;
   min-height: 30px;
   color: var(--fn-color-text-secondary);
-  font-size: 13px;
+  font-size: inherit;
   .fn-pagination-summary,
   .fn-pagination-controls,
   .fn-pagination-options,

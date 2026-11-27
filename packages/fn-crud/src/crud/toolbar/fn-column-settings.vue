@@ -41,7 +41,7 @@
               @dragend="clearDrag"
               @keydown="moveWithKeyboard($event, column.key)"
             >
-              <GripVertical :size="16" />
+              <GripVertical width="1em" height="1em" />
             </button>
           </div>
         </div>
@@ -50,7 +50,7 @@
     </div>
     <template #footer>
       <div class="fn-column-settings-footer">
-        <button class="fn-column-settings-reset" type="button" @click="reset"><RotateCcw :size="16" />还原</button>
+        <button class="fn-column-settings-reset" type="button" @click="reset"><RotateCcw width="1em" height="1em" />还原</button>
         <div class="fn-column-settings-confirm"><FnButtonBase type="primary" text="确定" :icon="Check" @click="confirm" /></div>
       </div>
     </template>
@@ -244,7 +244,7 @@ function clearDrag(): void {
 <style lang="less">
 .fn-column-settings-content {
   padding: 28px 22px 18px;
-  font-size: 14px;
+  font-size: inherit;
 }
 
 .fn-column-settings-body-bottom {
@@ -270,7 +270,7 @@ function clearDrag(): void {
   min-height: 48px;
   padding: 0 14px;
   color: var(--fn-color-text-secondary);
-  font-size: 13px;
+  font-size: 0.9286em;
 }
 
 .fn-column-settings-select-all,
@@ -279,11 +279,12 @@ function clearDrag(): void {
   min-width: 0;
   align-items: center;
   gap: 10px;
+  --fn-checkbox-size: 18px;
 }
 
 .fn-column-settings-select-all {
   gap: 12px;
-  font-size: 14px;
+  font-size: inherit;
   font-variant-numeric: tabular-nums;
 }
 
@@ -306,7 +307,7 @@ function clearDrag(): void {
 
 .fn-column-settings-name {
   overflow: hidden;
-  span {
+  > span[title] {
     overflow: hidden;
     color: var(--fn-color-text);
     text-overflow: ellipsis;
@@ -314,19 +315,7 @@ function clearDrag(): void {
   }
 }
 
-.fn-column-settings-select-all .fn-checkbox,
-.fn-column-settings-name .fn-checkbox {
-  width: 18px;
-  height: 18px;
-}
-
-.fn-column-settings-select-all .fn-checkbox-control,
-.fn-column-settings-name .fn-checkbox-control {
-  width: 18px;
-  height: 18px;
-}
-
-.fn-column-settings-row.is-disabled .fn-column-settings-name span {
+.fn-column-settings-row.is-disabled .fn-column-settings-name > span[title] {
   color: var(--fn-color-text-tertiary);
 }
 
@@ -428,7 +417,7 @@ function clearDrag(): void {
   background: var(--fn-color-bg-container);
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: inherit;
   &:hover {
     border-color: var(--fn-color-primary);
     color: var(--fn-color-primary);

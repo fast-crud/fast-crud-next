@@ -32,6 +32,18 @@ it("FnCheckbox 把受控布尔值变化通过 update 和 change 发出", () => {
   expect(emit).toHaveBeenNthCalledWith(2, "change", true, event);
 });
 
+it("FnCheckbox 将对钩居中定位并仅在勾选时弹出", async () => {
+  const filename = fileURLToPath(new URL("../selection/fn-checkbox.vue", import.meta.url));
+  const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
+  const { css } = await createRequire(import.meta.url)("less").render(descriptor.styles[0].content);
+
+  expect(css).toMatch(/\.fn-checkbox-box \{\s*position: relative;/);
+  expect(css).toMatch(/\.fn-checkbox-icon \{\s*position: absolute;\s*inset: 0;\s*margin: auto;\s*width: 68\.75%;\s*height: 68\.75%;/);
+  expect(css).toMatch(/\.fn-checkbox-icon--check \{\s*opacity: 0;\s*scale: 0;/);
+  expect(css).toMatch(/\.fn-checkbox:checked \+ \.fn-checkbox-icon--check \{\s*opacity: 1;\s*scale: 1;\s*transition: scale/);
+  expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*transition: none/);
+});
+
 it("FnRadio 仅在选中时发出选项值", () => {
   const emit = vi.fn();
   const setup = FnRadio.setup({ modelValue: "left", value: "right", disabled: false }, { emit, expose: () => {} });

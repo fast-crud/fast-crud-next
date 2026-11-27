@@ -50,6 +50,7 @@ const loadDependency = (name: string) => {
   if (name === "../components/provider/context.ts")
     return {
       fnCrudSearchKey: "search",
+      fnCrudFontSizeKey: "crud-font-size",
       fnCrudContext,
       uiContext,
     };
@@ -73,7 +74,7 @@ it("FnCrud 通过计算 props 绑定内置子组件并将按钮渲染交给对�
   expect(template).toContain('<FnHeading v-if="(col.type === \'header\' || col.type === \'heading\') && headingProps.show !== false" v-bind="headingProps" />');
   expect(template).toContain('<FnTabs v-else-if="col.type === \'tabs\' && tabsProps.show !== false" v-bind="tabsProps" />');
   expect(template).toContain('<FnSearch v-else-if="col.type === \'search\' && searchProps.show !== false" v-bind="searchProps" />');
-  expect(template).toContain('<FnActionbar v-else-if="col.type === \'actionbar\' && actionbarProps.show !== false" v-bind="actionbarProps" />');
+  expect(template).toContain('<FnActionbar v-else-if="col.type === \'actionbar\' && actionbarProps.show !== false" v-bind="actionbarProps">');
   expect(template).toContain('<FnToolbar v-else-if="col.type === \'toolbar\' && toolbarProps.show !== false" v-bind="toolbarProps"');
   expect(template).toContain('<div class="fn-crud-body">');
   expect(template).toContain('<FnRender v-if="tableRenderProps.show" v-bind="tableRenderProps" />');
@@ -197,7 +198,7 @@ it("字段类型更新表格、搜索和 Tabs，表单在下次打开时使用�
   const initial = open.mock.calls[0][0];
   await dict.__fetch();
   expect(getDataFunc).toHaveBeenCalledOnce();
-  expect(setup.tabsProps.value.tabs).toMatchObject([{ value: "active", label: "生效中" }]);
+  expect(setup.tabsProps.value.tabs).toMatchObject([{ value: "", label: "全部" }, { value: "active", label: "生效中" }]);
   expect(search()).toMatchObject({ component: { options: [{ value: "active", label: "生效中" }] } });
   const initialFormColumn = () => resolveComputedValue(initial.columns.status, { type: "form" });
   expect(initialFormColumn()).toMatchObject({ component: { options: [{ value: "active", label: "生效中" }] } });
@@ -448,29 +449,39 @@ it("FnCrud 把 rowHandle 组合进 FnTable columns", () => {
   expect(setup.table.columnSettingsColumns.value.map((column: { key: string }) => column.key)).not.toContain("__fn_blank_column");
 });
 
-it("FnCrud 默认使用 comfort 密度并将工具栏放在搜索栏右侧", () => {
+it("FnCrud 默认使用 comfort 密度和统一字号并将工具栏放在搜索栏右侧", () => {
   const setup = module.exports.default.setup({ columns: {}, request: { pageRequest: vi.fn() } }, { emit: () => {}, expose: () => {} });
 
-  expect(setup.table.size.value).toBe(14);
+  expect(setup.size.value).toBe(13);
+  expect(setup.crudStyle.value).toEqual({ "--fn-crud-font-size": "13px", "--fn-tag-font-size": "12px" });
+  expect(setup.table.size.value).toBe(13);
   expect(setup.table.density.value).toBe("comfort");
   expect(setup.layoutProps.value.map((row: any) => row.cols.map((col: any) => col.type))).toEqual([["header"], ["actionbar", "tabs", "search", "toolbar"]]);
   expect(setup.layoutProps.value[1].cols[1].style).toEqual({ flex: 1 });
 });
 
-it("FnCrud 将 px 字号与 density 分开传给 FnTable", () => {
-  const crudState = reactive({ table: { size: 12, density: "comfort" as "comfort" | "compact" }, columns: {}, request: { pageRequest: vi.fn() } }) as any;
+it("FnCrud 从 crudOptions 读取统一字号和密度并传给 FnTable", () => {
+  const crudState = reactive({ size: 12, density: "comfort" as "comfort" | "compact", columns: {}, request: { pageRequest: vi.fn() } }) as any;
   useFnCrud({ state: crudState as any });
   const setup = module.exports.default.setup(crudState, { emit: () => {}, expose: () => {} });
 
+  expect(setup.size.value).toBe(12);
+  expect(setup.crudStyle.value).toEqual({ "--fn-crud-font-size": "12px", "--fn-tag-font-size": "11px" });
   expect(setup.table.size.value).toBe(12);
   expect(setup.table.density.value).toBe("comfort");
-  crudState.table.density = "compact";
+  crudState.density = "compact";
   expect(setup.table.density.value).toBe("compact");
-  crudState.table.density = "comfort";
+  crudState.size = 16;
+  expect(setup.size.value).toBe(16);
+  expect(setup.crudStyle.value).toEqual({ "--fn-crud-font-size": "16px", "--fn-tag-font-size": "15px" });
+  expect(setup.table.size.value).toBe(16);
+  crudState.density = "comfort";
   crudState.onToggleDensity?.();
-  expect(setup.table.size.value).toBe(12);
+  expect(setup.table.size.value).toBe(16);
   expect(setup.table.density.value).toBe("compact");
-  expect(crudState.table.density).toBe("compact");
+  expect(crudState.density).toBe("compact");
+  expect(crudState.table).not.toHaveProperty("size");
+  expect(crudState.table).not.toHaveProperty("density");
 });
 
 it("页面加载先读取远程偏好并写回配置源，再用已保存的 pageSize 请求列表", async () => {
@@ -499,7 +510,7 @@ it("页面加载先读取远程偏好并写回配置源，再用已保存的 pag
   expect(get).toHaveBeenCalledWith("fn-crud:remote-pref-test");
   expect(setup.table.page.pageSize).toBe(50);
   expect(setup.table.density.value).toBe("compact");
-  expect(crudState.table.density).toBeUndefined();
+  expect(crudState.density).toBeUndefined();
   expect(crudState.columns.name.cell.width).toBe(120);
   expect(setup.table.tableProps.value.columns.name).toMatchObject({ show: false, cell: { width: 180 } });
   expect(setup.preferences.columnPreferences.value.name).toMatchObject({ show: false, width: 180 });
@@ -609,7 +620,9 @@ it("pageSize 和 density 通过偏好覆盖生效，并在用户更新时回调�
     id: "update-pref-test",
     preferenceStorage: { get: vi.fn(async () => undefined), set },
     pagination: { pageSize: 10, "onUpdate:pageSize": onUpdatePageSize },
-    table: { density: "comfort" as const, "onUpdate:density": onUpdateDensity },
+    density: "comfort" as const,
+    "onUpdate:density": onUpdateDensity,
+    table: {},
   }) as any;
   useFnCrud({ state });
   const setup = module.exports.default.setup(state, { emit: () => {}, expose: () => {} });
@@ -635,7 +648,8 @@ it("用户将 pageSize 和 density 改回开发者默认值时仍保存用户偏
     columns: {},
     request: { pageRequest: vi.fn(async () => ({ records: [], total: 0 })) },
     pagination: { pageSize: 10 },
-    table: { density: "comfort" as const },
+    density: "comfort" as const,
+    table: {},
   }) as any;
   useFnCrud({ state });
   const setup = module.exports.default.setup(state, { emit: () => {}, expose: () => {} });

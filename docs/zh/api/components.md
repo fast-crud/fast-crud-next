@@ -6,13 +6,13 @@
 
 | 组件 | 值与事件 | 常用属性 |
 | --- | --- | --- |
-| `FnInput` | `v-model` 绑定字符串或数字，`blur` 收到焦点事件。 | `type` 默认 `text`。设置 `type="number"` 后更新值为数字，清空时为 `undefined`。`multiline` 渲染文本域。`label` 可提供控件名称。 |
+| `FnInput` | `v-model` 绑定字符串或数字，`blur` 收到失焦事件。 | `type` 默认 `text`。设置 `type="number"` 后更新值为数字，清空时为 `undefined`。设置 `clear` 后，有值且未禁用、非只读时显示清除按钮，文本清空为 `''`。`multiline` 渲染文本域，支持 `clear`。`label` 可提供控件名称。 |
 | `FnCheckbox` | `v-model` 绑定布尔值，`change` 接收 `(checked, event)`。 | `label` 显示可点击的标签文字，`text` 为无文字的复选框命名。`indeterminate` 设置半选，`disabled` 禁用。 |
 | `FnSwitch` | `v-model` 绑定布尔值，默认 `false`。`change` 接收 `(checked, event)`。 | `label` 提供开关名称，`disabled` 禁用。 |
 | `FnRadio` | `v-model` 绑定当前选项，`change` 接收 `(value, event)`。 | 必填 `value` 为字符串、数字或布尔值。同组使用同一个 `name`。`label` 提供选项名称。 |
 | `FnRadioGroup` | `v-model` 绑定单个值。 | `label` 提供组名，`options` 接受含 `value`、`label` 的数组。可对整组或单个选项设置 `disabled`。 |
 | `FnCheckboxGroup` | `v-model` 更新选中值数组。 | `label` 和 `options` 与单选组用法相同。 |
-| `FnSelect` | `v-model` 绑定单个值。启用 `multiple` 后绑定数组，并将已选项显示为可移除的标签。 | `label` 可为控件和选项列表命名。输入文字筛选 `options`。启用 `clearable` 且有可清空的选项时，鼠标悬停在控件上会在展开图标的位置显示清空按钮。 |
+| `FnSelect` | `v-model` 绑定单个值。启用 `multiple` 后绑定数组，并将已选项显示为可移除的标签。 | `label` 可为控件和选项列表命名。输入文字筛选 `options`。启用 `clearable` 且有可清空的选项时，鼠标悬停在控件上会在展开图标的位置显示清空按钮。在 FnSearch 中默认宽度为 100px，在 FnForm 中默认宽度为 100%。 |
 | `FnDictTag` | 用 `options` 格式化单个值或值数组。 | 默认显示标签。`type="text"` 显示纯文本，`separator` 控制文本分隔符。 |
 | `FnTag` | 默认插槽提供标签内容，无额外上下文。 | `color` 接受 `success`、`warning` 等语义色或 CSS 颜色。 |
 | `FnButtonGroup` | `v-model` 绑定选中的 `value`，`change` 收到新的选中值。 | `options` 提供 `value`、`label` 等，`label` 为整组按钮提供可访问名称。 |
@@ -20,6 +20,23 @@
 | `FnModal`、`FnDrawer` | 独立控制浮层。CRUD 提交表单见[表单与弹窗](./forms.md)。 | 浮层使用标题作为可访问名称。受控弹窗和纯确认操作见[独立弹窗与确认框](./modal.md)。 |
 
 Fn 基础字段控件在 CRUD 表单、搜索区和表格单元格中会使用对应的字段标题。独立使用时，控件从自身的标签、提示或按钮文案生成无障碍名称。
+
+## 可清除输入框
+
+`FnInput` 设置 `clear` 后，会在非空、未禁用且非只读时显示清除按钮。普通文本和多行文本清空后更新为 `''`，`type="number"` 清空后更新为 `undefined`。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { FnInput } from '@fast-crud/fast-crud-next'
+
+const keyword = ref('服务名称')
+</script>
+
+<template>
+  <FnInput v-model="keyword" clear label="服务名称" placeholder="请输入服务名称" />
+</template>
+```
 
 ## 在表单中组合组件
 
@@ -136,7 +153,7 @@ const enabled = ref(false);
 />
 ```
 
-`FnCheckbox` 通过 `indeterminate` 单独控制半选状态。`FnRadio` 同组使用相同的 `name`，每项设置不同的 `value`。按钮组选项使用 `label` 命名，纯图标选项可复用提示文案 `title`。列设置抽屉使用复选框和按钮组。[表格 API](./table.md#列设置如何生效)
+`FnCheckbox` 通过 `indeterminate` 单独控制半选状态。勾选时对钩从方框中心弹出，并遵循系统的减少动态效果设置。`FnRadio` 同组使用相同的 `name`，每项设置不同的 `value`。按钮组选项使用 `label` 命名，纯图标选项可复用提示文案 `title`。列设置抽屉使用复选框和按钮组。[表格 API](./table.md#列设置如何生效)
 
 需要监听普通按钮的原生点击事件时，可用 `<FnButtonBase text="保存" @click="save" />`。需要在 CRUD 操作区配置普通按钮或下拉菜单时，使用 `FnButtonProps`，见[按钮与操作区](./actions.md)。
 
@@ -162,4 +179,4 @@ component: {
 
 ## FnIcon 图标尺寸
 
-`FnIcon` 默认使用 `1em`，随继承的字号缩放。可通过 `size` 指定尺寸，例如 `:size="16"` 或 `size="1.25em"`。
+`FnIcon` 默认使用 `1em`，随继承的字号缩放。库内常规操作图标也使用 `1em`，反馈状态图标按字号放大，复选框标记按方框尺寸缩放。可通过 `size` 指定尺寸，例如 `:size="16"` 或 `size="1.25em"`。

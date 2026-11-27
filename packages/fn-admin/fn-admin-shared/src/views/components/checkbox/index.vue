@@ -15,7 +15,7 @@ const state = reactive<FnCrudState<ComponentDemoRow>>({
     scopeMultiple: { key: "scopeMultiple", title: "权限多选", type: "dict-checkbox", dict: permissionDict, cell: { width: 220 }, form: { value: [] } },
   },
   request,
-  search: { columns: { name: { component: { placeholder: "请输入名称" } }, tags: { component: { placeholder: "请选择标签" } }, scopeMultiple: { component: { placeholder: "请选择权限" } } } },
+  search: { columns: { name: { component: {  } }, tags: { component: {  } }, scopeMultiple: { component: {  } } } },
 });
 useFnCrud({ state });
 </script>

@@ -13,9 +13,10 @@ const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
 const loadDependency = (name: string) => {
   if (name === "vue") {
-    return { ...require(name), inject: (key: string, defaultValue: unknown) => (key === "table-size" ? { value: { size: 12, density: "compact" } } : defaultValue) };
+    return { ...require(name), inject: (key: string, defaultValue: unknown) => (key === "crud-font-size" ? { value: 12 } : defaultValue) };
   }
   if (name === "@lucide/vue" || name === "./fn-button-base.vue") return {};
+  if (name === "../provider/context") return { fnCrudFontSizeKey: "crud-font-size" };
   return require(name);
 };
 new Function("require", "module", "exports", compiled.outputText)(loadDependency, module, module.exports);
@@ -35,6 +36,12 @@ describe("FnDropdownButton", () => {
 
     expect(setup.menuOpen.value).toBe(true);
     vi.unstubAllGlobals();
+  });
+
+  it("Teleport 菜单沿用 CRUD 字号并将标签字号缩小 1px", () => {
+    const setup = module.exports.default.setup({ items: [] }, { emit: vi.fn(), expose: vi.fn() });
+
+    expect(setup.crudFontSizeStyle.value).toEqual({ "--fn-crud-font-size": "12px", "--fn-tag-font-size": "11px" });
   });
 
   it("独立于 FnTable 尺寸计算菜单位置", () => {

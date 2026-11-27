@@ -1,5 +1,5 @@
 <template>
-  <div class="fn-crud" :data-density="density">
+  <div class="fn-crud" :data-density="density" :style="crudStyle">
     <header class="fn-crud-header">
       <div v-for="(row, rowIndex) in layoutProps" :key="rowIndex" class="fn-crud-layout-row" :style="row.style">
         <div v-for="(col, colIndex) in row.cols" :key="colIndex" class="fn-crud-layout-col" :class="col.type ? `fn-crud-layout-col--${col.type}` : undefined" :style="col.style">
@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="tsx">
-import { getCurrentInstance, onMounted, provide, reactive, ref } from "vue";
+import { computed, getCurrentInstance, onMounted, provide, reactive, ref, type CSSProperties } from "vue";
 import FnTable from "./table/fn-table.vue";
 import FnPagination from "./table/fn-pagination.vue";
 import FnSearch from "./search/fn-search.vue";
@@ -36,7 +36,7 @@ import FnToolbar from "./toolbar/fn-toolbar.vue";
 import FnFormDialog from "./form/fn-form-dialog.vue";
 import FnRender from "../components/render/fn-render.ts";
 import { model } from "../components/overlay/dialog.ts";
-import { fnCrudSearchKey, uiContext } from "../components/provider/context.ts";
+import { fnCrudFontSizeKey, fnCrudSearchKey, uiContext } from "../components/provider/context.ts";
 import { useMerge } from "../components/use/use-merge";
 import { useActionbarProps, useFormProps, useHeadingProps, useLayoutProps, usePaginationProps, useResolvedColumns, useRowHandleProps, useSearchProps, useTableRenderProps, useTabsProps, useToolbarProps } from "./use/use-crud-props.tsx";
 import { useTable } from "./use/use-table";
@@ -55,6 +55,8 @@ const searchProps = useSearchProps(props, resolvedColumns, vueSlots.search ? (ct
 const rowHandleProps = useRowHandleProps(props, editRow, openDeleteDialog);
 let preferences!: FnCrudPreferencesController;
 const table = useTable(props, resolvedColumns, rowHandleProps, searchForm, () => preferences);
+const size = table.size;
+const crudStyle = computed<CSSProperties>(() => ({ "--fn-crud-font-size": `${size.value}px`, "--fn-tag-font-size": `${size.value - 1}px` } as CSSProperties));
 preferences = useFnCrudPreferences(props, () => table.baseTableColumns.value, () => table.defaultColumnSettings.value, notification);
 onMounted(async () => {
   await preferences.initializePreferences();
@@ -74,6 +76,7 @@ const {
   changePage,
 } = table;
 const { preferencesLoaded, density } = preferences;
+provide(fnCrudFontSizeKey, size);
 provide(fnCrudSearchKey, { form: searchForm, search: applySearch });
 async function editRow(ctx: FnRowContext): Promise<void> {
   if (!ctx.row) {
@@ -212,6 +215,8 @@ defineExpose(exposed);
 
 <style lang="less">
 .fn-crud {
+  --fn-crud-font-size: 13px;
+  --fn-tag-font-size: calc(var(--fn-crud-font-size) - 1px);
   display: flex;
   flex: 1;
   min-height: 0;
@@ -219,6 +224,7 @@ defineExpose(exposed);
   padding: 0;
   height: 100%;
   min-height: 300px;
+  font-size: var(--fn-crud-font-size);
   .fn-crud-header {
     padding: 10px 20px;
     gap: 10px;

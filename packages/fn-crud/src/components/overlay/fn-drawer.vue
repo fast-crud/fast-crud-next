@@ -7,7 +7,7 @@
             <slot name="header"
               ><h2>{{ title }}</h2></slot
             >
-            <button class="fn-drawer-close" type="button" aria-label="关闭" @click="close"><X :size="18" /></button>
+            <button class="fn-drawer-close" type="button" aria-label="关闭" @click="close"><X width="1em" height="1em" /></button>
           </header>
           <div class="fn-drawer-body"><slot /></div>
           <footer v-if="$slots.footer" class="fn-drawer-footer"><slot name="footer" /></footer>
@@ -19,7 +19,8 @@
 
 <script setup lang="ts">
 import { X } from "@lucide/vue";
-import { computed, onBeforeUnmount, watch } from "vue";
+import { computed, inject, onBeforeUnmount, watch, type CSSProperties } from "vue";
+import { fnCrudFontSizeKey } from "../provider/context";
 
 const props = withDefaults(defineProps<{ open: boolean; title?: string; width?: number | string; placement?: "left" | "right" }>(), {
   title: "",
@@ -27,7 +28,14 @@ const props = withDefaults(defineProps<{ open: boolean; title?: string; width?: 
   placement: "right",
 });
 const emit = defineEmits<{ "update:open": [value: boolean]; close: [] }>();
-const drawerStyle = computed(() => ({ width: typeof props.width === "number" ? `${props.width}px` : props.width }));
+const crudFontSize = inject(fnCrudFontSizeKey, undefined);
+const drawerStyle = computed<CSSProperties>(() => ({
+  width: typeof props.width === "number" ? `${props.width}px` : props.width,
+  ...(crudFontSize ? {
+    "--fn-crud-font-size": `${crudFontSize.value}px`,
+    "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+  } : {}),
+} as CSSProperties));
 
 watch(
   () => props.open,
@@ -77,7 +85,7 @@ onBeforeUnmount(() => {
   height: 100%;
   max-width: 100vw;
   flex-direction: column;
-  font-size: 14px;
+  font-size: var(--fn-crud-font-size, 14px);
   color: var(--fn-color-text);
   background: var(--fn-color-bg-container);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
@@ -99,7 +107,7 @@ onBeforeUnmount(() => {
     border-bottom: 1px solid var(--fn-color-border-secondary);
     h2 {
       margin: 0;
-      font-size: 16px;
+      font-size: 1.1429em;
       font-weight: 600;
     }
   }

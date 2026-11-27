@@ -42,7 +42,6 @@ const tagStyle = computed(() => {
   background: var(--fn-tag-bg, var(--fn-color-fill-alter, #fafafa));
   color: var(--fn-tag-text, var(--fn-color-text, rgba(0, 0, 0, 0.88)));
   font-size: var(--fn-tag-font-size, 12px);
-  line-height: 20px;
   text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;

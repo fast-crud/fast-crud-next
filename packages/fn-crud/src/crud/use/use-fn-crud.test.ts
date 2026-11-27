@@ -72,15 +72,19 @@ it("useFnCrud 初始化 actionbar 和 rowSelect 默认值并写回可变配置",
   const state = reactive({
     columns: { name: { key: "name", title: "名称", show: true, cell: { width: 120, fixed: "left" as const, order: 7 } } },
     request: { pageRequest: vi.fn() },
+    size: undefined as number | undefined,
+    density: undefined as "compact" | "comfort" | undefined,
     table: {},
   }) as any;
   useFnCrud({ state });
 
-  state.table["onUpdate:density"]("compact");
-  state.table["onUpdate:size"](16);
+  state["onUpdate:density"]("compact");
+  state["onUpdate:size"](16);
 
-  expect(state.table.density).toBe("compact");
-  expect(state.table.size).toBe(16);
+  expect(state.density).toBe("compact");
+  expect(state.size).toBe(16);
+  expect(state.table).not.toHaveProperty("density");
+  expect(state.table).not.toHaveProperty("size");
   expect(state.columns.name).toMatchObject({ show: true, cell: { width: 120, fixed: "left", order: 7 } });
   expect(state.columns[FN_CRUD_BLANK_COLUMN_KEY]).toMatchObject({ key: FN_CRUD_BLANK_COLUMN_KEY, title: "", cell: { width: "auto", resizable: false } });
   expect(state.table).not.toHaveProperty("onColumnResize");
@@ -136,7 +140,8 @@ it("useFnCrud 将系统默认、公共配置和用户 state 合并到同一份 s
   installFnCrud({
     commonOptions: () => ({
       columns: { common: { key: "common", title: "公共列" } },
-      table: { size: 14, "onUpdate:density": commonDensity },
+      size: 14,
+      "onUpdate:density": commonDensity,
       pagination: { pageSize: 20 },
     }),
   });
@@ -144,7 +149,9 @@ it("useFnCrud 将系统默认、公共配置和用户 state 合并到同一份 s
   const state = reactive({
     columns: { local: { key: "local", title: "本地列" } },
     request: { pageRequest: vi.fn() },
-    table: { size: 12, "onUpdate:density": localDensity },
+    size: 12,
+    "onUpdate:density": localDensity,
+    table: {},
     pagination: { pageSize: 50 },
   }) as any;
 
@@ -155,18 +162,18 @@ it("useFnCrud 将系统默认、公共配置和用户 state 合并到同一份 s
     common: { key: "common", title: "公共列" },
     local: { key: "local", title: "本地列" },
   });
-  expect(state.table.size).toBe(12);
+  expect(state.size).toBe(12);
   expect(state.pagination.pageSize).toBe(50);
-  state.table["onUpdate:density"]("compact");
-  expect(state.table.density).toBe("compact");
+  state["onUpdate:density"]("compact");
+  expect(state.density).toBe("compact");
   expect(localDensity).toHaveBeenCalledWith("compact");
   expect(commonDensity).not.toHaveBeenCalled();
 
   const fallbackDensity = vi.fn();
-  installFnCrud({ commonOptions: () => ({ table: { "onUpdate:density": fallbackDensity } }) });
+  installFnCrud({ commonOptions: () => ({ "onUpdate:density": fallbackDensity }) });
   const stateWithCommonHandler = reactive({ columns: {}, request: { pageRequest: vi.fn() }, table: {}, pagination: {} }) as any;
   useFnCrud({ state: stateWithCommonHandler });
-  stateWithCommonHandler.table["onUpdate:density"]("compact");
-  expect(stateWithCommonHandler.table.density).toBe("compact");
+  stateWithCommonHandler["onUpdate:density"]("compact");
+  expect(stateWithCommonHandler.density).toBe("compact");
   expect(fallbackDensity).toHaveBeenCalledWith("compact");
 });

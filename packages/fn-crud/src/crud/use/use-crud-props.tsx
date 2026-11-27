@@ -47,12 +47,17 @@ export function useSearchProps(props: FnCrudOptions, columns: Ref<FnCrudOptions[
   const { merge } = useMerge();
   return computed(() => {
     const source: Record<string, FnDynamic<FnSearchColumn>> = { ...props.search?.columns };
-    for (const [key, column] of Object.entries(columns.value)) {
+    const keys = new Set([...Object.keys(columns.value), ...Object.keys(source)]);
+    for (const key of keys) {
+      const column = columns.value[key];
       const override = source[key];
-      if (column.search || override) {
-        const { search: merged } = merge({}, { search: column.search }, { search: override });
-        source[key] = compute(context => ({ title: column.title, ...resolveComputedValue(merged, context) }) as FnSearchColumn);
-      }
+      if (!column?.search && !override) continue;
+      const { search: merged } = merge({ search:{component: { placeholder: column?.title }}}, { search: column?.search }, { search: override });
+      source[key] = merge(
+        {},
+        { title: column?.title },
+        merged,
+      ) as FnSearchColumn;
     }
     const slots = { ...props.search?.slots };
     const defaultSlot = searchSlot || props.slots?.search;
@@ -116,7 +121,7 @@ export function useTableProps(
   onFilterChange: NonNullable<NonNullable<FnCrudOptions["table"]>["onFilterChange"]>,
 ): Ref<FnTableProps> {
   return computed(() => {
-    const { "onUpdate:density": _onUpdateDensity, "onUpdate:size": _onUpdateSize, ...table } = props.table || {};
+    const { size: _size, density: _density, "onUpdate:density": _onUpdateDensity, "onUpdate:size": _onUpdateSize, ...table } = (props.table || {}) as Record<string, any>;
     return {
       ...table,
       columns: columns.value,
@@ -257,8 +262,8 @@ export function useLayoutProps(props: FnCrudOptions): Ref<FnTableLayoutRow[]> {
 export function useFormProps(resolvedColumns: Ref<FnCrudOptions["columns"]>) {
   return computed(() => {
     const columns: Record<string, FnDynamic<FnFormColumn>> = {};
-    for (const [key, { form, show, title }] of Object.entries(resolvedColumns.value)) {
-      if (form && show !== false) columns[key] = compute(context => ({ title, ...resolveComputedValue(form, context) }));
+    for (const [key, { form, show,title }] of Object.entries(resolvedColumns.value)) {
+      columns[key] = { title,show, ...form };
     }
     return { columns };
   });

@@ -2,7 +2,7 @@
   <TransitionGroup name="fn-feedback" tag="div" class="fn-message fn-feedback-stack" aria-live="polite">
     <div v-for="item in items" :key="item.id" class="fn-feedback-entry">
       <div class="fn-message-item" :data-type="item.type">
-        <FnFeedbackIcon :type="item.type" :size="18" />
+        <FnFeedbackIcon :type="item.type" size="1.25em" />
         <span>{{ item.message }}</span>
       </div>
     </div>

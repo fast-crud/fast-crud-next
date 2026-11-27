@@ -1,14 +1,21 @@
 <template>
   <form class="fn-form" v-bind="formProps" :style="formStyle" @submit.prevent="save">
     <div class="fn-form-grid" :style="{ gap: `${gutter}px` }">
-      <div v-for="column in formColumns" :key="column.key" class="fn-form-column" :style="{ gridColumn: `span ${column.span ?? 12}` }">
-        <FnFormItem v-if="column.show !== false" :label="column.title" :error="errors[column.key]" :help="column.helper" :html-for="column.controlId" v-bind="column.itemProps">
-          <slot :name="column.key" :column="column" :form="formState" :value="formState[column.key]">
-            <FnComponentRender v-if="column.component" :name="column.component.name!" v-bind="column.component" :id="column.controlId" v-model:model-value="formState[column.key]" scope="form" :field-key="column.key" />
-            <FnInput v-else :id="column.controlId" v-model="formState[column.key]" @update:model-value="validateField(column.key)" @blur="validateField(column.key)" />
-          </slot>
-        </FnFormItem>
-      </div>
+      <template v-for="column in formColumns" :key="column.key">
+        <div v-if="column.show !== false" class="fn-form-column" :style="{ gridColumn: `span ${column.span ?? 12}` }">
+          <FnFormItem :label="column.title" :error="errors[column.key]" :help="column.helper"
+            :html-for="column.controlId" v-bind="column.itemProps">
+            <slot :name="column.key" :column="column" :form="formState" :value="formState[column.key]">
+              <FnComponentRender v-if="column.component" :name="column.component.name!" v-bind="column.component"
+                :id="column.controlId" v-model:model-value="formState[column.key]" scope="form"
+                :field-key="column.key" />
+              <FnInput v-else :id="column.controlId" v-model="formState[column.key]"
+                @update:model-value="validateField(column.key)" @blur="validateField(column.key)" />
+            </slot>
+          </FnFormItem>
+        </div>
+      </template>
+
     </div>
   </form>
 </template>
@@ -138,6 +145,8 @@ defineExpose({ save, reset, getForm, validate, formRef, getContext });
 
 <style lang="less">
 .fn-form {
+  --fn-select-width: 100%;
+
   .fn-form-grid {
     display: grid;
     grid-template-columns: repeat(24, minmax(0, 1fr));

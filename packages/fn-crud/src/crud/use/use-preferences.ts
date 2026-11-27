@@ -101,7 +101,7 @@ export function useFnCrudPreferences(
   const preferencesKey = ref("");
   const preferencesStorage = computed(() => createFnCrudPreferenceStorage(props.preferenceStorage));
   const pageSize = computed(() => pageSizePreference.value ?? props.pagination?.pageSize ?? 10);
-  const density = computed(() => densityPreference.value ?? props.table?.density ?? "comfort");
+  const density = computed(() => densityPreference.value ?? props.density ?? "comfort");
   let preferenceSaveQueue: Promise<void> = Promise.resolve();
 
   function savePreferences(): void {
@@ -194,7 +194,7 @@ export function useFnCrudPreferences(
 
   function changeDensity(value: "compact" | "comfort"): void {
     densityPreference.value = value;
-    props.table?.["onUpdate:density"]?.(value);
+    props["onUpdate:density"]?.(value);
     savePreferences();
   }
 

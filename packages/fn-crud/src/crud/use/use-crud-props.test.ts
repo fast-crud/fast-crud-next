@@ -69,10 +69,11 @@ it("搜索列覆盖深度合并 component 并在合并后解析叶子 compute", 
   } as unknown as FnCrudOptions;
 
   const searchColumn = useSearchProps(props, useResolvedColumns(props)).value.columns.name;
+  const context = { type: "search" as const, form: { locked: true } };
 
   expect(isFnComputeValue(searchColumn)).toBe(true);
   if (!isFnComputeValue(searchColumn)) return;
-  expect(searchColumn.computeFn({ type: "search", form: { locked: true } })).toEqual({
+  expect(useCompute().resolveComputedValue(searchColumn.computeFn(context), context)).toEqual({
     title: "名称",
     component: { name: "FnInput", props: { clearable: true }, placeholder: "搜索名称", disabled: true },
   });
@@ -91,9 +92,64 @@ it("从表格字段继承搜索项标题并支持搜索配置覆盖", () => {
   const { resolveComputedValue } = useCompute();
 
   expect(resolveComputedValue(searchProps.columns, { type: "search" })).toMatchObject({
-    product: { title: "套餐" },
-    status: { title: "套餐状态" },
+    product: { title: "套餐", component: { placeholder: "套餐" } },
+    status: { title: "套餐状态", component: { placeholder: "套餐状态" } },
   });
+});
+
+it("动态搜索项默认使用解析后的 title 作为 placeholder", () => {
+  const props: FnCrudOptions = {
+    columns: {
+      status: {
+        key: "status",
+        title: "状态",
+        search: compute(({ form }) => ({ title: form?.searchTitle })),
+      },
+    },
+    request: { pageRequest: vi.fn() },
+  };
+  const searchProps = useSearchProps(props, useResolvedColumns(props)).value;
+  const resolved = useCompute().resolveComputedValue(searchProps.columns, {
+    type: "search",
+    form: { searchTitle: "运行时状态" },
+  });
+
+  expect(resolved.status).toMatchObject({
+    title: "运行时状态",
+    component: { placeholder: "运行时状态" },
+  });
+});
+
+it("独立搜索项也使用自身 title 作为默认 placeholder", () => {
+  const props: FnCrudOptions = {
+    columns: {},
+    search: { columns: { owner: { title: "负责人" } } },
+    request: { pageRequest: vi.fn() },
+  };
+  const searchProps = useSearchProps(props, useResolvedColumns(props)).value;
+  const resolved = useCompute().resolveComputedValue(searchProps.columns, { type: "search" });
+
+  expect(resolved.owner).toMatchObject({
+    title: "负责人",
+    component: { placeholder: "负责人" },
+  });
+});
+
+it("搜索项显式 placeholder 覆盖默认字段标题", () => {
+  const props: FnCrudOptions = {
+    columns: {
+      status: {
+        key: "status",
+        title: "状态",
+        search: { component: { placeholder: "选择状态" } },
+      },
+    },
+    request: { pageRequest: vi.fn() },
+  };
+  const searchProps = useSearchProps(props, useResolvedColumns(props)).value;
+  const resolved = useCompute().resolveComputedValue(searchProps.columns, { type: "search" });
+
+  expect(resolved.status).toMatchObject({ component: { placeholder: "选择状态" } });
 });
 
 it("tabs props 在更新事件中写入搜索表单并执行搜索", () => {

@@ -8,7 +8,7 @@ import { installFnCrud } from '@fast-crud/fast-crud-next'
 installFnCrud({
   locale: 'zh-CN',
   commonOptions: () => ({
-    table: { density: 'comfort' },
+    density: 'comfort',
     pagination: { pageSize: 20 },
   }),
 })

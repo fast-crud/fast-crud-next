@@ -36,6 +36,13 @@ const loadDependency = (name: string) => {
 new Function("require", "module", "exports", compiled.outputText)(loadDependency, module, module.exports);
 
 describe("FnButtonBase 基础行为", () => {
+  it("按钮文字使用单倍行高并在按钮内垂直居中", () => {
+    const styles = descriptor.styles[0]?.content ?? "";
+
+    expect(styles).toMatch(/\.fn-button\s*\{[\s\S]*?align-items:\s*center;[\s\S]*?line-height:\s*1;/);
+    expect(styles).toMatch(/\.fn-button-label\s*\{[\s\S]*?line-height:\s*1;/);
+  });
+
   it("只发出原生 click 事件，不处理业务上下文", () => {
     const emit = vi.fn();
     const setup = module.exports.default.setup({ disabled: false, loading: false }, { expose: () => {}, emit });

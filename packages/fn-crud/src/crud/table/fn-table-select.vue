@@ -3,8 +3,8 @@
     <div class="fn-table-select-control" :class="{ 'is-disabled': disabled }" :role="disabled ? undefined : 'button'" :tabindex="disabled ? -1 : 0" :aria-label="placeholder" aria-haspopup="dialog" :aria-expanded="open" @click="openDialog" @keydown="handleKeydown">
       <span class="fn-table-select-value" :class="{ 'is-placeholder': !displayLabel }">{{ displayLabel || placeholder }}</span>
       <span class="fn-table-select-suffix">
-        <button v-if="hasValue && allowClear && !disabled" class="fn-table-select-clear" type="button" aria-label="清除选择" @click.stop="clear"><X :size="14" /></button>
-        <Search v-else :size="16" />
+        <button v-if="hasValue && allowClear && !disabled" class="fn-table-select-clear" type="button" aria-label="清除选择" @click.stop="clear"><X width="1em" height="1em" /></button>
+        <Search v-else width="1em" height="1em" />
       </span>
     </div>
     <Teleport to="body">

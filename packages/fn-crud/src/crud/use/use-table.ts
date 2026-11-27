@@ -10,7 +10,7 @@ export function useTable(props: FnCrudOptions, resolvedColumns: Ref<FnCrudOption
   const data = ref<FnTableRow[]>([]);
   const loading = ref(false);
   const columnSettingsOpen = ref(false);
-  const size = computed(() => props.table?.size ?? 14);
+  const size = computed(() => props.size ?? 13);
   const pageSize = computed(() => getPreferences().pageSize.value);
   const density = computed(() => getPreferences().density.value);
   const page = reactive({ current: props.pagination?.current || 1, get pageSize() { return pageSize.value; }, total: 0 });

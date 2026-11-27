@@ -15,7 +15,7 @@ function toMenuOptions(config: AdminPageConfig[]): MenuOption[] {
     label: adminText(...title),
     key: path || key,
     disabled,
-    icon: icon ? () => h(icon, { size: 16 }) : undefined,
+    icon: icon ? () => h(icon, { width: "1em", height: "1em" }) : undefined,
     children: children ? toMenuOptions(children) : undefined,
   }));
 }
@@ -43,9 +43,9 @@ function handleUserAction(key: string) { if (key === "logout") message.info("演
           </div>
           <div v-if="!collapsed" class="sider-foot"><span class="status-dot"></span>{{ adminText('服务运行正常', 'All services operational') }}</div>
         </NLayoutSider>
-        <NLayout class="admin-main"><NLayoutHeader bordered class="admin-header"><div class="header-left"><NButton quaternary circle :title="adminText('折叠菜单', 'Collapse menu')" @click="collapsed = !collapsed"><component :is="collapsed ? PanelLeftOpen : PanelLeftClose" :size="17" /></NButton><div><span class="breadcrumb-root">{{ adminText('控制台', 'Console') }}</span><span class="breadcrumb-separator">/</span><strong>{{ pageTitle }}</strong></div></div><NSpace align="center" :size="14"><NTag size="small" type="info" :bordered="false">{{ adminText('本地演示', 'Local demo') }}</NTag><NDropdown trigger="click" :options="adminLanguageOptions" :value="adminPreferences.language" @select="setAdminLanguage">
-          <NButton quaternary size="small" :title="adminText('切换语言', 'Switch language')"><Languages :size="16" />{{ adminText('中文', 'EN') }}<ChevronDown :size="14" /></NButton>
-        </NDropdown><NButton quaternary circle :title="adminText('切换明暗主题', 'Toggle color theme')" @click="toggleAdminTheme"><component :is="adminPreferences.dark ? Sun : Moon" :size="16" /></NButton><NDropdown :options="userOptions" @select="handleUserAction"><button class="user-trigger" type="button"><NAvatar round size="small" color="var(--n-primary-color, #18a058)">A</NAvatar><span>{{ adminText('管理员', 'Administrator') }}</span><ChevronDown :size="14" class="chevron" /></button></NDropdown></NSpace></NLayoutHeader><NLayoutContent class="admin-content" content-style="height:calc(100vh - 68px);padding:0;display:flex;flex-direction:column;min-height:0;"><RouterView /></NLayoutContent></NLayout>
+        <NLayout class="admin-main"><NLayoutHeader bordered class="admin-header"><div class="header-left"><NButton quaternary circle :title="adminText('折叠菜单', 'Collapse menu')" @click="collapsed = !collapsed"><component :is="collapsed ? PanelLeftOpen : PanelLeftClose" width="1em" height="1em" /></NButton><div><span class="breadcrumb-root">{{ adminText('控制台', 'Console') }}</span><span class="breadcrumb-separator">/</span><strong>{{ pageTitle }}</strong></div></div><NSpace align="center" :size="14"><NTag size="small" type="info" :bordered="false">{{ adminText('本地演示', 'Local demo') }}</NTag><NDropdown trigger="click" :options="adminLanguageOptions" :value="adminPreferences.language" @select="setAdminLanguage">
+          <NButton quaternary size="small" :title="adminText('切换语言', 'Switch language')"><Languages width="1em" height="1em" />{{ adminText('中文', 'EN') }}<ChevronDown width="1em" height="1em" /></NButton>
+        </NDropdown><NButton quaternary circle :title="adminText('切换明暗主题', 'Toggle color theme')" @click="toggleAdminTheme"><component :is="adminPreferences.dark ? Sun : Moon" width="1em" height="1em" /></NButton><NDropdown :options="userOptions" @select="handleUserAction"><button class="user-trigger" type="button"><NAvatar round size="small" color="var(--n-primary-color, #18a058)">A</NAvatar><span>{{ adminText('管理员', 'Administrator') }}</span><ChevronDown width="1em" height="1em" class="chevron" /></button></NDropdown></NSpace></NLayoutHeader><NLayoutContent class="admin-content" content-style="height:calc(100vh - 68px);padding:0;display:flex;flex-direction:column;min-height:0;"><RouterView /></NLayoutContent></NLayout>
 </NLayout></div>
   <DemoSource :key="route.path" :path="route.path" />
 </template>

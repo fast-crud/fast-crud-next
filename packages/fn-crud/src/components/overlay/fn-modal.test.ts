@@ -30,6 +30,7 @@ const loadDependency = (name: string) => {
     return {};
   }
   if (name === "../use/use-merge") return { useMerge };
+  if (name === "../provider/context") return { fnCrudFontSizeKey: "crud-font-size" };
   return require(name);
 };
 new Function("require", "module", "exports", compiled.outputText)(loadDependency, module, module.exports);

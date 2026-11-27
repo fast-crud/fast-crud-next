@@ -61,6 +61,7 @@ const crudState = reactive<FnCrudState<Order>>({
     total: {
       key: "total",
       title: "动态总价",
+      form: { show: false },
       cell: {
         order: 6,
         width: 120,

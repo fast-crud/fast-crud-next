@@ -237,10 +237,8 @@ export interface FnTableProps {
   slots?: FnSlots;
 }
 
-export interface FnCrudTableOptions extends Omit<FnTableProps, "columns" | "data" | "sort" | "filterValues"> {
+export interface FnCrudTableOptions extends Omit<FnTableProps, "columns" | "data" | "sort" | "filterValues" | "size" | "density"> {
   onFilterChange?: (change: FnTableFilterChange) => void;
-  "onUpdate:density"?: (density: "compact" | "comfort") => void;
-  "onUpdate:size"?: (size: number) => void;
 }
 
 export interface FnCrudPaginationOptions extends FnPaginationProps {
@@ -265,9 +263,16 @@ export interface FnToolbarOptions {
   buttons?: Record<string, FnButtonProps<void>>;
   slots?: FnSlots;
 }
+export interface FnCrudSetting {
+}
 export interface FnCrudOptions<Row = any> {
   onToggleDensity?: () => void;
   id?: string;
+  size?: number;
+  density?: "compact" | "comfort";
+  "onUpdate:size"?: (size: number) => void;
+  "onUpdate:density"?: (density: "compact" | "comfort") => void;
+  setting?: FnCrudSetting;
   preferenceStorage?: FnCrudPreferenceStorage;
   rowHandle?: FnTableColumn<Row>;
   rowSelect?: FnRowSelectOptions;

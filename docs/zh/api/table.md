@@ -6,11 +6,18 @@
 
 在 `columns.<字段>.cell` 中设置 `sortable: true` 后，点击该列的表头可在升序、降序和取消排序之间切换。未排序时箭头为灰色，排序后箭头使用主题主色，表头和整列单元格同时高亮。可在[分页、搜索与排序示例](../recipes/paging.md)中查看。
 
+## CRUD 字号和密度
+
+`size` 与 `density` 属于 FnCrud 根配置。字号会应用到列表范围内的表单、操作栏、工具栏、表格、分页和浮层。独立使用 `FnTable` 时，仍可通过 `size` 设置表格字号，默认 `14`。
+
+| 路径 | 类型或默认值 | 用途 |
+| --- | --- | --- |
+| `size` | `number`，默认 `13` | 设置 FnCrud 子组件的统一字号，单位为像素。 |
+| `density` | `'compact' \| 'comfort'`，默认 `'comfort'` | 设置表格密度，用户保存的偏好优先。 |
+
 | 路径 | 类型或默认值 | 用途 |
 | --- | --- | --- |
 | `table.rowKey` | 字段名或 `(row) => string \| number` | 省略时取行的 `id`，找不到有效键时回退到行序号。跨页选择和请求删除应使用稳定的行键。 |
-| `table.density` | `'compact' \| 'comfort'`，默认 `'comfort'` | 用户保存的偏好优先。 |
-| `table.size` | `number`，经 `useFnCrud` 初始化默认 `13` | 表格字号。独立使用 `FnTable` 时默认 `14`。 |
 | `table.minWidth` | `number \| string` | 表格最小宽度。 |
 | `pagination.current` | `number`，初始默认 `1` | 初始页码。搜索或排序会回到第 1 页。 |
 | `pagination.show` | 布尔值，默认 `true` | 在 `useFnCrud` 初始化的列表上控制分页区域。 |
@@ -20,7 +27,7 @@
 | `pagination.showQuickJumper` | 布尔值，默认 `false` | 显示跳页输入。 |
 | `pagination.simple` | 布尔值，默认 `false` | 使用简洁分页。 |
 
-用户切页或修改页大小时，分别调用 `pagination['onUpdate:current']` 和 `pagination['onUpdate:pageSize']`。用户修改密度时调用 `table['onUpdate:density']`。`useFnCrud` 将变更写回 state，并调用当前列表配置的回调。当前列表没有定义回调时，调用全局回调。
+用户切页或修改页大小时，分别调用 `pagination['onUpdate:current']` 和 `pagination['onUpdate:pageSize']`。用户修改密度时调用根配置的 `['onUpdate:density']`。`useFnCrud` 将变更写回 state，并调用当前列表配置的回调。当前列表没有定义回调时，调用全局回调。
 
 ## 表头筛选
 
@@ -66,6 +73,8 @@ columns: {
 常用配置包括 `width`（数字按像素处理，也支持 CSS 字符串）、`draggable`、`footer`、`title` 和 `buttons`。`dialog.buttons` 会与内置按钮深度合并，`reset` 默认隐藏，`confirm` 默认在没有暂存记录时禁用。
 
 ## 行选择
+
+多选时，已选中的行复选框显示对钩。
 
 | 路径 | 类型或默认值 | 用途 |
 | --- | --- | --- |

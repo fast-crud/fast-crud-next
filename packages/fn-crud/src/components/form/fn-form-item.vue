@@ -53,7 +53,7 @@ provide(fnFieldLabelKey, toRef(props, "label"));
   .fn-form-item-message {
     margin-top: 4px;
     min-height: 16px;
-    font-size: 12px;
+    font-size: var(--fn-crud-font-size, 12px);
     line-height: 16px;
   }
 

@@ -1,7 +1,7 @@
 <template>
   <Transition name="fn-modal" appear @after-leave="emit('closed')">
   <div v-if="props.open" class="fn-modal-mask" @mousedown.self="close">
-    <div ref="modalElementRef" :class="['fn-modal', { 'fn-modal-maximized': fullscreenState }]" :style="{ width: fullscreenState ? '100%' : typeof width === 'number' ? `${width}px` : width }" role="dialog" aria-modal="true" :aria-labelledby="title || slots?.title ? titleId : undefined" v-bind="$attrs">
+    <div ref="modalElementRef" :class="['fn-modal', { 'fn-modal-maximized': fullscreenState }]" :style="modalStyle" role="dialog" aria-modal="true" :aria-labelledby="title || slots?.title ? titleId : undefined" v-bind="$attrs">
       <div ref="headerRef" class="fn-modal-titlebar">
         <div class="fn-modal-title-group">
           <FnRender v-if="slots?.headerLeft" :render="slots.headerLeft" :get-context="getSlotContext" />
@@ -16,11 +16,11 @@
         <div class="fn-modal-titlebar-actions">
           <FnRender v-if="slots?.headerActionLeft" :render="slots.headerActionLeft" :get-context="getSlotContext" />
           <button type="button" :title="maximizeText" :aria-label="maximizeText" @click.stop="toggleMaximized">
-            <Minimize2 v-if="fullscreenState" :size="16" />
-            <Maximize2 v-else :size="16" />
+            <Minimize2 v-if="fullscreenState" width="1em" height="1em" />
+            <Maximize2 v-else width="1em" height="1em" />
           </button>
           <button type="button" :title="closeText" :aria-label="closeText" @click.stop="close">
-            <X :size="16" />
+            <X width="1em" height="1em" />
           </button>
           <FnRender v-if="slots?.headerActionRight" :render="slots.headerActionRight" :get-context="getSlotContext" />
         </div>
@@ -52,12 +52,13 @@
 
 <script setup lang="ts">
 import { Maximize2, Minimize2, X } from "@lucide/vue";
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch } from "vue";
+import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch, type CSSProperties } from "vue";
 import FnButton from "../button/fn-button.vue";
 import FnRender from "../render/fn-render.ts";
 import type { FnModalProps } from "./types";
 import type { FnSlots } from "../render/types";
 import { useMerge } from "../use/use-merge";
+import { fnCrudFontSizeKey } from "../provider/context";
 
 defineOptions({ inheritAttrs: false });
 
@@ -85,6 +86,14 @@ const fullscreenState = ref(false);
 const titleId = useId();
 const closeText = "关闭";
 const maximizeText = computed(() => fullscreenState.value ? "还原窗口" : "最大化");
+const crudFontSize = inject(fnCrudFontSizeKey, undefined);
+const modalStyle = computed<CSSProperties>(() => ({
+  width: fullscreenState.value ? "100%" : typeof props.width === "number" ? `${props.width}px` : props.width,
+  ...(crudFontSize ? {
+    "--fn-crud-font-size": `${crudFontSize.value}px`,
+    "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+  } : {}),
+} as CSSProperties));
 function getSlotContext() {
   return { close, confirm: () => emit("confirm"), loading: props.confirmLoading };
 }
@@ -256,7 +265,7 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
 }
 
 .fn-modal {
-  font-size: 14px;
+  font-size: var(--fn-crud-font-size, 14px);
   max-width: 100%;
   max-height: 100%;
   overflow: hidden;
@@ -309,7 +318,7 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
     margin-right: auto;
   }
   .fn-modal-title {
-    font-size: 16px;
+    font-size: 1.1429em;
   }
 
   .fn-modal-titlebar-actions {

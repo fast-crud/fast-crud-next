@@ -65,6 +65,7 @@ export const fnCrudContext = new FnCrudContext();
 export const fnUiServicesKey: InjectionKey<FnUiServices> = Symbol("FnUiServices");
 
 export const fnCrudSearchKey: InjectionKey<FnCrudSearchState> = Symbol("FnCrudSearch");
+export const fnCrudFontSizeKey: InjectionKey<ComputedRef<number>> = Symbol("FnCrudFontSize");
 export const fnTableSizeKey: InjectionKey<ComputedRef<Pick<FnTableProps, "size" | "density">>> = Symbol("FnTableSize");
 export function provideFnUiServices(): void {
   provide(fnUiServicesKey, uiContext.getServices());

@@ -74,7 +74,7 @@ watch(
     border: 0;
     color: var(--fn-color-text-tertiary);
     background: transparent;
-    font-size: 13px;
+    font-size: inherit;
     white-space: nowrap;
     cursor: pointer;
 
@@ -97,7 +97,7 @@ watch(
   .fn-tabs-count {
     margin-left: 5px;
     color: var(--fn-color-text-quaternary);
-    font-size: 11px;
+    font-size: 0.8462em;
   }
 
   .dark & {

@@ -22,7 +22,7 @@
         :role="kind === 'tooltip' ? 'tooltip' : 'dialog'"
         :aria-label="kind === 'popover' ? label : undefined"
         :tabindex="kind === 'popover' ? -1 : undefined"
-        :style="style"
+        :style="[style, crudFontSizeStyle]"
         @pointerenter="showTooltip"
         @pointerleave="hideTooltip"
       >
@@ -33,8 +33,9 @@
 </template>
 
 <script setup lang="tsx">
-import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch, type CSSProperties } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch, type CSSProperties } from "vue";
 import { getFloatingPosition, type FnFloatingPlacement } from "./floating-position";
+import { fnCrudFontSizeKey } from "../provider/context";
 
 const props = defineProps<{
   kind: "tooltip" | "popover";
@@ -42,6 +43,11 @@ const props = defineProps<{
   label?: string;
   disabled?: boolean;
 }>();
+const crudFontSize = inject(fnCrudFontSizeKey, undefined);
+const crudFontSizeStyle = computed<CSSProperties | undefined>(() => crudFontSize ? ({
+  "--fn-crud-font-size": `${crudFontSize.value}px`,
+  "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+} as CSSProperties) : undefined);
 const open = defineModel<boolean>("open", { default: false });
 const anchor = useTemplateRef<HTMLElement>("anchor");
 const panel = useTemplateRef<HTMLElement>("panel");
@@ -167,7 +173,7 @@ watch(panel, (element, _, onCleanup) => {
   background: var(--fn-color-bg-elevated);
   box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
   color: var(--fn-color-text);
-  font-size: 13px;
+  font-size: var(--fn-crud-font-size, 13px);
   line-height: 1.5;
   white-space: normal;
 
@@ -179,7 +185,7 @@ watch(panel, (element, _, onCleanup) => {
     border: 0;
     background: var(--fn-tooltip-bg);
     color: var(--fn-tooltip-text);
-    font-size: 14px;
+    font-size: var(--fn-crud-font-size, 14px);
     line-height: 22px;
 
     &::after {

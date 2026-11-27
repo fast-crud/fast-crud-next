@@ -80,7 +80,7 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
     position: relative;
     cursor: pointer;
     font: inherit;
-    line-height: 1.4;
+    line-height: 1;
     white-space: nowrap;
     transition:
       color 140ms ease,
@@ -98,6 +98,7 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
   }
   .fn-button-label {
     display: inline-block;
+    line-height: 1;
   }
   .fn-button-ripple {
     position: absolute;

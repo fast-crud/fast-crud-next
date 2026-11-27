@@ -10,19 +10,21 @@ const { merge } = useMerge();
 
 it("merge 支持多级来源并保留最后一个 state 来源的用户值", () => {
   const state = {
-    table: { size: 12 },
+    size: 12,
+    density: undefined as "compact" | "comfort" | undefined,
     columns: { local: { key: "local", title: "本地列" } },
   };
 
   const result = merge(
     state,
-    { table: { size: 14, density: "comfort" }, columns: { default: { key: "default" } } },
-    { table: { size: 20 } },
+    { size: 14, density: "comfort", columns: { default: { key: "default" } } },
+    { size: 20 },
     state,
   );
 
   expect(result).toBe(state);
-  expect(state.table).toEqual({ size: 12, density: "comfort" });
+  expect(state.size).toBe(12);
+  expect(state.density).toBe("comfort");
   expect(state.columns).toEqual({ local: { key: "local", title: "本地列" }, default: { key: "default" } });
 });
 
