@@ -45,6 +45,47 @@ it("只在 clear 启用且控件有值时显示清除按钮", async () => {
   }
 });
 
+it("渲染前缀、后缀和后置按钮", async () => {
+  const html = await renderToString(createSSRApp(() => h(FnInput, {
+    modelValue: "100",
+    prefix: "¥",
+    suffix: "RMB",
+    afterButton: { text: "搜索" },
+  })));
+
+  expect(html).toContain('class="fn-input-wrapper fn-input-wrapper--grouped"');
+  expect(html).toContain('<span class="fn-input-prefix">¥</span>');
+  expect(html).toContain('<span class="fn-input-suffix">RMB</span>');
+  expect(html).toContain('<button type="button" class="fn-input-after-button" aria-label="搜索">搜索</button>');
+  expect(html).toContain('value="100"');
+});
+
+it("只在后置按钮可用时发出点击事件", () => {
+  const emit = vi.fn();
+  const event = { type: "click" } as MouseEvent;
+  const setup = loadInputScript().setup;
+  const context = setup({
+    modelValue: "keyword",
+    disabled: false,
+    type: "text",
+    multiline: false,
+    afterButton: { text: "搜索" },
+  }, { emit, expose: () => {} });
+
+  context.handleAfterButtonClick(event);
+  expect(emit).toHaveBeenCalledWith("after-button-click", event);
+
+  const disabledEmit = vi.fn();
+  loadInputScript().setup({
+    modelValue: "keyword",
+    disabled: true,
+    type: "text",
+    multiline: false,
+    afterButton: { text: "搜索" },
+  }, { emit: disabledEmit, expose: () => {} }).handleAfterButtonClick(event);
+  expect(disabledEmit).not.toHaveBeenCalled();
+});
+
 it("清除文本时沿用对应输入类型的空值并将焦点交还输入框", () => {
   const emit = vi.fn();
   const setup = loadInputScript().setup;
