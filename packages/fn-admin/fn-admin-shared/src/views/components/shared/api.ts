@@ -64,4 +64,10 @@ export const request = {
     const index = rows.findIndex(item => item.id === Number(id));
     if (index >= 0) rows.splice(index, 1);
   },
+  async batchDelRequest(ids: string[]): Promise<void> {
+    const selectedIds = new Set(ids.map(Number));
+    for (let index = rows.length - 1; index >= 0; index -= 1) {
+      if (selectedIds.has(rows[index].id)) rows.splice(index, 1);
+    }
+  },
 };
