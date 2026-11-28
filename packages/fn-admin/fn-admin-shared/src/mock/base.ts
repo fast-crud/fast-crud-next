@@ -265,7 +265,7 @@ const mockUtil: any = {
         path: "/mock/" + name + "/batchDelete",
         method: "post",
         handle(req: any): any {
-          const ids = req.body.ids;
+          const ids = new Set((req.body.ids as (string | number)[]).map(String));
           for (let i = list.length - 1; i >= 0; i--) {
             const item = list[i];
             if (ids.has(String(item.id))) {
