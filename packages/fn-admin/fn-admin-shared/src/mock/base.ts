@@ -43,7 +43,7 @@ function findById(id: any, list: any) {
     }
   }
 }
-function findByIds(ids: any[], list: any) {
+function findByIds(ids: Iterable<string | number>, list: any) {
   const res = [];
   for (const id of ids) {
     const item = findById(id, list);
