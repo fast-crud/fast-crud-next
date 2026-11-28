@@ -56,7 +56,8 @@ it("渲染前缀、后缀和后置按钮", async () => {
   expect(html).toContain('class="fn-input-wrapper fn-input-wrapper--grouped"');
   expect(html).toContain('<span class="fn-input-prefix">¥</span>');
   expect(html).toContain('<span class="fn-input-suffix">RMB</span>');
-  expect(html).toContain('<button type="button" class="fn-input-after-button" aria-label="搜索">搜索</button>');
+  expect(html).toContain('class="fn-input-after-button" aria-label="搜索"');
+  expect(html).toContain('<span>搜索</span></button>');
   expect(html).toContain('value="100"');
 });
 
@@ -84,6 +85,16 @@ it("只在后置按钮可用时发出点击事件", () => {
     afterButton: { text: "搜索" },
   }, { emit: disabledEmit, expose: () => {} }).handleAfterButtonClick(event);
   expect(disabledEmit).not.toHaveBeenCalled();
+
+  const loadingEmit = vi.fn();
+  loadInputScript().setup({
+    modelValue: "keyword",
+    disabled: false,
+    type: "text",
+    multiline: false,
+    afterButton: { text: "搜索", loading: true },
+  }, { emit: loadingEmit, expose: () => {} }).handleAfterButtonClick(event);
+  expect(loadingEmit).not.toHaveBeenCalled();
 });
 
 it("清除文本时沿用对应输入类型的空值并将焦点交还输入框", () => {
