@@ -1,10 +1,23 @@
 import { describe, expect, it, vi } from 'vitest'
 import './index'
+import mockUtil from './base'
 import { createCrudApi } from './crud-api'
 import { requestMock } from './http'
 import type { ServiceRecord } from './types'
 
 describe('axios mock adapter CRUD endpoints', () => {
+  it('deletes the selected IDs when batch delete receives the request array', async () => {
+    const routes = mockUtil.buildMock({ name: 'BatchDeleteTest', idGenerator: 0, list: [{ name: 'record' }], copyTimes: 1 })
+    const batchDelete = routes.find((route: { path: string }) => route.path.endsWith('/batchDelete'))!
+    const page = routes.find((route: { path: string }) => route.path.endsWith('/page'))!
+
+    await batchDelete.handle({ body: { ids: ['1', '2'] }, params: {} })
+    const result = page.handle({ body: { page: { offset: 0, limit: 20 } }, params: {} })
+
+    expect(result.data.total).toBe(3)
+    expect(result.data.records.map((record: { id: number }) => record.id)).toEqual([3, 4, 5])
+  })
+
   it('pages and filters records through the shared mock routes', async () => {
     const result = await requestMock<{ records: ServiceRecord[]; total: number }>({
       method: 'get',
