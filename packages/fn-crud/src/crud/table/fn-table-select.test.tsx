@@ -11,12 +11,15 @@ let selectWithRadio = false;
 let triggerMultipleSelection = false;
 let triggeredMultipleKeys: string[] = [];
 let renderedRowSelect: { type?: string; crossPage?: boolean } | undefined;
+let renderedPagination: { show?: boolean; pageSize?: number } | undefined;
 vi.mock("../fn-crud.vue", () => ({
   default: (props: {
     table?: { onRowClick?: (row: Record<string, any>, index: number) => void };
     rowSelect?: { type?: string; crossPage?: boolean; selectedRowKeys?: Array<string | number>; onChange?: (keys: string[], row?: Record<string, any>) => void };
+    pagination?: { show?: boolean; pageSize?: number };
   }) => {
     renderedRowSelect = props.rowSelect;
+    renderedPagination = props.pagination;
     if (clickRow) {
       const row = { id: 1, name: "负责人甲" };
       if (selectWithRadio) props.rowSelect?.onChange?.(["1"], row);
@@ -39,7 +42,7 @@ vi.mock("../../components/overlay/fn-modal.vue", async (importOriginal) => {
   return { default: OpenModal };
 });
 
-async function renderDialog(options: { dialog?: FnTableSelectProps["dialog"]; multiple?: boolean } = {}) {
+async function renderDialog(options: { dialog?: FnTableSelectProps["dialog"]; multiple?: boolean; pagination?: FnTableSelectProps["crudOptions"]["pagination"] } = {}) {
   const app = createSSRApp(FnTableSelect, {
     title: "选择记录",
     dialog: options.dialog,
@@ -47,6 +50,7 @@ async function renderDialog(options: { dialog?: FnTableSelectProps["dialog"]; mu
     dict: new DictStore({ label: "name" }),
     crudOptions: {
       columns: {},
+      pagination: options.pagination,
       search: { show: false },
       request: { pageRequest: async () => ({ records: [], total: 0 }) },
     },
@@ -91,6 +95,15 @@ it("单选按钮直接提供被点击的记录", async () => {
   } finally {
     clickRow = selectWithRadio = false;
   }
+});
+
+it("默认显示分页并保留表格选择器中的分页配置", async () => {
+  await renderDialog();
+  expect(renderedPagination?.show).toBe(true);
+
+  await renderDialog({ pagination: { pageSize: 4 } });
+  expect(renderedPagination?.show).toBe(true);
+  expect(renderedPagination?.pageSize).toBe(4);
 });
 
 it("多选模式使用可跨页保留的多选行选择并显示选择数量", async () => {
