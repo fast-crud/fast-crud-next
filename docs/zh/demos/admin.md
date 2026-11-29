@@ -44,7 +44,7 @@
 | `/crud/component/radio` | 单选组组件，在 CRUD 表单中查看字典单选。 |
 | `/crud/component/checkbox` | 复选组组件，在 CRUD 表单中查看字典复选。 |
 | `/crud/component/switch` | 开关组件，在 CRUD 表单中查看 `FnSwitch`。 |
-| `/crud/component/table-select` | 在 CRUD 表单中打开负责人选择器，通过单选按钮或单击表格行暂存记录，确认后更新表单。 |
+| `/crud/component/table-select` | 在 CRUD 表单中演示负责人单选和复核人跨页多选。|
 | `/components/table-buttons` | 对照各宿主 UI 框架的原生表格和按钮表现。 |
 | `/components/feedback` | 在「消息与通知」中触发四种状态。点击「显示三条通知」，再关闭中间一条，查看下方卡片的补位动画。[Message 和 Notification](../api/components.md#message-和-notification) |
 

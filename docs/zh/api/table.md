@@ -92,20 +92,27 @@ columns: {
 
 ## 表格选择器弹窗
 
-`FnTableSelect` 在字段中打开可搜索的单选表格，并通过 `dialog` 传入弹窗配置。`dialog` 支持 `FnModal` 的公开属性，配置值会覆盖默认标题和内置按钮配置，未配置的弹窗属性继续使用 `FnModal` 默认值。
+`FnTableSelect` 在字段中打开可搜索的表格，默认单选。设置 `multiple: true` 后可多选并跨页保留已选行。单选时 `v-model` 为字符串、数字或 `undefined`，多选时为字符串或数字数组，清空多选值会更新为空数组。`change` 事件的第二个参数在单选时为行记录，多选时为行记录数组。
 
-~~~vue
-<FnTableSelect
-  v-model="form.ownerId"
-  :dict="ownerDict"
-  :crud-options="ownerCrudOptions"
-  :dialog="{
-    width: '70vw',
-    draggable: false,
-    title: '选择负责人',
-  }"
-/>
+通过 `dialog` 传入弹窗配置。`dialog` 支持 `FnModal` 的公开属性，配置值会覆盖默认标题和内置按钮配置，未配置的弹窗属性继续使用 `FnModal` 默认值。
+
+~~~ts
+reviewerIds: {
+  key: 'reviewerIds',
+  title: '复核人',
+  form: {
+    component: {
+      name: markRaw(FnTableSelect),
+      dict: ownerDict,
+      crudOptions: ownerCrudOptions,
+      multiple: true,
+      dialog: { title: '选择复核人' },
+    },
+  },
+}
 ~~~
+
+该字段配置放在 `columns.reviewerIds` 中。可运行的跨页多选表单见 Admin 的 `/crud/component/table-select` 页面。
 
 常用配置包括 `width`（数字按像素处理，也支持 CSS 字符串）、`draggable`、`footer`、`title` 和 `buttons`。`dialog.buttons` 会与内置按钮深度合并，`reset` 默认隐藏，`confirm` 默认在没有暂存记录时禁用。
 

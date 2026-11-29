@@ -24,4 +24,8 @@ it("表格选择通过 mock 接口分页并回显负责人", async () => {
   const result = await request.custom("owners/page", { ...query, page: { offset: 1, limit: 1 } });
   expect(result).toEqual({ total: 8, records: [{ id: 2, name: "负责人 2" }] });
   expect(await request.custom("owners/byIds", { ids: ["2"] })).toEqual(result.records);
+  expect(await request.custom("owners/byIds", { ids: ["2", "3"] })).toEqual([
+    { id: 2, name: "负责人 2" },
+    { id: 3, name: "负责人 3" },
+  ]);
 });

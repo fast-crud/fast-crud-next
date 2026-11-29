@@ -9,16 +9,24 @@ import FnTableSelect from "./fn-table-select.vue";
 let clickRow = false;
 let selectWithRadio = false;
 let triggerMultipleSelection = false;
+let triggeredMultipleKeys: string[] = [];
 let renderedRowSelect: { type?: string; crossPage?: boolean } | undefined;
 vi.mock("../fn-crud.vue", () => ({
-  default: (props: { table?: { onRowClick?: (row: Record<string, any>, index: number) => void }; rowSelect?: { onChange?: (keys: string[], row: Record<string, any>) => void } }) => {
+  default: (props: {
+    table?: { onRowClick?: (row: Record<string, any>, index: number) => void };
+    rowSelect?: { type?: string; crossPage?: boolean; selectedRowKeys?: Array<string | number>; onChange?: (keys: string[], row?: Record<string, any>) => void };
+  }) => {
     renderedRowSelect = props.rowSelect;
     if (clickRow) {
       const row = { id: 1, name: "负责人甲" };
       if (selectWithRadio) props.rowSelect?.onChange?.(["1"], row);
       else props.table?.onRowClick?.(row, 0);
     }
-    if (triggerMultipleSelection) props.rowSelect?.onChange?.(["1", "2"]);
+    if (triggerMultipleSelection) {
+      props.table?.onRowClick?.({ id: 1, name: "负责人甲" }, 0);
+      triggeredMultipleKeys = ["1", "2"];
+      props.rowSelect?.onChange?.(triggeredMultipleKeys);
+    }
     return null;
   },
 }));
@@ -91,7 +99,8 @@ it("多选模式使用可跨页保留的多选行选择并显示选择数量", a
     const html = await renderDialog({ multiple: true });
     expect(renderedRowSelect?.type).toBe("multiple");
     expect(renderedRowSelect?.crossPage).toBe(true);
-    expect(html).toContain("已选择 2 条记录");
+    expect(triggeredMultipleKeys).toEqual(["1", "2"]);
+    expect(html).toContain("已选择 2 条记录：负责人甲、2");
   } finally {
     triggerMultipleSelection = false;
   }

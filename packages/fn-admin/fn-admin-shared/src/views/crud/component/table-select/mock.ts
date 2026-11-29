@@ -6,6 +6,7 @@ const list: Omit<RowType, "id">[] = Array.from({ length: 55 }, (_, index) => ({
   name: `组件示例 ${index + 1}`,
   ownerId: (index % 8) + 1,
   reviewerId: ((index + 3) % 8) + 1,
+  reviewerIds: [((index + 3) % 8) + 1, ((index + 4) % 8) + 1],
 }));
 
 const name = "FnAdminDemoComponentTableSelect";

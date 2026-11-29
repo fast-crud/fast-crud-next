@@ -300,12 +300,13 @@ export interface FnCrudOptions<Row = any> {
 }
 
 export interface FnTableSelectProps<Row = FnTableRow> {
-  modelValue?: string | number;
+  modelValue?: string | number | Array<string | number>;
   crudOptions: FnCrudOptions<Row>;
   dict: FnDictStore;
   title?: string;
   dialog?: Omit<FnModalProps, "open">;
   placeholder?: string;
+  multiple?: boolean;
   disabled?: boolean;
   allowClear?: boolean;
 }

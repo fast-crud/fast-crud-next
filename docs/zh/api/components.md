@@ -73,7 +73,7 @@ function search(): void {
 
 ## 在表单中组合组件
 
-Admin 的 `/crud/component/*` 展示常见字段组件在 `FnCrud` 表单中的使用方式。文本、按钮、下拉、单选、复选、开关和表格选择分别对应独立页面。`FnTableSelect` 通过表单字段的 `component` 配置传入 `dict`、`crudOptions` 和 `dialog`，单击弹窗中的数据行后点击确认完成选择。
+Admin 的 `/crud/component/*` 展示常见字段组件在 `FnCrud` 表单中的使用方式。文本、按钮、下拉、单选、复选、开关和表格选择分别对应独立页面。`FnTableSelect` 通过表单字段的 `component` 配置传入 `dict`、`crudOptions` 和 `dialog`，支持单选和 `multiple` 多选。
 
 ## Message 和 Notification
 
