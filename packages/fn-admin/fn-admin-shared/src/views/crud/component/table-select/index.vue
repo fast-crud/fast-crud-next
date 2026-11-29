@@ -11,8 +11,7 @@ export interface RowType {
   id: number;
   name: string;
   ownerId: number;
-  reviewerId: number;
-  reviewerIds: number[];
+  reviewerId: number[];
 }
 
 const request = createCrudApi<RowType>("FnAdminDemoComponentTableSelect");
@@ -44,7 +43,7 @@ const ownerCrudOptions = {
 };
 const state = reactive<FnCrudState<RowType>>({
   id: "shared-component-table-select",
-  heading: { title: "表格选择", description: "负责人字段演示单选，复核人字段演示多选。" },
+  heading: { title: "表格选择", description: "负责人字段演示单选，复核人字段演示跨页多选。" },
   rowHandle: { width: 150 },
   columns: {
     name: { key: "name", title: "名称", type: "text", form: { rules: [{ required: true, message: "请输入名称" }] }, search: { component: { placeholder: "请输入名称" } } },
@@ -73,21 +72,7 @@ const state = reactive<FnCrudState<RowType>>({
           name: markRaw(FnTableSelect),
           dict: ownerDict,
           crudOptions: ownerCrudOptions,
-          dialog: { width: "560px", title: "选择复核人" },
-        },
-      },
-    },
-    reviewerIds: {
-      key: "reviewerIds",
-      title: "复核人（多选）",
-      cell: { component: ownerCell },
-      form: {
-        component: {
-          name: markRaw(FnTableSelect),
-          dict: ownerDict,
-          crudOptions: ownerCrudOptions,
           multiple: true,
-          placeholder: "请选择复核人",
           dialog: { width: "560px", title: "选择复核人" },
         },
       },

@@ -21,6 +21,9 @@ it.each(["Text", "Button", "Select", "Radio", "Checkbox", "Switch", "TableSelect
 
 it("表格选择通过 mock 接口分页并回显负责人", async () => {
   const request = createCrudApi("FnAdminDemoComponentTableSelect");
+  const records = await request.pageRequest({ ...query, page: { offset: 0, limit: 1 } });
+  expect(records.records[0].reviewerId).toHaveLength(2);
+  expect(new Set(records.records[0].reviewerId).size).toBe(2);
   const result = await request.custom("owners/page", { ...query, page: { offset: 1, limit: 1 } });
   expect(result).toEqual({ total: 8, records: [{ id: 2, name: "负责人 2" }] });
   const owners = await request.custom("owners/page", { ...query, page: { offset: 0, limit: 8 } });
