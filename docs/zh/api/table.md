@@ -97,22 +97,22 @@ columns: {
 通过 `dialog` 传入弹窗配置。`dialog` 支持 `FnModal` 的公开属性，配置值会覆盖默认标题和内置按钮配置，未配置的弹窗属性继续使用 `FnModal` 默认值。
 
 ~~~ts
-reviewerIds: {
-  key: 'reviewerIds',
-  title: '复核人',
+reviewerId: {
+  key: 'reviewerId',
+  title: '复核人（多选）',
   form: {
     component: {
       name: markRaw(FnTableSelect),
       dict: ownerDict,
       crudOptions: ownerCrudOptions,
       multiple: true,
-      dialog: { title: '选择复核人' },
+      dialog: { title: '选择复核人（多选）' },
     },
   },
 }
 ~~~
 
-该字段配置放在 `columns.reviewerIds` 中。可运行的跨页多选表单见 Admin 的 `/crud/component/table-select` 页面。
+该字段配置放在 `columns.reviewerId` 中。Admin 的 `/crud/component/table-select` 中，负责人字段为单选，复核人字段为跨页多选。
 
 常用配置包括 `width`（数字按像素处理，也支持 CSS 字符串）、`draggable`、`footer`、`title` 和 `buttons`。`dialog.buttons` 会与内置按钮深度合并，`reset` 默认隐藏，`confirm` 默认在没有暂存记录时禁用。
 

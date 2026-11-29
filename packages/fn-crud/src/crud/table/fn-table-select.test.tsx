@@ -121,3 +121,31 @@ it("多选模式使用可跨页保留的多选行选择并显示选择数量", a
     triggerMultipleSelection = false;
   }
 });
+
+it("FnForm 字段配置的 multiple 会传入 FnTableSelect", async () => {
+  const { default: FnForm } = await import("../../components/form/fn-form.vue");
+  const app = createSSRApp(FnForm, {
+    columns: {
+      reviewerId: {
+        component: {
+          name: FnTableSelect,
+          dict: new DictStore({ label: "name" }),
+          multiple: true,
+          dialog: { title: "选择复核人（多选）" },
+          crudOptions: {
+            columns: {},
+            search: { show: false },
+            request: { pageRequest: async () => ({ records: [], total: 0 }) },
+          },
+        },
+      },
+    },
+  });
+  app.provide(fnUiServicesKey, uiContext.getServices());
+
+  const context: SSRContext = {};
+  await renderToString(app, context);
+
+  expect(renderedRowSelect?.type).toBe("multiple");
+  expect(context.teleports?.body).toContain("选择复核人（多选）");
+});

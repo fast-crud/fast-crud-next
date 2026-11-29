@@ -65,7 +65,7 @@ const state = reactive<FnCrudState<RowType>>({
     reviewerId: {
       search: { component: { placeholder: "请输入复核人编号" } },
       key: "reviewerId",
-      title: "复核人",
+      title: "复核人（多选）",
       cell: { component: ownerCell },
       form: {
         component: {
@@ -73,7 +73,8 @@ const state = reactive<FnCrudState<RowType>>({
           dict: ownerDict,
           crudOptions: ownerCrudOptions,
           multiple: true,
-          dialog: { width: "560px", title: "选择复核人" },
+          placeholder: "请选择复核人（多选）",
+          dialog: { width: "560px", title: "选择复核人（多选）" },
         },
       },
     },
