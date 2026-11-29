@@ -2,6 +2,8 @@
 
 FnCrud 使用 `--fn-*` CSS 变量。应用可直接覆写 token，也可以选择与宿主 UI 一致的适配器。
 
+包根入口会加载默认 token。需要单独加载默认变量时，可导入 `@fast-crud/fast-crud-next/theme/tokens.css`。Ant Design Vue、Element Plus 和 Naive UI 均为可选 peer 依赖，应用只需安装所选宿主。
+
 ## 直接覆盖主题变量
 
 在应用的全局样式中设置主题变量。切换明暗模式时，建议同时检查文字、背景、边框和主色。
@@ -24,9 +26,9 @@ FnCrud 使用 `--fn-*` CSS 变量。应用可直接覆写 token，也可以选�
 
 | 宿主 | 导入与调用 | 初始化位置 |
 | --- | --- | --- |
-| Ant Design Vue | 从包入口导入 `useAntdvTheme`，传入 `theme.useToken().token`。需要同时配置消息服务时，可使用 `/theme/antdv` 子路径的 `useFnAntdvUi`。 | 使用对应主题上下文的应用组件。 |
-| Element Plus | 从 `@fast-crud/fast-crud-next/theme/element` 导入并调用 `useElementTheme()`。 | 应用根组件，Element Plus 自身的样式需已加载。 |
-| Naive UI | 从 `@fast-crud/fast-crud-next/theme/naive` 导入 `useNaiveTheme`，传入读取 `useThemeVars().value` 的 getter。 | `NConfigProvider` 的子组件。 |
+| Ant Design Vue | 从 `@fast-crud/fast-crud-next/theme/antdv` 导入 `useAntdvTheme`，作为 `FnConfigProvider` 的 `theme` 属性传入。 | Ant Design Vue 的 `ConfigProvider` 后代。 |
+| Element Plus | 从 `@fast-crud/fast-crud-next/theme/element` 导入 `useElementTheme`，作为 `FnConfigProvider` 的 `theme` 属性传入。 | `FnConfigProvider` 初始化时设置映射所需的根元素标记。 |
+| Naive UI | 从 `@fast-crud/fast-crud-next/theme/naive` 导入 `useNaiveTheme`，作为 `FnConfigProvider` 的 `theme` 属性传入。 | `NConfigProvider` 的后代。 |
 
 三套 [Admin](../demos/admin.md) 分别展示初始化方式。页面仍由 `FnConfigProvider` 提供 FnCrud 的弹窗与通知上下文。
 
@@ -46,26 +48,30 @@ FnCrud 使用 `--fn-*` CSS 变量。应用可直接覆写 token，也可以选�
 
 ## Ant Design Vue
 
-在 `ConfigProvider` 的后代组件中读取 token。下面的桥接组件可包住页面内容。
+适配器在 `FnConfigProvider` 初始化时从 Ant Design Vue 的 `ConfigProvider` 上下文读取 token。
 
 ```vue
-<!-- AntdvThemeBridge.vue -->
-<script setup lang="tsx">
-import { theme } from 'ant-design-vue'
-import { useAntdvTheme } from '@fast-crud/fast-crud-next'
-
-const { token } = theme.useToken()
-useAntdvTheme(token)
+<script setup lang="ts">
+import { ConfigProvider, theme as antTheme } from 'ant-design-vue'
+import { FnConfigProvider } from '@fast-crud/fast-crud-next'
+import { useAntdvTheme } from '@fast-crud/fast-crud-next/theme/antdv'
+import CrudPage from './CrudPage.vue'
 </script>
 
-<template><slot /></template>
+<template>
+  <ConfigProvider :theme="{ algorithm: antTheme.defaultAlgorithm }">
+    <FnConfigProvider :theme="useAntdvTheme">
+      <CrudPage />
+    </FnConfigProvider>
+  </ConfigProvider>
+</template>
 ```
 
-根组件的顺序可参考 Ant Design Vue Admin 的 `src/App.vue`，即 `ConfigProvider → AntApp → FnConfigProvider → AntdvThemeBridge → 页面`。在外层切换 `theme.defaultAlgorithm` 或 `theme.darkAlgorithm`，桥接组件会接收随之变化的 token。
+外层切换 `theme.defaultAlgorithm` 或 `theme.darkAlgorithm` 时，适配器会跟随更新 Fn token。Ant Design Vue 只作为主题适配器的可选 peer dependency，默认 FnCrud 入口不加载它。
 
 ## Element Plus
 
-在应用入口加载 `element-plus/dist/index.css`。然后在根组件调用 `useElementTheme()`，子路径会加载 CSS 映射，并在调用时设置根元素的 `data-fn-theme="element"`。
+在应用入口加载 `element-plus/dist/index.css`。主题子路径会加载 Element Plus CSS 变量映射，`useElementTheme()` 会设置根元素的 `data-fn-theme="element"`。
 
 ```vue
 <script setup lang="tsx">
@@ -73,11 +79,10 @@ import { FnConfigProvider } from '@fast-crud/fast-crud-next'
 import { useElementTheme } from '@fast-crud/fast-crud-next/theme/element'
 import CrudPage from './CrudPage.vue'
 
-useElementTheme()
 </script>
 
 <template>
-  <FnConfigProvider><CrudPage /></FnConfigProvider>
+  <FnConfigProvider :theme="useElementTheme"><CrudPage /></FnConfigProvider>
 </template>
 ```
 
@@ -85,19 +90,23 @@ FnCrud 从 Element Plus 的 `--el-*` 变量读取对应颜色、圆角和控件�
 
 ## Naive UI
 
-在 `NConfigProvider` 内部的独立组件中调用 `useThemeVars()`，这样 Vue 才能从当前 Provider 读取主题。把读取函数交给适配器，以便跟随主题更新。
+适配器会在 `FnConfigProvider` setup 中调用 `useThemeVars()`，因此它必须位于 `NConfigProvider` 后代。读取到的响应式变量会随宿主主题变化而更新。
 
 ```vue
-<!-- NaiveThemeBridge.vue -->
-<script setup lang="tsx">
-import { useThemeVars } from 'naive-ui'
-import { useNaiveTheme, type NaiveThemeTokens } from '@fast-crud/fast-crud-next/theme/naive'
-
-const themeVars = useThemeVars()
-useNaiveTheme(() => themeVars.value as unknown as NaiveThemeTokens)
+<script setup lang="ts">
+import { darkTheme, NConfigProvider } from 'naive-ui'
+import { FnConfigProvider } from '@fast-crud/fast-crud-next'
+import { useNaiveTheme } from '@fast-crud/fast-crud-next/theme/naive'
+import CrudPage from './CrudPage.vue'
 </script>
 
-<template><slot /></template>
+<template>
+  <NConfigProvider :theme="darkTheme">
+    <FnConfigProvider :theme="useNaiveTheme">
+      <CrudPage />
+    </FnConfigProvider>
+  </NConfigProvider>
+</template>
 ```
 
-在根组件按 `NConfigProvider → NaiveThemeBridge → FnConfigProvider → 页面` 嵌套。为外层 `NConfigProvider` 切换 `darkTheme` 和 `null` 即可验证 FnCrud 的按钮、输入框和表格随主题变化。
+Naive UI 只作为主题适配器的可选 peer dependency，默认 FnCrud 入口不加载它。为外层 `NConfigProvider` 切换 `darkTheme` 和 `null` 即可验证 FnCrud 的按钮、输入框和表格随主题变化。

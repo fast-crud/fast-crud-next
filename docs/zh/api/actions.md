@@ -14,10 +14,12 @@ FnCrud 内置的新增、批量操作、批量删除、编辑、删除和表单�
 
 ## 常用配置
 
+下拉菜单默认与触发按钮的左边缘对齐。靠近视口边缘时，菜单会调整水平位置以留出 8px 边距。
+
 | 字段 | 类型或默认行为 | 用途 |
 | --- | --- | --- |
 | `show`、`disabled`、`loading` | 布尔值 | 控制显隐、禁用与加载状态。 |
-| `text`、`type`、`icon` | 文案、样式名、Vue 组件 | 控制展示，例如 `type: 'primary'` 或 `type: 'link'`。 |
+| `text`、`type`、`icon` | 文案、样式名、Vue 图标组件或字符串 | 控制展示，例如 `type: 'primary'` 或 `type: 'link'`。图标字符串支持组件名、`svg:<symbol-id>`、Iconify 名称和 HTTP 图片 URL，详见[FnIcon](./components.md#fnicon-图标尺寸)。 |
 | `click` | `(context: Context) => void` | 调用对应区域的操作。可在函数内提交异步业务。 |
 | `buttonType` | `'button' \| 'dropdown'` | 普通按钮或下拉按钮。 |
 | `items` | `FnButtonItem<Context>[]` | 下拉项用 `key`、`label`、`click` 定义。 |

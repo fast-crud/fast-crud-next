@@ -1,7 +1,16 @@
 <template>
   <div v-if="show !== false" ref="tabListRef" class="fn-tabs" role="tablist">
     <FnRender v-if="slots?.before" :render="slots.before" :ctx="{ tabs, modelValue }" />
-    <button v-for="item in tabs" :key="typeof item.value + ':' + item.value" type="button" class="fn-tabs-item" :class="{ active: modelValue === item.value }" role="tab" :aria-selected="modelValue === item.value" @click="selectTab(item.value)">
+    <button
+      v-for="item in tabs"
+      :key="typeof item.value + ':' + item.value"
+      type="button"
+      class="fn-tabs-item"
+      :class="{ active: modelValue === item.value }"
+      role="tab"
+      :aria-selected="modelValue === item.value"
+      @click="selectTab(item.value)"
+    >
       <FnRender v-if="slots?.item" :render="slots.item" :ctx="{ item, active: modelValue === item.value }" />
       <template v-else
         >{{ item.label }}<span v-if="showCount" class="fn-tabs-count">{{ item.count || 0 }}</span></template
@@ -46,7 +55,7 @@ watch(
   async () => {
     await nextTick();
     scrollActiveTabIntoView();
-  }
+  },
 );
 </script>
 

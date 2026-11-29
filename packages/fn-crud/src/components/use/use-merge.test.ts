@@ -15,12 +15,7 @@ it("merge 支持多级来源并保留最后一个 state 来源的用户值", () 
     columns: { local: { key: "local", title: "本地列" } },
   };
 
-  const result = merge(
-    state,
-    { size: 14, density: "comfort", columns: { default: { key: "default" } } },
-    { size: 20 },
-    state,
-  );
+  const result = merge(state, { size: 14, density: "comfort", columns: { default: { key: "default" } } }, { size: 20 }, state);
 
   expect(result).toBe(state);
   expect(state.size).toBe(12);
@@ -54,7 +49,7 @@ it("深度合并时保留叶子 compute，并让后一个来源覆盖动态值",
   const result = merge(
     {},
     { dialog: { title: commonTitle, footer: false, buttons: { cancel: { show: false } } } },
-    { dialog: { title: localTitle, buttons: { confirm: { text: "创建" } } } }
+    { dialog: { title: localTitle, buttons: { confirm: { text: "创建" } } } },
   );
 
   expect(result.dialog.footer).toBe(false);

@@ -1,7 +1,9 @@
 <template>
   <FnFloatingPanel v-model:open="open" kind="tooltip" :placement="placement" :disabled="disabled">
     <template #default="{ attrs }"><slot :attrs="attrs" /></template>
-    <template #content><slot name="content">{{ content }}</slot></template>
+    <template #content
+      ><slot name="content">{{ content }}</slot></template
+    >
   </FnFloatingPanel>
 </template>
 
@@ -9,11 +11,14 @@
 import FnFloatingPanel from "./fn-floating-panel.vue";
 import type { FnFloatingPlacement } from "./floating-position";
 
-withDefaults(defineProps<{
-  content?: string;
-  placement?: FnFloatingPlacement;
-  disabled?: boolean;
-}>(), { placement: "top" });
+withDefaults(
+  defineProps<{
+    content?: string;
+    placement?: FnFloatingPlacement;
+    disabled?: boolean;
+  }>(),
+  { placement: "top" },
+);
 
 const open = defineModel<boolean>("open", { default: false });
 </script>

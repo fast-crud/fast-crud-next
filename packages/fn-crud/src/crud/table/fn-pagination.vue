@@ -31,14 +31,7 @@
       </button>
     </div>
     <div class="fn-pagination-options">
-      <FnSelect
-        v-if="showSizeChanger"
-        class="fn-pagination-size"
-        aria-label="每页条数"
-        :model-value="pageSize"
-        :options="sizeOptions"
-        @update:model-value="changePageSize"
-      />
+      <FnSelect v-if="showSizeChanger" class="fn-pagination-size" aria-label="每页条数" :model-value="pageSize" :options="sizeOptions" @update:model-value="changePageSize" />
       <form v-if="showQuickJumper" class="fn-pagination-jump" @submit.prevent="submitJump">
         <span>跳至</span>
         <input v-model="jumpInput" type="number" min="1" :max="pageCount" aria-label="跳转到页码" @keyup.enter="submitJump" />
@@ -70,7 +63,7 @@ const emit = defineEmits<{ change: [current: number, pageSize: number] }>();
 
 const total = computed(() => Math.max(0, props.total || 0));
 const pageSize = computed(() => Math.max(1, props.pageSize));
-const sizeOptions = computed(() => props.pageSizeOptions.map(option => ({ value: Number(option), label: `${option} 条/页` })));
+const sizeOptions = computed(() => props.pageSizeOptions.map((option) => ({ value: Number(option), label: `${option} 条/页` })));
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)));
 const activePage = computed(() => Math.min(Math.max(1, props.current), pageCount.value));
 const pageItems = computed<Array<number | "ellipsis">>(() => {

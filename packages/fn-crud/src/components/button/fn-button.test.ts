@@ -9,7 +9,7 @@ import type { FnButtonProps } from "./types";
 
 const filename = fileURLToPath(new URL("./fn-button.vue", import.meta.url));
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-button-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-button-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
@@ -31,10 +31,7 @@ describe("FnButton", () => {
 
   it("剥离 wrapper 配置并调用业务闭包，不生成 CRUD context", () => {
     const click = vi.fn();
-    const setup = module.exports.default.setup(
-      { buttonType: "button", text: "编辑", click, context: { type: "row", row: { id: 1 } } },
-      { emit: vi.fn(), expose: vi.fn() }
-    );
+    const setup = module.exports.default.setup({ buttonType: "button", text: "编辑", click, context: { type: "row", row: { id: 1 } } }, { emit: vi.fn(), expose: vi.fn() });
 
     setup.handleClick();
 
@@ -46,7 +43,7 @@ describe("FnButton", () => {
   it("支持响应式按钮文案并随 computed 更新", () => {
     const enabled = ref(false);
     const button: FnButtonProps = {
-      text: computed(() => enabled.value ? "禁用数量输入" : "启用数量输入"),
+      text: computed(() => (enabled.value ? "禁用数量输入" : "启用数量输入")),
     };
     const setup = module.exports.default.setup(button, { emit: vi.fn(), expose: vi.fn() });
 

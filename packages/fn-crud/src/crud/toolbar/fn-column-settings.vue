@@ -28,7 +28,7 @@
               :label="`${column.title}固定位置`"
               :disabled="isDisabled(column)"
               :options="fixedPositionOptions"
-              @update:model-value="value => setFixed(column, value === 'left' || value === 'right' ? value : undefined)"
+              @update:model-value="(value) => setFixed(column, value === 'left' || value === 'right' ? value : undefined)"
             />
             <button
               class="fn-column-settings-grip"
@@ -69,16 +69,16 @@ import type { FnColumnSettingsColumn, FnSlots } from "../../types/index.ts";
 
 const props = defineProps<{ modelValue: boolean; columns: FnColumnSettingsColumn[]; slots?: FnSlots }>();
 const emit = defineEmits<{ "update:modelValue": [value: boolean]; "update:columns": [columns: FnColumnSettingsColumn[]]; reset: [] }>();
-const open = computed({ get: () => props.modelValue, set: value => emit("update:modelValue", value) });
+const open = computed({ get: () => props.modelValue, set: (value) => emit("update:modelValue", value) });
 const rows = ref<FnColumnSettingsColumn[]>([]);
-const visibleRows = computed(() => rows.value.filter(column => column.setting?.show !== false));
-const editableRows = computed(() => visibleRows.value.filter(column => !isDisabled(column)));
+const visibleRows = computed(() => rows.value.filter((column) => column.setting?.show !== false));
+const editableRows = computed(() => visibleRows.value.filter((column) => !isDisabled(column)));
 const draggingKey = ref<string>();
 const overKey = ref<string>();
-const visibleCount = computed(() => visibleRows.value.filter(column => column.show).length);
-const allVisible = computed(() => editableRows.value.length > 0 && editableRows.value.every(column => column.show));
-const someVisible = computed(() => editableRows.value.some(column => column.show));
-const committedRows = computed(() => props.columns.map(column => (column.setting ? { ...column, setting: { ...column.setting } } : { ...column })));
+const visibleCount = computed(() => visibleRows.value.filter((column) => column.show).length);
+const allVisible = computed(() => editableRows.value.length > 0 && editableRows.value.every((column) => column.show));
+const someVisible = computed(() => editableRows.value.some((column) => column.show));
+const committedRows = computed(() => props.columns.map((column) => (column.setting ? { ...column, setting: { ...column.setting } } : { ...column })));
 const fixedPositionOptions: FnButtonGroupOption[] = [
   { value: "left", icon: ChevronLeft, title: "固定到左侧" },
   { value: "", icon: X, title: "取消固定" },
@@ -88,26 +88,32 @@ const fixedPositionOptions: FnButtonGroupOption[] = [
 watch(
   [() => props.modelValue, committedRows],
   ([isOpen, columns], [wasOpen, previous]) => {
-    if (!isOpen || !wasOpen || !previous || columns.length !== previous.length || columns.some((column, index) => {
-      const old = previous[index];
-      return column.key !== old.key || column.show !== old.show || column.fixed !== old.fixed;
-    })) {
+    if (
+      !isOpen ||
+      !wasOpen ||
+      !previous ||
+      columns.length !== previous.length ||
+      columns.some((column, index) => {
+        const old = previous[index];
+        return column.key !== old.key || column.show !== old.show || column.fixed !== old.fixed;
+      })
+    ) {
       copyCommittedRows();
       clearDrag();
       return;
     }
 
     // 抽屉打开时更新列配置，保留仍可编辑的草稿。
-    const byKey = new Map(columns.map(column => [column.key, column]));
-    rows.value = rows.value.map(draft => {
+    const byKey = new Map(columns.map((column) => [column.key, column]));
+    rows.value = rows.value.map((draft) => {
       const column = byKey.get(draft.key)!;
       return isDisabled(column) ? { ...column } : { ...column, show: draft.show, fixed: draft.fixed };
     });
   },
-  { immediate: true }
+  { immediate: true },
 );
 function copyCommittedRows(): void {
-  rows.value = committedRows.value.map(column => ({ ...column }));
+  rows.value = committedRows.value.map((column) => ({ ...column }));
 }
 
 function reset(): void {
@@ -117,7 +123,10 @@ function reset(): void {
 }
 
 function confirm(): void {
-  emit("update:columns", rows.value.map(column => ({ ...column })));
+  emit(
+    "update:columns",
+    rows.value.map((column) => ({ ...column })),
+  );
   open.value = false;
 }
 
@@ -134,18 +143,18 @@ function toggleAll(visible: boolean): void {
 function setFixed(column: FnColumnSettingsColumn, fixed: "left" | "right" | undefined): void {
   if (isDisabled(column)) return;
   const oldFixed = column.fixed;
-  const oldIndex = rows.value.findIndex(item => item.key === column.key);
+  const oldIndex = rows.value.findIndex((item) => item.key === column.key);
   column.fixed = fixed;
   const [movingColumn] = rows.value.splice(oldIndex, 1);
 
   if (fixed === "right") {
-    const firstRightIndex = rows.value.findIndex(item => item.fixed === "right");
+    const firstRightIndex = rows.value.findIndex((item) => item.fixed === "right");
     rows.value.splice(firstRightIndex < 0 ? rows.value.length : firstRightIndex, 0, movingColumn);
   } else if (fixed === "left") {
-    const firstNonLeftIndex = rows.value.findIndex(item => item.fixed !== "left");
+    const firstNonLeftIndex = rows.value.findIndex((item) => item.fixed !== "left");
     rows.value.splice(firstNonLeftIndex < 0 ? rows.value.length : firstNonLeftIndex, 0, movingColumn);
   } else if (oldFixed === "right") {
-    const firstRightIndex = rows.value.findIndex(item => item.fixed === "right");
+    const firstRightIndex = rows.value.findIndex((item) => item.fixed === "right");
     rows.value.splice(firstRightIndex < 0 ? oldIndex : firstRightIndex, 0, movingColumn);
   } else {
     rows.value.splice(oldIndex, 0, movingColumn);
@@ -153,7 +162,7 @@ function setFixed(column: FnColumnSettingsColumn, fixed: "left" | "right" | unde
 }
 
 function startDrag(event: DragEvent, key: string): void {
-  const column = rows.value.find(item => item.key === key);
+  const column = rows.value.find((item) => item.key === key);
   if (!column || isDisabled(column)) {
     event.preventDefault();
     return;
@@ -171,8 +180,8 @@ function dropColumn(targetKey: string): void {
     clearDrag();
     return;
   }
-  const sourceIndex = rows.value.findIndex(column => column.key === sourceKey);
-  const targetIndex = rows.value.findIndex(column => column.key === targetKey);
+  const sourceIndex = rows.value.findIndex((column) => column.key === sourceKey);
+  const targetIndex = rows.value.findIndex((column) => column.key === targetKey);
   if (sourceIndex < 0 || targetIndex < 0) {
     clearDrag();
     return;
@@ -192,11 +201,11 @@ function dropColumn(targetKey: string): void {
   }
 
   if (sourceColumn.fixed === "right") {
-    const rightPositions = rows.value.map((column, index) => (column.fixed === "right" ? index : -1)).filter(index => index >= 0);
-    const rightColumns = rightPositions.map(index => rows.value[index]);
-    const sourceGroupIndex = rightColumns.findIndex(column => column.key === sourceKey);
+    const rightPositions = rows.value.map((column, index) => (column.fixed === "right" ? index : -1)).filter((index) => index >= 0);
+    const rightColumns = rightPositions.map((index) => rows.value[index]);
+    const sourceGroupIndex = rightColumns.findIndex((column) => column.key === sourceKey);
     const [movingColumn] = rightColumns.splice(sourceGroupIndex, 1);
-    const targetGroupIndex = rightColumns.findIndex(column => column.key === targetKey);
+    const targetGroupIndex = rightColumns.findIndex((column) => column.key === targetKey);
     rightColumns.splice(targetGroupIndex, 0, movingColumn);
     const reorderedRows = [...rows.value];
     for (let index = 0; index < rightPositions.length; index++) {
@@ -211,7 +220,7 @@ function dropColumn(targetKey: string): void {
 
   let insertIndex = sourceIndex < targetIndex ? targetIndex - 1 : targetIndex;
   if (sourceColumn.fixed === "left" && targetColumn.fixed === "left") {
-    const firstLeftIndex = rows.value.findIndex(column => column.fixed === "left");
+    const firstLeftIndex = rows.value.findIndex((column) => column.fixed === "left");
     if (targetColumn.key === rows.value[firstLeftIndex]?.key && firstLeftIndex >= 0) {
       insertIndex = firstLeftIndex + 1;
     }
@@ -225,7 +234,7 @@ function moveWithKeyboard(event: KeyboardEvent, key: string): void {
     return;
   }
   event.preventDefault();
-  const index = rows.value.findIndex(column => column.key === key);
+  const index = rows.value.findIndex((column) => column.key === key);
   if (index < 0) return;
   const targetIndex = event.key === "ArrowUp" ? index - 1 : index + 1;
   if (targetIndex < 0 || targetIndex >= rows.value.length || isDisabled(rows.value[index]) || isDisabled(rows.value[targetIndex])) {

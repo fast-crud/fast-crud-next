@@ -1,5 +1,5 @@
-import type { Component } from "vue";
 import type { FnRefable } from "../../types/index";
+import type { FnIconProps } from "../icon/types";
 
 export interface FnButtonItem<Context = void> {
   key: string;
@@ -7,14 +7,14 @@ export interface FnButtonItem<Context = void> {
   show?: boolean;
   disabled?: boolean;
   danger?: boolean;
-  icon?: Component;
+  icon?: FnIconProps["icon"];
   click?: (context: Context) => void;
 }
 
 export interface FnButtonBaseProps {
   text?: FnRefable<string>;
   type?: string;
-  icon?: Component;
+  icon?: FnIconProps["icon"];
   shape?: "default" | "circle" | "round";
   tooltip?: string | { title: string };
   primaryColor?: string;

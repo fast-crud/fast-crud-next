@@ -37,8 +37,8 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
       [FN_CRUD_BLANK_COLUMN_KEY]: {
         key: FN_CRUD_BLANK_COLUMN_KEY,
         title: "",
-        form:{show:false},
-        cell: { width: "auto", order: state.rowHandle?.order ?? Infinity, resizable: false, setting: { show: false },render: () => null },
+        form: { show: false },
+        cell: { width: "auto", order: state.rowHandle?.order ?? Infinity, resizable: false, setting: { show: false }, render: () => null },
       },
     },
     actionbar: {
@@ -63,7 +63,7 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
         },
       },
     },
-    form:{
+    form: {
       dialog: {
         title: computed(() => t("fnCrud.crud.formDialog.edit")),
         buttons: {
@@ -75,17 +75,17 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
     },
     rowSelect: {
       selectedRowKeys: [],
-      onChange: selectedRowKeys => {
+      onChange: (selectedRowKeys) => {
         state.rowSelect!.selectedRowKeys = [...selectedRowKeys];
       },
       show: true,
       fixed: "left",
     },
     size: 13,
-    "onUpdate:density": density => {
+    "onUpdate:density": (density) => {
       state.density = density;
     },
-    "onUpdate:size": size => {
+    "onUpdate:size": (size) => {
       state.size = size;
     },
     table: {
@@ -93,10 +93,10 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
     },
     pagination: {
       show: true,
-      "onUpdate:current": current => {
+      "onUpdate:current": (current) => {
         state.pagination!.current = current;
       },
-      "onUpdate:pageSize": pageSize => {
+      "onUpdate:pageSize": (pageSize) => {
         state.pagination!.pageSize = pageSize;
       },
     },
@@ -107,23 +107,23 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
   const localCurrent = state.pagination["onUpdate:current"];
   const localPageSize = state.pagination["onUpdate:pageSize"];
   const localSelectionChange = state.rowSelect.onChange;
-  state["onUpdate:density"] = density => {
+  state["onUpdate:density"] = (density) => {
     state.density = density;
     (localDensity || commonOptions["onUpdate:density"])?.(density);
   };
-  state["onUpdate:size"] = size => {
+  state["onUpdate:size"] = (size) => {
     state.size = size;
     (localSize || commonOptions["onUpdate:size"])?.(size);
   };
-  state.pagination["onUpdate:current"] = current => {
+  state.pagination["onUpdate:current"] = (current) => {
     state.pagination!.current = current;
     (localCurrent || commonPaginationOptions["onUpdate:current"])?.(current);
   };
-  state.pagination["onUpdate:pageSize"] = pageSize => {
+  state.pagination["onUpdate:pageSize"] = (pageSize) => {
     state.pagination!.pageSize = pageSize;
     (localPageSize || commonPaginationOptions["onUpdate:pageSize"])?.(pageSize);
   };
-  state.rowSelect.onChange = selectedRowKeys => {
+  state.rowSelect.onChange = (selectedRowKeys) => {
     state.rowSelect!.selectedRowKeys = [...selectedRowKeys];
     (localSelectionChange || commonOptions.rowSelect?.onChange)?.([...selectedRowKeys]);
   };

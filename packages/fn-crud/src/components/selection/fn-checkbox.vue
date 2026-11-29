@@ -24,7 +24,11 @@ import { inject, useTemplateRef, watchPostEffect } from "vue";
 import { fnFieldLabelKey } from "../render/context.ts";
 
 defineOptions({ inheritAttrs: false });
-const props = withDefaults(defineProps<{ modelValue?: boolean; disabled?: boolean; indeterminate?: boolean; label?: string; text?: string }>(), { modelValue: false, disabled: false, indeterminate: false });
+const props = withDefaults(defineProps<{ modelValue?: boolean; disabled?: boolean; indeterminate?: boolean; label?: string; text?: string }>(), {
+  modelValue: false,
+  disabled: false,
+  indeterminate: false,
+});
 const fieldLabel = inject(fnFieldLabelKey, undefined);
 const emit = defineEmits<{ "update:modelValue": [value: boolean]; change: [value: boolean, event: Event] }>();
 const input = useTemplateRef<HTMLInputElement>("input");
@@ -103,14 +107,18 @@ function change(event: Event): void {
     &--check {
       opacity: 0;
       scale: 0;
-      transition: scale 100ms cubic-bezier(0.71, -0.46, 0.88, 0.6), opacity 100ms;
+      transition:
+        scale 100ms cubic-bezier(0.71, -0.46, 0.88, 0.6),
+        opacity 100ms;
     }
   }
 
   .fn-checkbox:checked + .fn-checkbox-icon--check {
     opacity: 1;
     scale: 1;
-    transition: scale 200ms cubic-bezier(0.12, 0.4, 0.29, 1.46) 100ms, opacity 200ms 100ms;
+    transition:
+      scale 200ms cubic-bezier(0.12, 0.4, 0.29, 1.46) 100ms,
+      opacity 200ms 100ms;
   }
 
   @media (prefers-reduced-motion: reduce) {

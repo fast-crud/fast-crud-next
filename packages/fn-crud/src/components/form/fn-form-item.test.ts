@@ -1,6 +1,7 @@
-import { createSSRApp, h } from "vue";
+import { createSSRApp, defineComponent, h } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import FnComponentRender from "../render/fn-component-render.ts";
 import FnFormItem from "./fn-form-item.vue";
 
 async function renderItem(props: { help?: string; error?: string; label?: string }): Promise<string> {
@@ -8,6 +9,39 @@ async function renderItem(props: { help?: string; error?: string; label?: string
 }
 
 describe("FnFormItem 提示区域", () => {
+  it("在渲染器写回新值后校验当前字段", async () => {
+    let value = "";
+    const validate = vi.fn(() => {
+      expect(value).toBe("新值");
+    });
+    const control = defineComponent({
+      emits: ["update:modelValue"],
+      setup(_, { emit }) {
+        emit("update:modelValue", "新值");
+        return () => h("input");
+      },
+    });
+    const app = createSSRApp({
+      render: () =>
+        h(
+          FnFormItem,
+          { validate },
+          {
+            default: () =>
+              h(FnComponentRender, {
+                name: control,
+                "onUpdate:modelValue": (next: string) => {
+                  value = next;
+                },
+              }),
+          },
+        ),
+    });
+
+    await renderToString(app);
+    expect(validate).toHaveBeenCalledTimes(1);
+  });
+
   it("始终保留提示节点，helper 常驻且 error 优先显示", async () => {
     const withHelper = await renderItem({ help: "辅助说明" });
     const withError = await renderItem({ help: "辅助说明", error: "校验失败" });

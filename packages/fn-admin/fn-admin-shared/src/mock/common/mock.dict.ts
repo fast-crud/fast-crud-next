@@ -7,25 +7,25 @@ import _ from "lodash-es";
 const openStatus = [
   { value: "1", label: "打开", color: "success", icon: "ion:radio-button-on" },
   { value: "2", label: "停止", color: "cyan" },
-  { value: "0", label: "关闭", color: "red", icon: "ion:radio-button-off" }
+  { value: "0", label: "关闭", color: "red", icon: "ion:radio-button-off" },
 ];
 
 const moreOpenStatus = [
   { value: "1", label: "打开(open)", color: "success" },
   { value: "2", label: "停止(stop)", color: "cyan" },
-  { value: "0", label: "关闭(close)", color: "red" }
+  { value: "0", label: "关闭(close)", color: "red" },
 ];
 
 const textStatus = [
   { id: "1", text: "打开", color: "success" },
   { id: "2", text: "停止", color: "cyan" },
-  { id: "0", text: "关闭", color: "red" }
+  { id: "0", text: "关闭", color: "red" },
 ];
 
 let manyStatus = [
   { value: "1", label: "打开", color: "success", icon: "ion:radio-button-on" },
   { value: "2", label: "停止", color: "cyan" },
-  { value: "0", label: "关闭", color: "red", icon: "ion:radio-button-off" }
+  { value: "0", label: "关闭", color: "red", icon: "ion:radio-button-off" },
 ];
 for (let i = 0; i < 2; i++) {
   manyStatus = manyStatus.concat(_.cloneDeep(manyStatus));
@@ -51,10 +51,10 @@ export default [
     handle() {
       return {
         code: 0,
-        msg: "success",
-        data: openStatus
+        message: "success",
+        data: openStatus,
       };
-    }
+    },
   },
   {
     path: "/mock/dicts/_OpenStatusEnum2",
@@ -62,10 +62,10 @@ export default [
     handle() {
       return {
         code: 0,
-        msg: "success",
-        data: textStatus
+        message: "success",
+        data: textStatus,
       };
-    }
+    },
   },
   {
     path: "/mock/dicts/ManyOpenStatusEnum",
@@ -73,10 +73,10 @@ export default [
     handle() {
       return {
         code: 0,
-        msg: "success",
-        data: manyStatus
+        message: "success",
+        data: manyStatus,
       };
-    }
+    },
   },
   {
     path: "/mock/dicts/moreOpenStatusEnum",
@@ -84,10 +84,10 @@ export default [
     handle() {
       return {
         code: 0,
-        msg: "success",
-        data: moreOpenStatus
+        message: "success",
+        data: moreOpenStatus,
       };
-    }
+    },
   },
   {
     path: "/mock/dicts/cascaderData",
@@ -95,10 +95,10 @@ export default [
     handle() {
       return {
         code: 0,
-        msg: "success",
-        data: cascaderData
+        message: "success",
+        data: cascaderData,
       };
-    }
+    },
   },
   {
     path: "/mock/dicts/pca",
@@ -107,10 +107,10 @@ export default [
       const data = await getPcaData();
       return {
         code: 0,
-        msg: "success",
-        data: data
+        message: "success",
+        data: data,
       };
-    }
+    },
   },
   {
     path: "/mock/dicts/littlePca",
@@ -118,10 +118,10 @@ export default [
     async handle() {
       return {
         code: 0,
-        msg: "success",
-        data: pcaDataLittle
+        message: "success",
+        data: pcaDataLittle,
       };
-    }
+    },
   },
   {
     path: "/mock/tree/GetTreeChildrenByParentId",
@@ -130,10 +130,10 @@ export default [
       const list = await GetTreeChildrenByParentId(params.parentId);
       return {
         code: 0,
-        msg: "success",
-        data: list
+        message: "success",
+        data: list,
       };
-    }
+    },
   },
   {
     path: "/mock/tree/GetNodesByValues",
@@ -142,9 +142,9 @@ export default [
       const list = await GetNodesByValues(params.values);
       return {
         code: 0,
-        msg: "success",
-        data: list
+        message: "success",
+        data: list,
       };
-    }
-  }
+    },
+  },
 ];

@@ -18,14 +18,14 @@
 </template>
 
 <script setup lang="ts">
-import type { Component } from "vue";
+import type { FnIconProps } from "../icon/types";
 import FnIcon from "../icon/fn-icon.vue";
 
 export interface FnButtonGroupOption {
   value: string | number;
   label?: string;
   title?: string;
-  icon?: Component;
+  icon?: FnIconProps["icon"];
   disabled?: boolean;
 }
 
@@ -33,7 +33,7 @@ const props = withDefaults(defineProps<{ modelValue?: string | number; options: 
 const emit = defineEmits<{ "update:modelValue": [value: string | number]; change: [value: string | number] }>();
 
 function select(value: string | number): void {
-  const option = props.options.find(item => Object.is(item.value, value));
+  const option = props.options.find((item) => Object.is(item.value, value));
   if (props.disabled || option?.disabled) return;
   emit("update:modelValue", value);
   emit("change", value);
@@ -61,17 +61,39 @@ function select(value: string | number): void {
     background: var(--fn-color-bg-container, #fff);
     cursor: pointer;
     font: inherit;
-    &:last-child { border-right: 0; }
-    &:hover:enabled:not(.active) { background: var(--fn-color-fill-secondary, #f2f4f7); }
-    &.active { color: #fff; background: var(--fn-color-primary, #1677ff); }
-    &:disabled { color: var(--fn-color-text-tertiary, #98a2b1); cursor: not-allowed; }
-    &:disabled.active { background: var(--fn-color-fill-secondary, #f2f4f7); }
-    &:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--fn-color-primary, #1677ff); outline-offset: -2px; }
+    &:last-child {
+      border-right: 0;
+    }
+    &:hover:enabled:not(.active) {
+      background: var(--fn-color-fill-secondary, #f2f4f7);
+    }
+    &.active {
+      color: #fff;
+      background: var(--fn-color-primary, #1677ff);
+    }
+    &:disabled {
+      color: var(--fn-color-text-tertiary, #98a2b1);
+      cursor: not-allowed;
+    }
+    &:disabled.active {
+      background: var(--fn-color-fill-secondary, #f2f4f7);
+    }
+    &:focus-visible {
+      position: relative;
+      z-index: 1;
+      outline: 2px solid var(--fn-color-primary, #1677ff);
+      outline-offset: -2px;
+    }
   }
-  .fn-button-group-label { white-space: nowrap; }
+  .fn-button-group-label {
+    white-space: nowrap;
+  }
   .dark & {
     border-color: #424b59;
-    button { border-color: #424b59; background: #232a34; }
+    button {
+      border-color: #424b59;
+      background: #232a34;
+    }
   }
 }
 </style>

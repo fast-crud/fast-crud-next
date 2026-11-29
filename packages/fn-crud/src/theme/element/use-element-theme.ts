@@ -1,3 +1,5 @@
 export function useElementTheme(): void {
-  document.documentElement.dataset.fnTheme = "element";
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.fnTheme = "element";
+  }
 }

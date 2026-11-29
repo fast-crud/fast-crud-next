@@ -85,5 +85,5 @@ export const TreeNodesLazyLoader = {
     }
     console.log("found children:", newList);
     return newList;
-  }
+  },
 };

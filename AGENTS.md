@@ -41,6 +41,7 @@
 - 新增或迁移组件时优先按职责和复用边界分类，不按文件类型拆目录；组件实现、样式、测试、类型辅助文件和专属 composable 应尽量就近归档。调整内部目录后同步更新所有引用及包入口导出。
 - Vue 单文件组件使用 Vue 3 Composition API 和 `<script setup lang="tsx">`；公开配置、事件和组合式函数保留明确的 TypeScript 类型。
 - 配置示例优先保留静态对象结构；动态值优先使用叶子节点属性上的 `ref`、`computed` 或 `compute(...)`，不要仅为动态单个属性包装整块 `form`、`cell` 或 `component`。只有对象结构本身确实随上下文变化时才整体使用 `compute(...)`。
+- 单个查询字段的专属配置直接写在 `columns[key].search` 中，例如在 `columns.product.search.component` 中设置查询组件及其 `placeholder`。避免在 `search.columns[key]` 中另写同一字段的配置。
 - 所有返回 VNode 的 render 方法使用 TSX/JSX 语法编写，不使用 `h()` 拼接 render 树。
 - 优先复用现有 Fn 组件和原生 HTML 控件，不为基础交互引入 UI 框架。
 - 读取或写入对象嵌套路径时优先使用 `lodash-es/get` 和 `lodash-es/set`，不要手写 `split('.')` 配合循环或 `reduce` 遍历路径；普通记录键、配置键和数组索引访问不属于路径操作，不需要强行替换。
@@ -73,7 +74,10 @@
 ## Admin CRUD 页面约定
 
 - Ant Design Vue、Element Plus、Naive UI admin 的 CRUD 页面按 fast-crud admin 的分类放在 `src/views/crud/<category>/<page>/`，分类优先使用 `basis`、`dict`、`feature`、`form`、`component` 等领域目录。
-- 每个 CRUD 页面目录包含 `api.ts`、`index.vue` 和 `mock.ts`：API 请求放在 `api.ts`，页面与 FnCrud 配置放在 `index.vue`，该页 mock 数据和路由放在 `mock.ts`。
+- CRUD 页面目录包含 `index.vue` 和 `mock.ts`。页面配置、`RowType` 和页面专用请求写在 `index.vue` 的同一个 `<script setup lang="tsx">` 中。示例数据和模拟路由放在同目录的 `mock.ts`。
+- Admin 示例从共享包的 `src/service/crud-api.ts` 引入 `createCrudApi<RowType>(name)`，用于发起分页、增删改和批量删除请求。模拟数据与路由注册使用 `src/mock` 中的工具。
+- 页面在 `mock.ts` 定义初始数据，默认导出 `mockUtil.buildMock({ name, idGenerator: 0, list })` 的处理器，`name` 与页面请求使用的名称一致且在各示例之间唯一。需要保留完整数据列表时，设置 `seedSize: list.length` 和 `copyTimes: 1`。需要文本包含匹配时，用 `fuzzyFields` 指定字段。
+- 宿主通过 `@fast-crud/fn-admin-shared/mock` 加载统一注册入口，由其收集 `views/crud/**/mock.ts`。分页和增删改等通用处理器由 `mockUtil.buildMock` 提供，页面只追加专属接口，并通过 `createCrudApi` 返回的 `custom` 发起对应请求。
 - CRUD 路由应与分类目录对应，例如 `src/views/crud/basis/basic/index.vue` 使用 `/crud/basis/basic`。更改路径时同步更新侧栏、页面标题、文档，并为已有地址保留重定向。
 - 非 CRUD 页面不强行套用上述文件结构。
 

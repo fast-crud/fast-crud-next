@@ -1,10 +1,4 @@
-export function countVisibleTags(
-  tagWidths: number[],
-  availableWidth: number,
-  inputWidth: number,
-  gap: number,
-  overflowWidths: number[],
-): number {
+export function countVisibleTags(tagWidths: number[], availableWidth: number, inputWidth: number, gap: number, overflowWidths: number[]): number {
   if (tagWidths.length <= 1) return tagWidths.length;
   let width = tagWidths.reduce((total, tagWidth) => total + tagWidth + gap, inputWidth);
   if (width <= availableWidth) return tagWidths.length;

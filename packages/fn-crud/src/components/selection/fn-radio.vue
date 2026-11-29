@@ -21,7 +21,10 @@ import { fnFieldLabelKey } from "../render/context.ts";
 import type { FnOptionValue } from "./types";
 
 defineOptions({ inheritAttrs: false });
-const props = withDefaults(defineProps<{ modelValue?: FnOptionValue; value: FnOptionValue; name?: string; label?: string; disabled?: boolean }>(), { modelValue: undefined, disabled: false });
+const props = withDefaults(defineProps<{ modelValue?: FnOptionValue; value: FnOptionValue; name?: string; label?: string; disabled?: boolean }>(), {
+  modelValue: undefined,
+  disabled: false,
+});
 const fieldLabel = inject(fnFieldLabelKey, undefined);
 const emit = defineEmits<{ "update:modelValue": [value: FnOptionValue]; change: [value: FnOptionValue, event: Event] }>();
 
@@ -52,7 +55,9 @@ function change(event: Event): void {
     outline: 2px solid color-mix(in srgb, var(--fn-color-primary, #1677ff) 50%, transparent);
     outline-offset: 2px;
   }
-  &:disabled { cursor: not-allowed; }
+  &:disabled {
+    cursor: not-allowed;
+  }
 }
 
 .fn-radio-control {

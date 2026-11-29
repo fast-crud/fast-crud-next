@@ -4,13 +4,28 @@ import { adminText } from "../../../preferences";
 
 const { message, notification } = useFnUiServices();
 const examples = [
-  { type: "info", label: ["信息", "Info"], title: ["有新的版本可用", "Update available"], description: ["刷新页面即可使用新版本。", "Refresh the page to use the latest version."] },
-  { type: "success", label: ["成功", "Success"], title: ["偏好已保存", "Preferences saved"], description: ["下次访问时会自动应用这些设置。", "Your settings will apply on your next visit."] },
-  { type: "warning", label: ["警告", "Warning"], title: ["有未保存的修改", "Unsaved changes"], description: ["离开页面前请保存修改。", "Save your changes before leaving the page."] },
+  {
+    type: "info",
+    label: ["信息", "Info"],
+    title: ["有新的版本可用", "Update available"],
+    description: ["刷新页面即可使用新版本。", "Refresh the page to use the latest version."],
+  },
+  {
+    type: "success",
+    label: ["成功", "Success"],
+    title: ["偏好已保存", "Preferences saved"],
+    description: ["下次访问时会自动应用这些设置。", "Your settings will apply on your next visit."],
+  },
+  {
+    type: "warning",
+    label: ["警告", "Warning"],
+    title: ["有未保存的修改", "Unsaved changes"],
+    description: ["离开页面前请保存修改。", "Save your changes before leaving the page."],
+  },
   { type: "error", label: ["错误", "Error"], title: ["加载失败", "Loading failed"], description: ["请检查网络连接后重试。", "Check your network connection and try again."] },
 ] as const;
 
-type Example = typeof examples[number];
+type Example = (typeof examples)[number];
 
 function showMessage({ type, title }: Example): void {
   message[type]?.(adminText(...title));
@@ -39,7 +54,9 @@ function showStack(): void {
 
     <section class="feedback-demo__card">
       <h2>Notification</h2>
-      <p>{{ adminText("通知在右上角堆叠。试试关闭中间一条，看看下方的卡片如何补位。", "Notifications stack in the upper right. Close the middle card to see the stack move up.") }}</p>
+      <p>
+        {{ adminText("通知在右上角堆叠。试试关闭中间一条，看看下方的卡片如何补位。", "Notifications stack in the upper right. Close the middle card to see the stack move up.") }}
+      </p>
       <div class="feedback-demo__actions">
         <FnButton v-for="example in examples" :key="example.type" type="default" :text="adminText(...example.label)" :click="() => showNotification(example)" />
         <FnButton :text="adminText('显示三条通知', 'Show three notifications')" :click="showStack" />

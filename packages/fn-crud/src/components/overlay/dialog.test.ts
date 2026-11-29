@@ -7,7 +7,7 @@ const formDialog: FnDialogProps<{ id: number }> = {
   title: "编辑",
   buttons: {
     confirm: {
-      click: context => {
+      click: (context) => {
         const id: number | undefined = context.form?.id;
         void id;
       },

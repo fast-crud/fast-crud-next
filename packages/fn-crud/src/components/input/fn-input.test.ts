@@ -13,7 +13,7 @@ import FnInput from "./fn-input.vue";
 function loadInputScript(attrs: Record<string, unknown> = {}) {
   const filename = fileURLToPath(new URL("./fn-input.vue", import.meta.url));
   const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-  const script = compileScript(descriptor, { id: "fn-input-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+  const script = compileScript(descriptor, { id: "fn-input-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
   const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
   const require = createRequire(import.meta.url);
   const module = { exports: {} as any };
@@ -22,7 +22,11 @@ function loadInputScript(attrs: Record<string, unknown> = {}) {
     "../render/context.ts": { fnFieldLabelKey: Symbol("fnFieldLabel") },
     "@lucide/vue": { X: {} },
   };
-  new Function("require", "module", "exports", compiled.outputText)((id: string) => id in dependencies ? dependencies[id as keyof typeof dependencies] : require(id), module, module.exports);
+  new Function("require", "module", "exports", compiled.outputText)(
+    (id: string) => (id in dependencies ? dependencies[id as keyof typeof dependencies] : require(id)),
+    module,
+    module.exports,
+  );
   return module.exports.default;
 }
 
@@ -46,18 +50,22 @@ it("只在 clear 启用且控件有值时显示清除按钮", async () => {
 });
 
 it("渲染前缀、后缀和后置按钮", async () => {
-  const html = await renderToString(createSSRApp(() => h(FnInput, {
-    modelValue: "100",
-    prefix: "¥",
-    suffix: "RMB",
-    afterButton: { text: "搜索" },
-  })));
+  const html = await renderToString(
+    createSSRApp(() =>
+      h(FnInput, {
+        modelValue: "100",
+        prefix: "¥",
+        suffix: "RMB",
+        afterButton: { text: "搜索" },
+      }),
+    ),
+  );
 
   expect(html).toContain('class="fn-input-wrapper fn-input-wrapper--grouped"');
   expect(html).toContain('<span class="fn-input-prefix">¥</span>');
   expect(html).toContain('<span class="fn-input-suffix">RMB</span>');
   expect(html).toContain('class="fn-input-after-button" aria-label="搜索"');
-  expect(html).toContain('<span>搜索</span></button>');
+  expect(html).toContain("<span>搜索</span></button>");
   expect(html).toContain('value="100"');
 });
 
@@ -65,35 +73,48 @@ it("只在后置按钮可用时发出点击事件", () => {
   const emit = vi.fn();
   const event = { type: "click" } as MouseEvent;
   const setup = loadInputScript().setup;
-  const context = setup({
-    modelValue: "keyword",
-    disabled: false,
-    type: "text",
-    multiline: false,
-    afterButton: { text: "搜索" },
-  }, { emit, expose: () => {} });
+  const context = setup(
+    {
+      modelValue: "keyword",
+      disabled: false,
+      type: "text",
+      multiline: false,
+      afterButton: { text: "搜索" },
+    },
+    { emit, expose: () => {} },
+  );
 
   context.handleAfterButtonClick(event);
   expect(emit).toHaveBeenCalledWith("after-button-click", event);
 
   const disabledEmit = vi.fn();
-  loadInputScript().setup({
-    modelValue: "keyword",
-    disabled: true,
-    type: "text",
-    multiline: false,
-    afterButton: { text: "搜索" },
-  }, { emit: disabledEmit, expose: () => {} }).handleAfterButtonClick(event);
+  loadInputScript()
+    .setup(
+      {
+        modelValue: "keyword",
+        disabled: true,
+        type: "text",
+        multiline: false,
+        afterButton: { text: "搜索" },
+      },
+      { emit: disabledEmit, expose: () => {} },
+    )
+    .handleAfterButtonClick(event);
   expect(disabledEmit).not.toHaveBeenCalled();
 
   const loadingEmit = vi.fn();
-  loadInputScript().setup({
-    modelValue: "keyword",
-    disabled: false,
-    type: "text",
-    multiline: false,
-    afterButton: { text: "搜索", loading: true },
-  }, { emit: loadingEmit, expose: () => {} }).handleAfterButtonClick(event);
+  loadInputScript()
+    .setup(
+      {
+        modelValue: "keyword",
+        disabled: false,
+        type: "text",
+        multiline: false,
+        afterButton: { text: "搜索", loading: true },
+      },
+      { emit: loadingEmit, expose: () => {} },
+    )
+    .handleAfterButtonClick(event);
   expect(loadingEmit).not.toHaveBeenCalled();
 });
 
@@ -112,6 +133,8 @@ it("清除文本时沿用对应输入类型的空值并将焦点交还输入框"
   expect(emit).toHaveBeenLastCalledWith("update:modelValue", undefined);
 
   const readOnlyEmit = vi.fn();
-  loadInputScript({ readonly: true }).setup({ modelValue: "keyword", clear: true, disabled: false, type: "text", multiline: false }, { emit: readOnlyEmit, expose: () => {} }).clearValue();
+  loadInputScript({ readonly: true })
+    .setup({ modelValue: "keyword", clear: true, disabled: false, type: "text", multiline: false }, { emit: readOnlyEmit, expose: () => {} })
+    .clearValue();
   expect(readOnlyEmit).not.toHaveBeenCalled();
 });

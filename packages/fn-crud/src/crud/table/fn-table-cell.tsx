@@ -11,10 +11,7 @@ interface FnTableCellProps {
   tooltip?: string;
 }
 
-const FnTableCell: FunctionalComponent<FnTableCellProps, { componentRef: [instance: object | null] }> = (
-  { column, context, value, tooltip },
-  { emit },
-) => {
+const FnTableCell: FunctionalComponent<FnTableCellProps, { componentRef: [instance: object | null] }> = ({ column, context, value, tooltip }, { emit }) => {
   const { ellipsis, show, slots } = column;
   const content = renderContent();
   const hasTooltip = Boolean(column.tooltip) && show !== false;
@@ -23,12 +20,20 @@ const FnTableCell: FunctionalComponent<FnTableCellProps, { componentRef: [instan
   return (
     <div class={["fn-table-cell", { "fn-table-cell--ellipsis": ellipsis }]}>
       {hasTooltip ? (
-        <FnTooltip content={tooltip} disabled={!tooltip} v-slots={{
-          default: ({ attrs }: { attrs: HTMLAttributes }) => (
-            <span {...attrs} class="fn-table-cell-trigger" tabindex={tooltip ? 0 : undefined}>{content}</span>
-          ),
-        }} />
-      ) : content}
+        <FnTooltip
+          content={tooltip}
+          disabled={!tooltip}
+          v-slots={{
+            default: ({ attrs }: { attrs: HTMLAttributes }) => (
+              <span {...attrs} class="fn-table-cell-trigger" tabindex={tooltip ? 0 : undefined}>
+                {content}
+              </span>
+            ),
+          }}
+        />
+      ) : (
+        content
+      )}
     </div>
   );
 
@@ -46,16 +51,17 @@ const FnTableCell: FunctionalComponent<FnTableCellProps, { componentRef: [instan
       if (componentProps[modelProp] === undefined) {
         componentProps[modelProp] = componentProps.modelValue;
       }
-      return <FnComponentRender
-        {...componentProps}
-        name={componentProps.name}
-        ref={instance => emit("componentRef", instance)}
-        scope="table-cell"
-        fieldLabel={title}
-        onUpdate:modelValue={nextValue => {
-          set(context.row, column.key, nextValue);
-        }}
-      />;
+      return (
+        <FnComponentRender
+          {...componentProps}
+          name={componentProps.name}
+          ref={(instance) => emit("componentRef", instance)}
+          fieldLabel={title}
+          onUpdate:modelValue={(nextValue) => {
+            set(context.row, column.key, nextValue);
+          }}
+        />
+      );
     }
     return toDisplayString(value ?? "—");
   }

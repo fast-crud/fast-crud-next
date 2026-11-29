@@ -1,11 +1,15 @@
-import { computed, unref, watch, type MaybeRefOrGetter } from "vue";
+import { watch } from "vue";
+import { theme as antTheme } from "ant-design-vue";
 import { applyFnThemeTokens } from "../index";
 import { mapAntdvThemeToFnTokens } from "./antdv";
 
-type AntdvThemeTokens = Parameters<typeof mapAntdvThemeToFnTokens>[0];
-
-export function useAntdvTheme(tokens: MaybeRefOrGetter<AntdvThemeTokens>): void {
-  const fnTokens = computed(() => mapAntdvThemeToFnTokens(unref(typeof tokens === "function" ? tokens() : tokens)));
-
-  watch(fnTokens, value => applyFnThemeTokens(value), { deep: true, immediate: true });
+export function useAntdvTheme(): void {
+  const { token } = antTheme.useToken();
+  if (typeof document !== "undefined") {
+    watch(
+      () => mapAntdvThemeToFnTokens(token.value),
+      (value) => applyFnThemeTokens(value),
+      { immediate: true },
+    );
+  }
 }

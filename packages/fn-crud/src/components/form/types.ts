@@ -54,4 +54,3 @@ export interface FnFormProps<Form = Record<string, any>> {
 export type FnFormDialogOptions<Form = Record<string, any>> = Omit<FnFormProps<Form>, "columns"> & {
   columns: Record<string, FnDynamic<FnFormColumn>>;
 };
-

@@ -25,11 +25,17 @@ const { notificationItems, messageItems, dismissNotification } = uiContext;
   }
 
   .fn-feedback-enter-active {
-    transition: opacity 240ms ease-out, transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+    transition:
+      opacity 240ms ease-out,
+      transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
   }
 
   .fn-feedback-leave-active {
-    transition: opacity 160ms ease-in, transform 180ms ease-in, grid-template-rows 200ms ease, margin-block-end 200ms ease;
+    transition:
+      opacity 160ms ease-in,
+      transform 180ms ease-in,
+      grid-template-rows 200ms ease,
+      margin-block-end 200ms ease;
   }
 
   .fn-feedback-enter-from,

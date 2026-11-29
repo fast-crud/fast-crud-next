@@ -38,7 +38,9 @@ const values = computed(() => {
 
 const selection = computed({
   get: () => draft.value ?? values.value,
-  set: value => { draft.value = value; },
+  set: (value) => {
+    draft.value = value;
+  },
 });
 
 watch(open, (value) => {

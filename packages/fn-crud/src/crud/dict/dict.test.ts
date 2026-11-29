@@ -24,7 +24,7 @@ it("映射异步字典的嵌套字段和函数标签，保留数值、布尔值�
   const dict = new DictStore({
     immediate: false,
     value: "state.id",
-    label: row => row.title,
+    label: (row) => row.title,
     getDataFunc: async () => rows,
   });
   const options = dict.getOptions();

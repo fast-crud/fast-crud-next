@@ -7,12 +7,7 @@
           <div class="fn-notification-item__message">{{ item.message }}</div>
           <div v-if="item.description" class="fn-notification-item__description">{{ item.description }}</div>
         </div>
-        <button
-          type="button"
-          class="fn-notification-item__close"
-          :aria-label="fnCrudContext.t('fnCrud.components.closeNotification')"
-          @click="emit('dismiss', item.id)"
-        >
+        <button type="button" class="fn-notification-item__close" :aria-label="fnCrudContext.t('fnCrud.components.closeNotification')" @click="emit('dismiss', item.id)">
           <X width="1em" height="1em" aria-hidden="true" />
         </button>
       </div>
@@ -48,7 +43,9 @@ const emit = defineEmits<{ dismiss: [id: number] }>();
     border-radius: var(--fn-notification-border-radius, var(--fn-feedback-border-radius, var(--fn-border-radius)));
     background: var(--fn-feedback-bg, var(--fn-color-bg-elevated));
     color: var(--fn-color-text);
-    box-shadow: 0 4px 10px rgb(16 24 40 / 8%), 0 12px 28px rgb(16 24 40 / 12%);
+    box-shadow:
+      0 4px 10px rgb(16 24 40 / 8%),
+      0 12px 28px rgb(16 24 40 / 12%);
     pointer-events: auto;
 
     &__content {

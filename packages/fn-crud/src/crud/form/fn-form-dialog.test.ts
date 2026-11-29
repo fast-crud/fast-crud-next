@@ -11,7 +11,7 @@ const { compute } = useCompute();
 
 const filename = fileURLToPath(new URL("./fn-form-dialog.vue", import.meta.url));
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-form-dialog-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-form-dialog-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
@@ -43,12 +43,14 @@ it("插槽包装调用时读取最新 formDialog context", () => {
 
   setup.computedModalProps.value.slots.headerRight();
 
-  expect(render).toHaveBeenCalledWith(expect.objectContaining({
-    form,
-    fullscreen: undefined,
-    submit: expect.any(Function),
-    close: expect.any(Function),
-  }));
+  expect(render).toHaveBeenCalledWith(
+    expect.objectContaining({
+      form,
+      fullscreen: undefined,
+      submit: expect.any(Function),
+      close: expect.any(Function),
+    }),
+  );
 });
 
 it("动态表单配置使用 formDialog context，并保留取消回调", async () => {
@@ -138,7 +140,11 @@ it("重置时执行合并并解析后的 onReset 回调", async () => {
   setup.open({
     columns: {},
     initialForm: form,
-    onReset: compute(({ form: values }) => () => onReset(values)),
+    onReset: compute(
+      ({ form: values }) =>
+        () =>
+          onReset(values),
+    ),
   });
   setup.formRef.value = {
     getForm: () => form,

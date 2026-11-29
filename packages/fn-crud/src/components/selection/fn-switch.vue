@@ -1,13 +1,5 @@
 <template>
-  <button
-    class="fn-switch"
-    type="button"
-    role="switch"
-    :aria-label="label || fieldLabel"
-    :aria-checked="modelValue"
-    :disabled="disabled"
-    @click="toggle"
-  ></button>
+  <button class="fn-switch" type="button" role="switch" :aria-label="label || fieldLabel" :aria-checked="modelValue" :disabled="disabled" @click="toggle"></button>
 </template>
 
 <script setup lang="tsx">

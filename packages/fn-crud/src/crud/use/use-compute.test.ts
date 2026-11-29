@@ -38,7 +38,7 @@ describe("fn-crud compute", () => {
     const form = reactive({ provider: "dns" });
     const resolved = resolveComputed(
       () => ({ url: compute(({ form: values }) => `/api/${values?.provider}`) }),
-      () => ({ type: "form", form })
+      () => ({ type: "form", form }),
     );
 
     expect(resolved.value.url).toBe("/api/dns");

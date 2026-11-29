@@ -1,9 +1,17 @@
 <script setup lang="tsx">
-import { reactive } from "vue"
-import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next"
-import { api, type DemoRow } from "./api"
+import { reactive } from "vue";
+import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { createCrudApi } from "../../../../service/crud-api";
 
-const state = reactive<FnCrudState<DemoRow>>({
+interface RowType {
+  id: number;
+  name: string;
+  version: string;
+}
+
+const api = createCrudApi<RowType>("FnAdminDemoSingleSelection");
+
+const state = reactive<FnCrudState<RowType>>({
   id: "shared-demo-single-selection",
   heading: { title: "单选记录", description: "依次点击两行的单选框，确认只有最后选中的一行保持选中。" },
   actionbar: { show: false, buttons: {} },
@@ -13,9 +21,9 @@ const state = reactive<FnCrudState<DemoRow>>({
     version: { key: "version", title: "版本", cell: { width: 140 } },
   },
   request: { pageRequest: api.pageRequest },
-})
+});
 
-useFnCrud({ state })
+useFnCrud({ state });
 </script>
 
 <template>

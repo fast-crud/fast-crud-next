@@ -36,7 +36,7 @@ export class DictStore extends UnMergeable implements FnDictStore {
 
   getOptions(): DictOptionsRef {
     if (!this.request && this.getData) {
-      void this.__fetch().catch(error => console.error("[FnCrud] 加载字典失败", error));
+      void this.__fetch().catch((error) => console.error("[FnCrud] 加载字典失败", error));
     }
     return this.__options;
   }
@@ -46,16 +46,18 @@ export class DictStore extends UnMergeable implements FnDictStore {
     if (!this.getData) return;
     const getData = this.getData.bind(this);
     this.fetching = true;
-    this.request = Promise.resolve().then(getData).then(rows => {
-      const valuePath = this.value ?? "value";
-      const label = this.label ?? "label";
-      this.__options.value = rows.flatMap((row): DictOption[] => {
-        const value = get(row, valuePath);
-        if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") return [];
-        const text = typeof label === "function" ? label(row) : get(row, label);
-        return [{ ...row, value, label: String(text ?? value) }];
+    this.request = Promise.resolve()
+      .then(getData)
+      .then((rows) => {
+        const valuePath = this.value ?? "value";
+        const label = this.label ?? "label";
+        this.__options.value = rows.flatMap((row): DictOption[] => {
+          const value = get(row, valuePath);
+          if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") return [];
+          const text = typeof label === "function" ? label(row) : get(row, label);
+          return [{ ...row, value, label: String(text ?? value) }];
+        });
       });
-    });
     try {
       await this.request;
     } catch (error) {

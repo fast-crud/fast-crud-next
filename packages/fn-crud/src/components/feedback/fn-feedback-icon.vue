@@ -1,11 +1,5 @@
 <template>
-  <component
-    :is="icons[type] ?? icons.info"
-    :width="size" :height="size"
-    class="fn-feedback-icon"
-    :class="`fn-feedback-icon--${type}`"
-    aria-hidden="true"
-  />
+  <component :is="icons[type] ?? icons.info" :width="size" :height="size" class="fn-feedback-icon" :class="`fn-feedback-icon--${type}`" aria-hidden="true" />
 </template>
 
 <script setup lang="tsx">
@@ -59,6 +53,8 @@ const icons = {
 }
 
 @keyframes fn-feedback-spin {
-  to { transform: rotate(1turn); }
+  to {
+    transform: rotate(1turn);
+  }
 }
 </style>

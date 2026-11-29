@@ -11,10 +11,10 @@ import FnPagination from "./fn-pagination.vue";
 
 const filename = fileURLToPath(new URL("./fn-pagination.vue", import.meta.url));
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-pagination-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-pagination-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
-const loadModule = (id: string) => id === "../../components/selection/fn-select.vue" ? { default: FnSelect } : require(id);
+const loadModule = (id: string) => (id === "../../components/selection/fn-select.vue" ? { default: FnSelect } : require(id));
 const module = { exports: {} as any };
 new Function("require", "module", "exports", compiled.outputText)(loadModule, module, module.exports);
 
@@ -29,7 +29,7 @@ it("计算页码范围并派发页码变更", () => {
   const component = module.exports.default;
   const resolvedProps = component.setup(
     { current: 2, pageSize: 20, pageSizeOptions: ["10", "20"], simple: true, showQuickJumper: true, total: 51 },
-    { emit: (_event: string, current: number, pageSize: number) => changes.push([current, pageSize]), expose: () => {} }
+    { emit: (_event: string, current: number, pageSize: number) => changes.push([current, pageSize]), expose: () => {} },
   );
 
   expect(component.props.showSizeChanger.default).toBe(true);
@@ -43,7 +43,7 @@ it("修改每页数量后回到第一页，快跳越界时不派发", () => {
   const changes: Array<[number, number]> = [];
   const resolvedProps = module.exports.default.setup(
     { current: 3, pageSize: 10, total: 25 },
-    { emit: (_event: string, current: number, pageSize: number) => changes.push([current, pageSize]), expose: () => {} }
+    { emit: (_event: string, current: number, pageSize: number) => changes.push([current, pageSize]), expose: () => {} },
   );
   resolvedProps.changePageSize(10);
   resolvedProps.changePageSize(20);

@@ -1,13 +1,5 @@
 <template>
-  <span
-    ref="anchor"
-    class="fn-floating-anchor"
-    @pointerenter="showTooltip"
-    @pointerleave="hideTooltip"
-    @focusin="showTooltip"
-    @focusout="hideTooltip"
-    @click="togglePopover"
-  >
+  <span ref="anchor" class="fn-floating-anchor" @pointerenter="showTooltip" @pointerleave="hideTooltip" @focusin="showTooltip" @focusout="hideTooltip" @click="togglePopover">
     <slot :attrs="triggerAttrs" />
   </span>
   <Teleport to="body">
@@ -44,10 +36,14 @@ const props = defineProps<{
   disabled?: boolean;
 }>();
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
-const crudFontSizeStyle = computed<CSSProperties | undefined>(() => crudFontSize ? ({
-  "--fn-crud-font-size": `${crudFontSize.value}px`,
-  "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
-} as CSSProperties) : undefined);
+const crudFontSizeStyle = computed<CSSProperties | undefined>(() =>
+  crudFontSize
+    ? ({
+        "--fn-crud-font-size": `${crudFontSize.value}px`,
+        "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+      } as CSSProperties)
+    : undefined,
+);
 const open = defineModel<boolean>("open", { default: false });
 const anchor = useTemplateRef<HTMLElement>("anchor");
 const panel = useTemplateRef<HTMLElement>("panel");
@@ -56,9 +52,11 @@ const style = ref<CSSProperties>({ visibility: "hidden" });
 const actualPlacement = ref(props.placement);
 let trigger: HTMLElement | undefined;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
-const triggerAttrs = computed(() => props.kind === "tooltip"
-  ? { "aria-describedby": open.value ? id : undefined }
-  : { "aria-haspopup": "dialog" as const, "aria-expanded": open.value, "aria-controls": open.value ? id : undefined });
+const triggerAttrs = computed(() =>
+  props.kind === "tooltip"
+    ? { "aria-describedby": open.value ? id : undefined }
+    : { "aria-haspopup": "dialog" as const, "aria-expanded": open.value, "aria-controls": open.value ? id : undefined },
+);
 
 function showTooltip(event: PointerEvent | FocusEvent): void {
   if (props.kind !== "tooltip" || props.disabled || ("pointerType" in event && event.pointerType === "touch")) return;
@@ -76,9 +74,7 @@ function hideTooltip(): void {
 
 function togglePopover(event: MouseEvent): void {
   if (props.kind !== "popover" || props.disabled || event.defaultPrevented) return;
-  trigger = document.activeElement instanceof HTMLElement && anchor.value?.contains(document.activeElement)
-    ? document.activeElement
-    : undefined;
+  trigger = document.activeElement instanceof HTMLElement && anchor.value?.contains(document.activeElement) ? document.activeElement : undefined;
   open.value = !open.value;
 }
 
@@ -105,9 +101,17 @@ function updatePosition(): void {
 }
 
 function dismissOutside(event: Event): void {
-  if (event.target instanceof Node && !anchor.value?.contains(event.target) && !panel.value?.contains(event.target)) {
-    open.value = false;
-  }
+  const target = event.target;
+  if (!(target instanceof Node) || anchor.value?.contains(target) || panel.value?.contains(target)) return;
+  const comboboxes = panel.value?.querySelectorAll('[role="combobox"][aria-expanded="true"]') ?? [];
+  if (
+    Array.from(comboboxes).some((combobox) => {
+      const id = combobox.getAttribute("aria-controls");
+      return id && combobox.ownerDocument.getElementById(id)?.contains(target);
+    })
+  )
+    return;
+  open.value = false;
 }
 
 function dismissOnEscape(event: KeyboardEvent): void {
@@ -117,40 +121,45 @@ function dismissOnEscape(event: KeyboardEvent): void {
   closeAndRestoreFocus();
 }
 
-watch(() => props.disabled, (disabled) => {
-  if (disabled) open.value = false;
-});
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) open.value = false;
+  },
+);
 watch(() => props.placement, updatePosition, { flush: "post" });
 onBeforeUnmount(() => clearTimeout(hideTimer));
-watch(panel, (element, _, onCleanup) => {
-  if (!element || !anchor.value) return;
-  updatePosition();
-  if (props.kind === "popover") {
-    trigger ??= document.activeElement instanceof HTMLElement && anchor.value.contains(document.activeElement)
-      ? document.activeElement
-      : undefined;
-    void nextTick(() => {
-      if (open.value && panel.value === element) element.focus({ preventScroll: true });
+watch(
+  panel,
+  (element, _, onCleanup) => {
+    if (!element || !anchor.value) return;
+    updatePosition();
+    if (props.kind === "popover") {
+      trigger ??= document.activeElement instanceof HTMLElement && anchor.value.contains(document.activeElement) ? document.activeElement : undefined;
+      void nextTick(() => {
+        if (open.value && panel.value === element) element.focus({ preventScroll: true });
+      });
+      document.addEventListener("pointerdown", dismissOutside, true);
+      document.addEventListener("focusin", dismissOutside);
+    }
+    document.addEventListener("keydown", dismissOnEscape);
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updatePosition);
+    observer?.observe(anchor.value);
+    observer?.observe(element);
+    onCleanup(() => {
+      trigger = undefined;
+      observer?.disconnect();
+      document.removeEventListener("pointerdown", dismissOutside, true);
+      document.removeEventListener("focusin", dismissOutside);
+      document.removeEventListener("keydown", dismissOnEscape);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
     });
-    document.addEventListener("pointerdown", dismissOutside, true);
-    document.addEventListener("focusin", dismissOutside);
-  }
-  document.addEventListener("keydown", dismissOnEscape);
-  window.addEventListener("resize", updatePosition);
-  window.addEventListener("scroll", updatePosition, true);
-  const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updatePosition);
-  observer?.observe(anchor.value);
-  observer?.observe(element);
-  onCleanup(() => {
-    trigger = undefined;
-    observer?.disconnect();
-    document.removeEventListener("pointerdown", dismissOutside, true);
-    document.removeEventListener("focusin", dismissOutside);
-    document.removeEventListener("keydown", dismissOnEscape);
-    window.removeEventListener("resize", updatePosition);
-    window.removeEventListener("scroll", updatePosition, true);
-  });
-}, { flush: "post" });
+  },
+  { flush: "post" },
+);
 </script>
 
 <style lang="less">
@@ -238,21 +247,33 @@ watch(panel, (element, _, onCleanup) => {
 
   @media (prefers-reduced-motion: no-preference) {
     &-enter-active {
-      transition: opacity 160ms ease-out, translate 160ms ease-out;
+      transition:
+        opacity 160ms ease-out,
+        translate 160ms ease-out;
     }
 
     &-leave-active {
-      transition: opacity 120ms ease-in, translate 120ms ease-in;
+      transition:
+        opacity 120ms ease-in,
+        translate 120ms ease-in;
     }
 
     &-enter-from,
     &-leave-to {
       opacity: 0;
 
-      &[data-placement="top"] { translate: 0 4px; }
-      &[data-placement="bottom"] { translate: 0 -4px; }
-      &[data-placement="left"] { translate: 4px 0; }
-      &[data-placement="right"] { translate: -4px 0; }
+      &[data-placement="top"] {
+        translate: 0 4px;
+      }
+      &[data-placement="bottom"] {
+        translate: 0 -4px;
+      }
+      &[data-placement="left"] {
+        translate: 4px 0;
+      }
+      &[data-placement="right"] {
+        translate: -4px 0;
+      }
     }
   }
 }

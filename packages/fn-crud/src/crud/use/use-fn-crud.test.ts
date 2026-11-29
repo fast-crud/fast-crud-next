@@ -51,12 +51,7 @@ it("响应式语言切换后更新当前操作栏并保留页面配置", () => {
     }),
   });
   const openAddForm = vi.fn();
-  const props = useActionbarProps(
-    { columns: {}, request: { pageRequest: vi.fn() }, actionbar: state.actionbar },
-    openAddForm,
-    ref([]),
-    vi.fn(),
-  );
+  const props = useActionbarProps({ columns: {}, request: { pageRequest: vi.fn() }, actionbar: state.actionbar }, openAddForm, ref([]), vi.fn());
 
   expect(props.value.buttons.batch).toMatchObject({ text: "批量操作", items: [{ label: "批量删除" }] });
   locale.value = "en-US";

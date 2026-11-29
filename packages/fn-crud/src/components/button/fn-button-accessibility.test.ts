@@ -22,11 +22,13 @@ it("纯图标下拉按钮从提示文案获取名称", async () => {
 });
 
 it("按钮组从选项文案和选中值生成名称及状态", async () => {
-  const html = await renderToString(createSSRApp(FnButtonGroup, {
-    label: "固定位置",
-    modelValue: "left",
-    options: [{ value: "left", title: "固定到左侧" }],
-  }));
+  const html = await renderToString(
+    createSSRApp(FnButtonGroup, {
+      label: "固定位置",
+      modelValue: "left",
+      options: [{ value: "left", title: "固定到左侧" }],
+    }),
+  );
 
   expect(html).toContain('aria-label="固定位置"');
   expect(html).toContain('aria-label="固定到左侧" aria-pressed="true"');

@@ -6,11 +6,13 @@ import FnRadio from "./fn-radio.vue";
 import FnSwitch from "./fn-switch.vue";
 
 it("把复选框标签与原生输入关联，并保留输入属性", async () => {
-  const html = await renderToString(createSSRApp(FnCheckbox, {
-    label: "显示全部列",
-    id: "show-all",
-    disabled: true,
-  }));
+  const html = await renderToString(
+    createSSRApp(FnCheckbox, {
+      label: "显示全部列",
+      id: "show-all",
+      disabled: true,
+    }),
+  );
 
   expect(html).toMatch(/^<label\b.*<input\b[^>]*id="show-all"[^>]*>.*显示全部列.*<\/label>$/);
   expect(html).toMatch(/<input\b[^>]*\bdisabled\b/);
@@ -30,11 +32,13 @@ it("用选项文案命名单选控件", async () => {
 });
 
 it.each([true, false])("渲染开关的布尔状态 %s 和禁用状态", async (modelValue) => {
-  const html = await renderToString(createSSRApp(FnSwitch, {
-    modelValue,
-    disabled: true,
-    label: "启用通知",
-  }));
+  const html = await renderToString(
+    createSSRApp(FnSwitch, {
+      modelValue,
+      disabled: true,
+      label: "启用通知",
+    }),
+  );
 
   expect(html).toContain('type="button"');
   expect(html).toContain('role="switch"');

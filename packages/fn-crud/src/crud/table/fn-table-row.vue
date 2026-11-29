@@ -4,10 +4,20 @@
       <td :colspan="columns.length"><FnRender :render="rowSlot" :ctx="{ row, index }" /></td>
     </template>
     <template v-else>
-      <td v-for="column in resolvedColumns" :key="column.key" :class="props.columnClasses(column)"
+      <td
+        v-for="column in resolvedColumns"
+        :key="column.key"
+        :class="props.columnClasses(column)"
         :style="props.columnStyle(column, column.key)"
-        :title="column.ellipsis && !column.tooltipContent ? String(getCellValue(row, column) ?? '') : undefined">
-        <FnTableCell :column="column" :context="rowContext" :value="getCellValue(row, column)" :tooltip="column.tooltipContent" @component-ref="setComponentRef(column.key, $event)" />
+        :title="column.ellipsis && !column.tooltipContent ? String(getCellValue(row, column) ?? '') : undefined"
+      >
+        <FnTableCell
+          :column="column"
+          :context="rowContext"
+          :value="getCellValue(row, column)"
+          :tooltip="column.tooltipContent"
+          @component-ref="setComponentRef(column.key, $event)"
+        />
       </td>
     </template>
   </tr>
@@ -43,15 +53,17 @@ const rowContext = computed<FnRowContext>(() => ({
   row: props.row,
   form: props.row,
   index: props.index,
-  getComponentRef: key => componentRefs.get(key || "default"),
+  getComponentRef: (key) => componentRefs.get(key || "default"),
 }));
 
-const resolvedColumns = computed(() => props.columns.map(column => {
-  const cell = resolveComputedValue(column.sourceCell, rowContext.value) as FnTableColumn<FnTableRow>;
-  const tooltip = cell.show === false ? undefined : cell.tooltip;
-  const tooltipContent = typeof tooltip === "function" ? tooltip(rowContext.value) : tooltip;
-  return { ...column, ...cell, key: column.key, title: cell.title ?? column.title, tooltipContent };
-}));
+const resolvedColumns = computed(() =>
+  props.columns.map((column) => {
+    const cell = resolveComputedValue(column.sourceCell, rowContext.value) as FnTableColumn<FnTableRow>;
+    const tooltip = cell.show === false ? undefined : cell.tooltip;
+    const tooltipContent = tooltip === true ? String(getCellValue(props.row, column) ?? "") : typeof tooltip === "function" ? tooltip(rowContext.value) : tooltip;
+    return { ...column, ...cell, key: column.key, title: cell.title ?? column.title, tooltipContent };
+  }),
+);
 
 function getCellValue(row: FnTableRow, column: FnTableRowColumn): unknown {
   return get(row, column.key);

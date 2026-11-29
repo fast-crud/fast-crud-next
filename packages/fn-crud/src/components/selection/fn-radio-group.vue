@@ -20,17 +20,20 @@ import { fnFieldLabelKey } from "../render/context.ts";
 import FnRadio from "./fn-radio.vue";
 import type { FnOptionValue, FnSelectOption } from "./types";
 
-const props = withDefaults(defineProps<{
-  modelValue?: FnOptionValue;
-  options?: FnSelectOption[];
-  name?: string;
-  label?: string;
-  disabled?: boolean;
-}>(), { modelValue: undefined, options: () => [] });
+const props = withDefaults(
+  defineProps<{
+    modelValue?: FnOptionValue;
+    options?: FnSelectOption[];
+    name?: string;
+    label?: string;
+    disabled?: boolean;
+  }>(),
+  { modelValue: undefined, options: () => [] },
+);
 defineEmits<{ "update:modelValue": [value: FnOptionValue] }>();
 const fieldLabel = inject(fnFieldLabelKey, undefined);
 const groupName = useId();
-const visibleOptions = computed(() => props.options.filter(option => option.show !== false));
+const visibleOptions = computed(() => props.options.filter((option) => option.show !== false));
 </script>
 
 <style lang="less">
@@ -44,6 +47,7 @@ const visibleOptions = computed(() => props.options.filter(option => option.show
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    cursor: pointer;
   }
 }
 </style>

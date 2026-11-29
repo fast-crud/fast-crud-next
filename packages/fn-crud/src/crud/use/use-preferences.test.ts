@@ -71,7 +71,7 @@ it("只保存用户列覆盖，未调整宽度时保留 undefined", () => {
       name: { show: false },
     },
     50,
-    "compact"
+    "compact",
   );
 
   expect(snapshot).toEqual({

@@ -1,11 +1,6 @@
 <template>
   <div v-if="show !== false" class="fn-actionbar">
-    <FnButton
-      v-for="(button, key) in buttons"
-      :key="key"
-      v-bind="button"
-      @select="emit('select', String(key), $event)"
-    />
+    <FnButton v-for="(button, key) in buttons" :key="key" v-bind="button" @select="emit('select', String(key), $event)" />
     <slot name="actionRight" />
   </div>
 </template>

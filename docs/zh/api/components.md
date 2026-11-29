@@ -6,14 +6,14 @@
 
 | 组件 | 值与事件 | 常用属性 |
 | --- | --- | --- |
-| `FnInput` | `v-model` 绑定字符串或数字，`blur` 收到失焦事件。 | `type` 默认 `text`。设置 `type="number"` 后更新值为数字，清空时为 `undefined`。设置 `clear` 后，有值且未禁用、非只读时显示清除按钮，文本清空为 `''`。`multiline` 渲染文本域，支持 `clear`。`label` 可提供控件名称。 |
+| `FnInput` | `v-model` 绑定字符串或数字，`blur` 收到失焦事件，后置按钮点击时发出 `after-button-click` 并提供鼠标事件。 | `type` 默认 `text`。设置 `type="number"` 后更新值为数字，清空时为 `undefined`。设置 `clear` 后，有值且未禁用、非只读时显示清除按钮，文本清空为 `''`。`multiline` 渲染文本域，支持 `clear`。`label` 可提供控件名称。`prefix` 和 `suffix` 显示前后缀文本。`afterButton` 设置后置按钮，接受 `text`、`ariaLabel`、`disabled` 和 `loading`。 |
 | `FnCheckbox` | `v-model` 绑定布尔值，`change` 接收 `(checked, event)`。 | `label` 显示可点击的标签文字，`text` 为无文字的复选框命名。`indeterminate` 设置半选，`disabled` 禁用。 |
 | `FnSwitch` | `v-model` 绑定布尔值，默认 `false`。`change` 接收 `(checked, event)`。 | `label` 提供开关名称，`disabled` 禁用。 |
 | `FnRadio` | `v-model` 绑定当前选项，`change` 接收 `(value, event)`。 | 必填 `value` 为字符串、数字或布尔值。同组使用同一个 `name`。`label` 提供选项名称。 |
 | `FnRadioGroup` | `v-model` 绑定单个值。 | `label` 提供组名，`options` 接受含 `value`、`label` 的数组。可对整组或单个选项设置 `disabled`。 |
 | `FnCheckboxGroup` | `v-model` 更新选中值数组。 | `label` 和 `options` 与单选组用法相同。 |
 | `FnSelect` | `v-model` 绑定单个值。启用 `multiple` 后绑定数组，并将已选项显示为可移除的标签。 | `label` 可为控件和选项列表命名。输入文字筛选 `options`。启用 `clearable` 且有可清空的选项时，鼠标悬停在控件上会在展开图标的位置显示清空按钮。在 FnSearch 中默认宽度为 100px，在 FnForm 中默认宽度为 100%。 |
-| `FnDictTag` | 用 `options` 格式化单个值或值数组。 | 默认显示标签。`type="text"` 显示纯文本，`separator` 控制文本分隔符。 |
+| `FnDictTag` | 用 `options` 格式化单个值或值数组。 | 默认显示标签。`autoColor` 启用自动染色。`type="text"` 显示纯文本，`separator` 控制文本分隔符。 |
 | `FnTag` | 默认插槽提供标签内容，无额外上下文。 | `color` 接受 `success`、`warning` 等语义色或 CSS 颜色。 |
 | `FnButtonGroup` | `v-model` 绑定选中的 `value`，`change` 收到新的选中值。 | `options` 提供 `value`、`label` 等，`label` 为整组按钮提供可访问名称。 |
 | `FnButton`、`FnDropdownButton` | `FnButton` 接收 `click` 回调，下拉按钮可监听 `select` 取得菜单键。 | 常用 `text`、`type`、`disabled`、`loading`、`items`。见[按钮配置](./actions.md)。 |
@@ -38,6 +38,37 @@ const keyword = ref('服务名称')
 </template>
 ```
 
+## 输入框前后缀和后置按钮
+
+`prefix` 和 `suffix` 可显示货币符号、单位等文本。`afterButton` 可设置输入框末尾按钮，按钮点击时发出 `after-button-click` 事件并提供鼠标事件。按钮的 `disabled` 或 `loading` 为真时不可点击，输入框禁用时按钮也会禁用。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { FnInput } from '@fast-crud/fast-crud-next'
+
+const amount = ref('100')
+const keyword = ref('')
+
+function search(): void {
+  console.info(keyword.value)
+}
+</script>
+
+<template>
+  <FnInput v-model="amount" prefix="¥" suffix="RMB" label="金额" />
+  <FnInput
+    v-model="keyword"
+    label="服务名称"
+    placeholder="输入服务名称"
+    :after-button="{ text: '搜索' }"
+    @after-button-click="search"
+  />
+</template>
+```
+
+在 Admin 的 `/crud/component/text` 示例中，新增或编辑表单分别展示前后缀字段和带搜索按钮的字段。作为 CRUD 字段时，可在 `form.component` 中配置 `prefix`、`suffix` 或 `afterButton`。
+
 ## 在表单中组合组件
 
 Admin 的 `/crud/component/*` 展示常见字段组件在 `FnCrud` 表单中的使用方式。文本、按钮、下拉、单选、复选、开关和表格选择分别对应独立页面。`FnTableSelect` 通过表单字段的 `component` 配置传入 `dict`、`crudOptions` 和 `dialog`，单击弹窗中的数据行后点击确认完成选择。
@@ -58,7 +89,7 @@ Admin 的 `/crud/component/*` 展示常见字段组件在 `FnCrud` 表单中的�
 | `duration` | `number` | 显示时长，单位为毫秒。默认 `3000`，传入 `0` 时持续显示。 |
 | `type` | `'success' \| 'error' \| 'warning' \| 'info' \| 'loading'` | `open` 使用的状态，默认 `'info'`。 |
 
-调用 `message.destroy()` 或 `notification.destroy()` 可以清空各自的队列。如果通过主题适配器替换了反馈服务，参数和展示效果跟随适配器。
+调用 `message.destroy()` 或 `notification.destroy()` 可以清空各自的队列。主题适配器为 Fn 内置反馈组件同步主题变量。
 
 ```vue
 <script setup lang="tsx">
@@ -173,10 +204,33 @@ component: {
 
 在 [Admin 凭证示例](../demos/admin.md)中，环境筛选使用多选 `FnSelect`，编辑使用单选组。状态列用 `FnDictTag` 向 `FnTag` 的默认插槽传入字典标签。
 
+`FnDictTag` 的 `autoColor` 默认关闭。启用后，每个值的哈希对调色板长度取模，从蓝、绿、青、蓝绿、靛蓝、粉、紫和橙色中选色，标签使用同色系浅底、细边框和彩色文字。相同值稳定选中同一色位，不同值可能共用颜色。选项可提供图标组件或 `FnIcon` 支持的图标字符串作为 `icon`，组件会在标签文字前通过 `FnIcon` 展示。优先级依次为选项的 `color`、组件的 `color`、自动染色。可显式设置 `color: 'default'` 使用中性标签，或设置 `color: 'error'` 标记错误状态。
+
+直接使用组件时配置 `<FnDictTag :model-value="['测试', '生产']" auto-color />`。使用内置字典列类型时，在列配置中设置 `cell: { component: { autoColor: true } }`。Admin 的 `/crud/component/select` 页面在「多选下拉」列演示了自动染色和字典图标。
+
 `FnSelect` 支持方向键浏览、Enter 选择、Esc 收起。多选时，输入为空可用 Backspace 移除最后一个可移除的标签。
 
 多选标签默认允许换行。设置 `wrap: false` 可固定为单行，至少显示第一个标签，过长时省略文字，其余放不下的标签显示为 `+N`。悬停可查看折叠项，展开列表后仍可取消任意已选项。`minWidth` 设置控件最小宽度，数字按像素处理，也可传入 CSS 长度。凭证示例的环境筛选使用 `search: { component: { multiple: true, wrap: false, minWidth: 160 } }`。
 
 ## FnIcon 图标尺寸
 
-`FnIcon` 默认使用 `1em`，随继承的字号缩放。库内常规操作图标也使用 `1em`，反馈状态图标按字号放大，复选框标记按方框尺寸缩放。可通过 `size` 指定尺寸，例如 `:size="16"` 或 `size="1.25em"`。
+`FnIcon` 的 `icon` 接受 Vue 图标组件或字符串，默认尺寸为 `1em`。字符串支持注册到 Vue 应用的组件名、Iconfont SVG symbol、Iconify 名称和 HTTP 图片地址。Vue 组件既可局部导入后用 `:icon="Trash2"` 传入，也可注册到应用后用 `icon="AppLogoIcon"` 按名称引用。
+
+```vue
+<script setup lang="ts">
+import { FnIcon } from "@fast-crud/fast-crud-next"
+import { Trash2 } from "@lucide/vue"
+</script>
+
+<template>
+  <FnIcon :icon="Trash2" />
+  <FnIcon icon="AppLogoIcon" />
+  <FnIcon icon="svg:icon-download" />
+  <FnIcon icon="mdi:home" />
+  <FnIcon icon="https://example.com/icons/home.svg" size="1.25em" />
+</template>
+```
+
+按名称引用 Vue 组件前先通过 `app.component("AppLogoIcon", AppLogoIcon)` 注册。Iconfont 使用 `svg:<symbol-id>`，页面需要先加载包含该 ID 的 SVG sprite。Iconify 格式为 `<图标集>:<图标名>`，例如 `mdi:home`，图标缺少本地数据时由 Iconify 按需加载。HTTP 和 HTTPS 字符串按图片地址渲染。数字尺寸按像素处理，也可传入 CSS 长度，例如 `:size="16"` 或 `size="1.25em"`。
+
+按钮的 `icon` 配置支持相同的组件和字符串格式。库内常规操作图标使用 `1em`，随继承的字号缩放。反馈状态图标按字号放大，复选框标记按方框尺寸缩放。

@@ -38,7 +38,19 @@ import FnRender from "../components/render/fn-render.ts";
 import { model } from "../components/overlay/dialog.ts";
 import { fnCrudFontSizeKey, fnCrudSearchKey, uiContext } from "../components/provider/context.ts";
 import { useMerge } from "../components/use/use-merge";
-import { useActionbarProps, useFormProps, useHeadingProps, useLayoutProps, usePaginationProps, useResolvedColumns, useRowHandleProps, useSearchProps, useTableRenderProps, useTabsProps, useToolbarProps } from "./use/use-crud-props.tsx";
+import {
+  useActionbarProps,
+  useFormProps,
+  useHeadingProps,
+  useLayoutProps,
+  usePaginationProps,
+  useResolvedColumns,
+  useRowHandleProps,
+  useSearchProps,
+  useTableRenderProps,
+  useTabsProps,
+  useToolbarProps,
+} from "./use/use-crud-props.tsx";
 import { useTable } from "./use/use-table";
 import { useFnCrudPreferences, type FnCrudPreferencesController } from "./use/use-preferences";
 import type { FnCrudExpose, FnCrudOptions, FnFormDialogOptions, FnFormContext, FnRowContext, FnTableRow } from "../types/index.ts";
@@ -56,25 +68,18 @@ const rowHandleProps = useRowHandleProps(props, editRow, openDeleteDialog);
 let preferences!: FnCrudPreferencesController;
 const table = useTable(props, resolvedColumns, rowHandleProps, searchForm, () => preferences);
 const size = table.size;
-const crudStyle = computed<CSSProperties>(() => ({ "--fn-crud-font-size": `${size.value}px`, "--fn-tag-font-size": `${size.value - 1}px` } as CSSProperties));
-preferences = useFnCrudPreferences(props, () => table.baseTableColumns.value, () => table.defaultColumnSettings.value, notification);
+const crudStyle = computed<CSSProperties>(() => ({ "--fn-crud-font-size": `${size.value}px`, "--fn-tag-font-size": `${size.value - 1}px` }) as CSSProperties);
+preferences = useFnCrudPreferences(
+  props,
+  () => table.baseTableColumns.value,
+  () => table.defaultColumnSettings.value,
+  notification,
+);
 onMounted(async () => {
   await preferences.initializePreferences();
   await table.refresh();
 });
-const {
-  page,
-  tabsCounts,
-  tableProps,
-  selectedRowKeys,
-  getRecordId,
-  getSelectedRowKeys,
-  clearSelectedRowKeys,
-  refresh,
-  applySearch,
-  turnPage,
-  changePage,
-} = table;
+const { page, tabsCounts, tableProps, selectedRowKeys, getRecordId, getSelectedRowKeys, clearSelectedRowKeys, refresh, applySearch, turnPage, changePage } = table;
 const { preferencesLoaded, density } = preferences;
 provide(fnCrudFontSizeKey, size);
 provide(fnCrudSearchKey, { form: searchForm, search: applySearch });
@@ -176,18 +181,23 @@ async function openEditForm(row: FnTableRow, initialForm: Record<string, any> = 
 }
 function openForm(mode: "add" | "edit", initialForm: Record<string, any> = {}): Promise<FnFormContext> {
   const modeOptions = mode === "add" ? props.addForm : props.editForm;
-  const formConfig = merge({}, {
-    onSubmit: async (ctx: FnFormContext) => {
-      if (mode === "add" && props.request.addRequest) {
-        await props.request.addRequest(ctx.form || {});
-      } else if (mode === "edit" && props.request.editRequest) {
-        await props.request.editRequest(ctx.form || {});
-      } else {
-        throw new Error(`当前${mode === "add" ? "新增" : "编辑"}表单未配置提交请求`);
-      }
-      await refresh();
+  const formConfig = merge(
+    {},
+    {
+      onSubmit: async (ctx: FnFormContext) => {
+        if (mode === "add" && props.request.addRequest) {
+          await props.request.addRequest(ctx.form || {});
+        } else if (mode === "edit" && props.request.editRequest) {
+          await props.request.editRequest(ctx.form || {});
+        } else {
+          throw new Error(`当前${mode === "add" ? "新增" : "编辑"}表单未配置提交请求`);
+        }
+        await refresh();
+      },
     },
-  }, props.form, modeOptions);
+    props.form,
+    modeOptions,
+  );
   const options = merge({}, formProps.value, { mode, initialForm }, formConfig);
   return FnFormDialogRef.value!.open(options);
 }
@@ -204,7 +214,7 @@ const exposed: FnCrudExpose = {
     getSelectedRowKeys,
     clearSelection: clearSelectedRowKeys,
     refresh,
-    delete: async rowOrId => {
+    delete: async (rowOrId) => {
       await confirmDelete(rowOrId as Record<string, any> | string | number);
     },
     turnPage,

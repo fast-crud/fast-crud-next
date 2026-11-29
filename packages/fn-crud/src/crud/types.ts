@@ -23,7 +23,6 @@ export type DictValue = FnOptionValue;
 export type DictComponentType = "select" | "checkbox" | "radio" | "switch";
 export interface DictOption extends FnSelectOption {
   color?: string;
-  icon?: string;
   count?: number;
 }
 export type DictOptionsRef = Ref<DictOption[]>;
@@ -101,7 +100,7 @@ export interface FnFormColumn {
 
 export interface FnCrudColumn<Row = any> {
   show?: boolean;
-  key: string;
+  key?: string;
   title: string;
   type?: FnRefable<string | readonly string[] | undefined>;
   dict?: FnDictStore;
@@ -124,7 +123,7 @@ export interface FnTableColumn<Row = any> {
   class?: string;
   align?: "left" | "center" | "right";
   ellipsis?: boolean;
-  tooltip?: string | ((ctx: FnRowContext<Row>) => string | undefined);
+  tooltip?: boolean | string | ((ctx: FnRowContext<Row>) => string | undefined);
   fixed?: "left" | "right";
   order?: number;
   setting?: FnColumnSettingControl;
@@ -227,6 +226,7 @@ export interface FnTableProps {
   data: FnTableRow[];
   size?: number;
   density?: "compact" | "comfort";
+  border?: boolean;
   sort?: { prop: string; asc: boolean };
   show?: boolean;
   loading?: boolean;
@@ -263,8 +263,7 @@ export interface FnToolbarOptions {
   buttons?: Record<string, FnButtonProps<void>>;
   slots?: FnSlots;
 }
-export interface FnCrudSetting {
-}
+export interface FnCrudSetting {}
 export interface FnCrudOptions<Row = any> {
   onToggleDensity?: () => void;
   id?: string;

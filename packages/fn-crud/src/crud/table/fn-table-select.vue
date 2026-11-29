@@ -1,16 +1,30 @@
 <template>
   <div class="fn-table-select">
-    <div class="fn-table-select-control" :class="{ 'is-disabled': disabled }" :role="disabled ? undefined : 'button'" :tabindex="disabled ? -1 : 0" :aria-label="placeholder" aria-haspopup="dialog" :aria-expanded="open" @click="openDialog" @keydown="handleKeydown">
+    <div
+      class="fn-table-select-control"
+      :class="{ 'is-disabled': disabled }"
+      :role="disabled ? undefined : 'button'"
+      :tabindex="disabled ? -1 : 0"
+      :aria-label="placeholder"
+      aria-haspopup="dialog"
+      :aria-expanded="open"
+      @click="openDialog"
+      @keydown="handleKeydown"
+    >
       <span class="fn-table-select-value" :class="{ 'is-placeholder': !displayLabel }">{{ displayLabel || placeholder }}</span>
       <span class="fn-table-select-suffix">
-        <button v-if="hasValue && allowClear && !disabled" class="fn-table-select-clear" type="button" aria-label="清除选择" @click.stop="clear"><X width="1em" height="1em" /></button>
+        <button v-if="hasValue && allowClear && !disabled" class="fn-table-select-clear" type="button" aria-label="清除选择" @click.stop="clear">
+          <X width="1em" height="1em" />
+        </button>
         <Search v-else width="1em" height="1em" />
       </span>
     </div>
     <Teleport to="body">
       <FnModal v-bind="dialogProps" v-model:open="open" class="fn-table-select-dialog" @confirm="confirm">
         <div class="fn-table-select-content"><FnCrud v-bind="tableOptions" /></div>
-        <template #footerLeft><span class="fn-table-select-summary">{{ draft ? `已选择：${getLabel(draft)}` : "请选择一条记录" }}</span></template>
+        <template #footerLeft
+          ><span class="fn-table-select-summary">{{ draft ? `已选择：${getLabel(draft)}` : "请选择一条记录" }}</span></template
+        >
       </FnModal>
     </Teleport>
   </div>
@@ -65,7 +79,7 @@ const displayLabel = computed(() => {
 let loadId = 0;
 watch(
   () => props.modelValue,
-  async value => {
+  async (value) => {
     const id = ++loadId;
     if (!hasValue.value) {
       selected.value = undefined;
@@ -79,7 +93,7 @@ watch(
       }
       const rows = await props.dict.getNodesByValues([value]);
       if (id === loadId) {
-        selected.value = rows.find(row => String(getKey(row)) === String(value));
+        selected.value = rows.find((row) => String(getKey(row)) === String(value));
         if (open.value && !draft.value) {
           draft.value = selected.value;
         }
@@ -88,7 +102,7 @@ watch(
       if (id === loadId) notification.error({ message: "已选记录加载失败，请重新选择" });
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 const tableOptions = computed<FnCrudOptions<FnTableRow>>(() => ({
   ...props.crudOptions,
@@ -99,7 +113,7 @@ const tableOptions = computed<FnCrudOptions<FnTableRow>>(() => ({
     type: "single",
     crossPage: false,
     selectedRowKeys: draft.value ? [getKey(draft.value)].filter((key): key is string | number => key !== undefined) : [],
-    onChange: keys => {
+    onChange: (keys) => {
       draft.value = pageRows.get(String(keys[0]));
     },
   },
@@ -127,11 +141,7 @@ const tableOptions = computed<FnCrudOptions<FnTableRow>>(() => ({
     },
   },
 }));
-const dialogProps = computed<FnModalProps>(() => merge(
-  {},
-  { title: props.title, buttons: { reset: { show: false }, confirm: { disabled: !draft.value } } },
-  props.dialog
-));
+const dialogProps = computed<FnModalProps>(() => merge({}, { title: props.title, buttons: { reset: { show: false }, confirm: { disabled: !draft.value } } }, props.dialog));
 function openDialog(): void {
   if (props.disabled) {
     return;
@@ -185,11 +195,28 @@ onBeforeUnmount(() => {
     background: var(--fn-color-bg-container);
     cursor: pointer;
   }
-  .fn-table-select-control:focus-visible { outline: 2px solid var(--fn-color-primary); outline-offset: 2px; }
-  .fn-table-select-control.is-disabled { opacity: 0.55; cursor: not-allowed; }
-  .fn-table-select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fn-table-select-value.is-placeholder { color: var(--fn-color-text-tertiary); }
-  .fn-table-select-suffix { display: inline-flex; flex: none; align-items: center; color: var(--fn-color-text-tertiary); }
+  .fn-table-select-control:focus-visible {
+    outline: 2px solid var(--fn-color-primary);
+    outline-offset: 2px;
+  }
+  .fn-table-select-control.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .fn-table-select-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fn-table-select-value.is-placeholder {
+    color: var(--fn-color-text-tertiary);
+  }
+  .fn-table-select-suffix {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--fn-color-text-tertiary);
+  }
   .fn-table-select-clear {
     display: flex;
     align-items: center;

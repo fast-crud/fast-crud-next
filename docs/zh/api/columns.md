@@ -4,7 +4,8 @@
 
 | 路径 | 类型或默认行为 | 用途 |
 | --- | --- | --- |
-| `key`、`title` | 必填字符串 | 字段键与标题。通常让映射键和 `key` 一致。 |
+| `key` | 可选字符串，默认取 `columns` 的属性名 | 例如 `columns.name` 可省略 `key: 'name'`。解析列配置时会保留显式填写的 `key`。 |
+| `title` | 必填字符串 | 字段标题。 |
 | `type` | 字符串、字符串数组或对应的 Ref | 套用类型预设，后面的类型和显式字段配置优先。 |
 | `dict` | `FnDictStore` | 字典类型从此处取得选项，可在各区域用 `component.options` 覆盖。 |
 | `show` | 默认显示 | 静态控制表格列，并决定此字段是否加入 CRUD 表单。 |
@@ -36,7 +37,7 @@
 | `cell.resizable` | 默认允许 | 设为 `false` 时关闭拖宽。 |
 | `cell.sortable` | `boolean`，默认关闭 | 设为 `true` 时开启该列的表头排序。 |
 | `cell.ellipsis` | 布尔值 | 显示单行省略内容。 |
-| `cell.tooltip` | 字符串或 `(ctx: FnRowContext<Row>) => string \| undefined`，默认不启用 | 悬停或键盘聚焦时显示单元格提示。 |
+| `cell.tooltip` | `true`、字符串或 `(ctx: FnRowContext<Row>) => string \| undefined`，默认不启用 | 悬停或键盘聚焦时显示单元格提示。 |
 | `cell.setting` | `{ show?: boolean, disabled?: boolean }` | 隐藏该列的设置项，或禁止在面板中修改该列。 |
 | `cell.render` | `(ctx: FnRowContext<Row>) => VNodeChild` | 自定义内容，优先于组件渲染。 |
 | `cell.component` | 组件配置对象 | 通过 `name` 指定组件，`vModel` 默认使用 `modelValue`。更新会写回当前行。 |
@@ -48,14 +49,13 @@
 
 ### 单元格提示
 
-将以下列配置放入 `FnCrud` 或 `FnTable` 的 `columns`。字符串用于整列共用的说明，回调接收当前行的 `FnRowContext`，可以按行生成提示。
+将以下列配置放入 `FnCrud` 或 `FnTable` 的 `columns`。设为 `true` 时，使用列 `key` 对应的当前行字段值转成字符串作为提示，字段为空时不显示自定义提示。字符串用于整列共用的说明，回调接收当前行的 `FnRowContext`，可以按行生成提示。
 
 ```ts
 const columns = {
   name: {
-    key: 'name',
     title: '服务名称',
-    cell: { width: 230, ellipsis: true, tooltip: ({ row }) => row.name },
+    cell: { width: 230, ellipsis: true, tooltip: true },
   },
   owner: {
     key: 'owner',

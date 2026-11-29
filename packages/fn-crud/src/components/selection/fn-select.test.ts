@@ -38,9 +38,17 @@ it("单选在收起时显示字典标签", async () => {
 });
 
 it("只在有值且可清空时渲染悬停清空按钮", async () => {
-  const render = (modelValue: number | undefined, disabled = false) => renderToString(createSSRApp(() => h(FnSelect, {
-    clearable: true, disabled, modelValue, options,
-  })));
+  const render = (modelValue: number | undefined, disabled = false) =>
+    renderToString(
+      createSSRApp(() =>
+        h(FnSelect, {
+          clearable: true,
+          disabled,
+          modelValue,
+          options,
+        }),
+      ),
+    );
   const selected = await render(0);
   expect(selected).toContain('aria-label="清空选择"');
   expect(selected).toContain('aria-label="展开选项"');
@@ -51,17 +59,34 @@ it("只在有值且可清空时渲染悬停清空按钮", async () => {
 });
 
 it("只有多选且关闭 wrap 时才启用单行布局", async () => {
-  const render = (multiple: boolean) => renderToString(createSSRApp(() => h(FnSelect, {
-    multiple, modelValue: false, options, wrap: false,
-  })));
+  const render = (multiple: boolean) =>
+    renderToString(
+      createSSRApp(() =>
+        h(FnSelect, {
+          multiple,
+          modelValue: false,
+          options,
+          wrap: false,
+        }),
+      ),
+    );
   expect(await render(true)).toContain("fn-select-content--single-line");
   expect(await render(false)).not.toContain("fn-select-content--single-line");
 });
 
 it("最小宽度支持像素数值和 CSS 长度", async () => {
-  const render = (minWidth: number | string) => renderToString(createSSRApp(() => h(FnSelect, {
-    multiple: true, wrap: false, style: { width: "200px" }, minWidth, options,
-  })));
+  const render = (minWidth: number | string) =>
+    renderToString(
+      createSSRApp(() =>
+        h(FnSelect, {
+          multiple: true,
+          wrap: false,
+          style: { width: "200px" },
+          minWidth,
+          options,
+        }),
+      ),
+    );
   expect(await render(160)).toContain('style="width:200px;min-width:160px;"');
   expect(await render("12rem")).toContain('style="width:200px;min-width:12rem;"');
 });

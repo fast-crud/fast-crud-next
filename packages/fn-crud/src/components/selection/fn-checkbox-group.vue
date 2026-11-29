@@ -18,12 +18,15 @@ import { fnFieldLabelKey } from "../render/context.ts";
 import FnCheckbox from "./fn-checkbox.vue";
 import type { FnOptionValue, FnSelectOption } from "./types";
 
-const props = withDefaults(defineProps<{
-  modelValue?: FnOptionValue | FnOptionValue[];
-  options?: FnSelectOption[];
-  label?: string;
-  disabled?: boolean;
-}>(), { options: () => [] });
+const props = withDefaults(
+  defineProps<{
+    modelValue?: FnOptionValue | FnOptionValue[];
+    options?: FnSelectOption[];
+    label?: string;
+    disabled?: boolean;
+  }>(),
+  { options: () => [] },
+);
 const emit = defineEmits<{ "update:modelValue": [value: FnOptionValue[]] }>();
 const fieldLabel = inject(fnFieldLabelKey, undefined);
 const selectedValues = computed(() => {
@@ -31,12 +34,12 @@ const selectedValues = computed(() => {
   if (Array.isArray(value)) return value;
   return value == null || value === "" ? [] : [value];
 });
-const visibleOptions = computed(() => props.options.filter(option => option.show !== false));
+const visibleOptions = computed(() => props.options.filter((option) => option.show !== false));
 
 function toggle(value: FnOptionValue, checked: boolean): void {
   const current = selectedValues.value;
   if (checked === current.includes(value)) return;
-  emit("update:modelValue", checked ? [...current, value] : current.filter(item => item !== value));
+  emit("update:modelValue", checked ? [...current, value] : current.filter((item) => item !== value));
 }
 </script>
 
@@ -51,6 +54,7 @@ function toggle(value: FnOptionValue, checked: boolean): void {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    cursor: pointer;
   }
 }
 </style>

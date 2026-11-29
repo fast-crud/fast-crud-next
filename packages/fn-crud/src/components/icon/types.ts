@@ -1,6 +1,6 @@
 import type { Component } from "vue";
 
 export interface FnIconProps {
-  icon: Component;
+  icon: Component | string;
   size?: number | string;
 }

@@ -1,12 +1,6 @@
 <template>
   <div class="fn-form-dialog">
-    <FnModal
-      v-if="activeFormDialogProps"
-      ref="modalRef"
-      v-model:open="modalOpen"
-      v-bind="computedModalProps"
-      @closed="finishForm"
-    >
+    <FnModal v-if="activeFormDialogProps" ref="modalRef" v-model:open="modalOpen" v-bind="computedModalProps" @closed="finishForm">
       <FnForm ref="formRef" v-bind="computedFormProps" />
     </FnModal>
   </div>
@@ -93,9 +87,9 @@ const computedModalProps = computed(() => {
       {
         ...button,
         click: button.click ? () => button.click?.(getFormContext()) : undefined,
-        items: button.items?.map(item => ({ ...item, click: () => item.click?.(getFormContext()) })),
+        items: button.items?.map((item) => ({ ...item, click: () => item.click?.(getFormContext()) })),
       },
-    ])
+    ]),
   );
   const slots: Record<string, FnRenderSlot> = {};
   for (const [name, render] of Object.entries(dialog.slots || {})) {

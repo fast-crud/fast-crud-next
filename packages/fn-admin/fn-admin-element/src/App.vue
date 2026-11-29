@@ -5,10 +5,9 @@ import { useElementTheme } from '@fast-crud/fast-crud-next/theme/element'
 import { adminPreferences } from '@fast-crud/fn-admin-shared/preferences'
 import AdminLayout from './layouts/AdminLayout.vue'
 
-useElementTheme()
 watchEffect(() => {
   document.documentElement.classList.toggle('dark', adminPreferences.dark)
 })
 </script>
 
-<template><FnConfigProvider><AdminLayout /></FnConfigProvider></template>
+<template><FnConfigProvider :theme="useElementTheme"><AdminLayout /></FnConfigProvider></template>

@@ -2,6 +2,17 @@
 
 在字段的 `form` 中设置校验规则。需要读取当前表单数据时，用 `compute` 计算对应的叶子属性。
 
+可以在 `columns.note` 中用下面的配置将默认的 `FnInput` 渲染为多行输入框。
+
+```ts
+{
+  title: "备注",
+  form: {
+    component: { multiline: true, placeholder: "填写备注" },
+  },
+}
+```
+
 ```ts
 graceDays: {
   key: 'graceDays',

@@ -13,6 +13,14 @@ const semanticColors = new Map([
   ["warning", ["warning", "#faad14"]],
   ["danger", ["error", "#ff4d4f"]],
   ["error", ["error", "#ff4d4f"]],
+  ["tag-blue", ["tag-blue", "var(--fn-color-primary, #1677ff)"]],
+  ["tag-green", ["tag-green", "#52c41a"]],
+  ["tag-cyan", ["tag-cyan", "#13c2c2"]],
+  ["tag-teal", ["tag-teal", "#00aa91"]],
+  ["tag-indigo", ["tag-indigo", "#6254fa"]],
+  ["tag-violet", ["tag-violet", "#722ed1"]],
+  ["tag-pink", ["tag-pink", "#eb2f96"]],
+  ["tag-orange", ["tag-orange", "#fa8c16"]],
 ]);
 const tagStyle = computed(() => {
   if (!props.color || props.color === "default") return undefined;
@@ -20,19 +28,21 @@ const tagStyle = computed(() => {
   if (!status) return { "--fn-tag-bg": props.color, "--fn-tag-text": "#fff", "--fn-tag-border": "transparent" };
 
   const [name, fallback] = status;
-  const color = `var(--fn-color-${name}, ${fallback})`;
+  const tone = `var(--fn-color-${name}, ${fallback})`;
+  const categorical = name.startsWith("tag-");
+  const color = categorical ? `color-mix(in oklab, ${tone} 68%, var(--fn-color-text, #172033))` : tone;
   const surface = "var(--fn-color-bg-container, #fff)";
   return {
     "--fn-tag-text": color,
-    "--fn-tag-bg": `var(--fn-color-${name}-bg, color-mix(in srgb, ${color} 10%, ${surface}))`,
-    "--fn-tag-border": `var(--fn-color-${name}-border, color-mix(in srgb, ${color} 40%, ${surface}))`,
+    "--fn-tag-bg": `var(--fn-color-${name}-bg, color-mix(in srgb, ${tone} 10%, ${surface}))`,
+    "--fn-tag-border": `var(--fn-color-${name}-border, color-mix(in srgb, ${tone} ${categorical ? 46 : 40}%, ${surface}))`,
   };
 });
 </script>
 
 <style lang="less">
 .fn-tag {
-  display: inline-block;
+  display: inline-flex;
   box-sizing: border-box;
   max-width: 100%;
   // margin-inline-end: 8px;
@@ -45,5 +55,7 @@ const tagStyle = computed(() => {
   text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
+  align-items: center;
+  justify-content: center;
 }
 </style>

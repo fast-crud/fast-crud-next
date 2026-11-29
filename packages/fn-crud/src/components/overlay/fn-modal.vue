@@ -1,52 +1,58 @@
 <template>
   <Transition name="fn-modal" appear @after-leave="emit('closed')">
-  <div v-if="props.open" class="fn-modal-mask" @mousedown.self="close">
-    <div ref="modalElementRef" :class="['fn-modal', { 'fn-modal-maximized': fullscreenState }]" :style="modalStyle" role="dialog" aria-modal="true" :aria-labelledby="title || slots?.title ? titleId : undefined" v-bind="$attrs">
-      <div ref="headerRef" class="fn-modal-titlebar">
-        <div class="fn-modal-title-group">
-          <FnRender v-if="slots?.headerLeft" :render="slots.headerLeft" :get-context="getSlotContext" />
-          <div :id="titleId" class="fn-modal-title">
-            <FnRender v-if="slots?.title" :render="slots.title" :get-context="getSlotContext" />
-            <template v-else>{{ title }}</template>
+    <div v-if="props.open" class="fn-modal-mask" @mousedown.self="close">
+      <div
+        ref="modalElementRef"
+        :class="['fn-modal', { 'fn-modal-maximized': fullscreenState }]"
+        :style="modalStyle"
+        role="dialog"
+        aria-modal="true"
+        :aria-labelledby="title || slots?.title ? titleId : undefined"
+        v-bind="$attrs"
+      >
+        <div ref="headerRef" class="fn-modal-titlebar">
+          <div class="fn-modal-title-group">
+            <FnRender v-if="slots?.headerLeft" :render="slots.headerLeft" :get-context="getSlotContext" />
+            <div :id="titleId" class="fn-modal-title">
+              <FnRender v-if="slots?.title" :render="slots.title" :get-context="getSlotContext" />
+              <template v-else>{{ title }}</template>
+            </div>
+            <FnRender v-if="slots?.headerRight" :render="slots.headerRight" :get-context="getSlotContext" />
           </div>
-          <FnRender v-if="slots?.headerRight" :render="slots.headerRight" :get-context="getSlotContext" />
-        </div>
 
-
-        <div class="fn-modal-titlebar-actions">
-          <FnRender v-if="slots?.headerActionLeft" :render="slots.headerActionLeft" :get-context="getSlotContext" />
-          <button type="button" :title="maximizeText" :aria-label="maximizeText" @click.stop="toggleMaximized">
-            <Minimize2 v-if="fullscreenState" width="1em" height="1em" />
-            <Maximize2 v-else width="1em" height="1em" />
-          </button>
-          <button type="button" :title="closeText" :aria-label="closeText" @click.stop="close">
-            <X width="1em" height="1em" />
-          </button>
-          <FnRender v-if="slots?.headerActionRight" :render="slots.headerActionRight" :get-context="getSlotContext" />
-        </div>
-
-      </div>
-      <div class="fn-modal-body">
-        <FnRender v-if="slots?.bodyTop" :render="slots.bodyTop" :get-context="getSlotContext" />
-        <div class="fn-modal-body-content">
-          <FnRender v-if="slots?.bodyLeft" :render="slots.bodyLeft" :get-context="getSlotContext" />
-          <div class="fn-modal-body-main">
-            <FnRender v-if="props.open && slots?.default" :render="slots.default" :get-context="getSlotContext" />
+          <div class="fn-modal-titlebar-actions">
+            <FnRender v-if="slots?.headerActionLeft" :render="slots.headerActionLeft" :get-context="getSlotContext" />
+            <button type="button" :title="maximizeText" :aria-label="maximizeText" @click.stop="toggleMaximized">
+              <Minimize2 v-if="fullscreenState" width="1em" height="1em" />
+              <Maximize2 v-else width="1em" height="1em" />
+            </button>
+            <button type="button" :title="closeText" :aria-label="closeText" @click.stop="close">
+              <X width="1em" height="1em" />
+            </button>
+            <FnRender v-if="slots?.headerActionRight" :render="slots.headerActionRight" :get-context="getSlotContext" />
           </div>
-          <FnRender v-if="slots?.bodyRight" :render="slots.bodyRight" :get-context="getSlotContext" />
         </div>
-        <FnRender v-if="slots?.bodyBottom" :render="slots.bodyBottom" :get-context="getSlotContext" />
-      </div>
-      <div v-if="footer !== null && footer !== false" class="fn-modal-footer">
-        <FnRender v-if="slots?.footerLeft" :render="slots.footerLeft" :get-context="getSlotContext" />
-        <FnRender v-if="slots?.footer" :render="slots.footer" :get-context="getSlotContext" />
-        <template v-else>
-          <template v-for="(button, key) in buttonProps" :key="key"><FnButton v-if="button.show !== false" v-bind="button" /></template>
-        </template>
-        <FnRender v-if="slots?.footerRight" :render="slots.footerRight" :get-context="getSlotContext" />
+        <div class="fn-modal-body">
+          <FnRender v-if="slots?.bodyTop" :render="slots.bodyTop" :get-context="getSlotContext" />
+          <div class="fn-modal-body-content">
+            <FnRender v-if="slots?.bodyLeft" :render="slots.bodyLeft" :get-context="getSlotContext" />
+            <div class="fn-modal-body-main">
+              <FnRender v-if="props.open && slots?.default" :render="slots.default" :get-context="getSlotContext" />
+            </div>
+            <FnRender v-if="slots?.bodyRight" :render="slots.bodyRight" :get-context="getSlotContext" />
+          </div>
+          <FnRender v-if="slots?.bodyBottom" :render="slots.bodyBottom" :get-context="getSlotContext" />
+        </div>
+        <div v-if="footer !== null && footer !== false" class="fn-modal-footer">
+          <FnRender v-if="slots?.footerLeft" :render="slots.footerLeft" :get-context="getSlotContext" />
+          <FnRender v-if="slots?.footer" :render="slots.footer" :get-context="getSlotContext" />
+          <template v-else>
+            <template v-for="(button, key) in buttonProps" :key="key"><FnButton v-if="button.show !== false" v-bind="button" /></template>
+          </template>
+          <FnRender v-if="slots?.footerRight" :render="slots.footerRight" :get-context="getSlotContext" />
+        </div>
       </div>
     </div>
-  </div>
   </Transition>
 </template>
 
@@ -85,15 +91,20 @@ const emit = defineEmits<{
 const fullscreenState = ref(false);
 const titleId = useId();
 const closeText = "关闭";
-const maximizeText = computed(() => fullscreenState.value ? "还原窗口" : "最大化");
+const maximizeText = computed(() => (fullscreenState.value ? "还原窗口" : "最大化"));
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
-const modalStyle = computed<CSSProperties>(() => ({
-  width: fullscreenState.value ? "100%" : typeof props.width === "number" ? `${props.width}px` : props.width,
-  ...(crudFontSize ? {
-    "--fn-crud-font-size": `${crudFontSize.value}px`,
-    "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
-  } : {}),
-} as CSSProperties));
+const modalStyle = computed<CSSProperties>(
+  () =>
+    ({
+      width: fullscreenState.value ? "100%" : typeof props.width === "number" ? `${props.width}px` : props.width,
+      ...(crudFontSize
+        ? {
+            "--fn-crud-font-size": `${crudFontSize.value}px`,
+            "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+          }
+        : {}),
+    }) as CSSProperties,
+);
 function getSlotContext() {
   return { close, confirm: () => emit("confirm"), loading: props.confirmLoading };
 }
@@ -126,11 +137,11 @@ let offsetY = 0;
 
 watch(
   () => props.open,
-  value => {
+  (value) => {
     if (value) {
       void nextTick(bindDrag);
     }
-  }
+  },
 );
 onMounted(() => {
   if (props.open) {
@@ -242,7 +253,9 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
 
 .fn-modal-enter-active .fn-modal,
 .fn-modal-leave-active .fn-modal {
-  transition: opacity 180ms ease, scale 180ms ease;
+  transition:
+    opacity 180ms ease,
+    scale 180ms ease;
 }
 
 .fn-modal-enter-from,

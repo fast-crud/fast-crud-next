@@ -10,7 +10,7 @@ import { isFnComputeValue } from "../use/use-compute";
 
 const filename = fileURLToPath(new URL("./fn-table.vue", import.meta.url));
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-table-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-table-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
@@ -26,19 +26,17 @@ new Function("require", "module", "exports", compiled.outputText)(loadDependency
 it("按 columns 对象生成有序渲染列", () => {
   const props = { columns: { name: { title: "名称", cell: { order: 1 } }, id: { title: "ID", cell: { order: 2 } } } };
   const setup = module.exports.default.setup(props, { expose: () => {}, emit: () => {} });
-  expect(setup.columns.value.map(column => column.key)).toEqual(["name", "id"]);
+  expect(setup.columns.value.map((column) => column.key)).toEqual(["name", "id"]);
 });
 
 it("点击同一列头依次切换正序、逆序和取消排序", () => {
   const emitted: Array<[string, unknown]> = [];
   const props = {
     columns: { name: { title: "名称", cell: { sortable: true, resizable: false } } },
-    data: [], sort: { prop: "name", asc: true },
+    data: [],
+    sort: { prop: "name", asc: true },
   };
-  const setup = module.exports.default.setup(
-    props,
-    { expose: () => {}, emit: (name: string, value: unknown) => emitted.push([name, value]) }
-  );
+  const setup = module.exports.default.setup(props, { expose: () => {}, emit: (name: string, value: unknown) => emitted.push([name, value]) });
 
   const column = setup.columns.value[0];
   setup.sortColumn(column);
@@ -59,10 +57,13 @@ it("点击同一列头依次切换正序、逆序和取消排序", () => {
 
 it.each([undefined, false])("sortable 为 %s 时不发出排序事件，也不高亮", (sortable) => {
   const emit = vi.fn();
-  const setup = module.exports.default.setup({
-    columns: { name: { title: "名称", cell: { sortable } } },
-    sort: { prop: "name", asc: true },
-  }, { expose: () => {}, emit });
+  const setup = module.exports.default.setup(
+    {
+      columns: { name: { title: "名称", cell: { sortable } } },
+      sort: { prop: "name", asc: true },
+    },
+    { expose: () => {}, emit },
+  );
   const column = setup.columns.value[0];
   setup.sortColumn(column);
   expect(emit).not.toHaveBeenCalled();
@@ -91,7 +92,7 @@ it("排序列高亮随排序字段切换和清除", () => {
 it("未指定 order 的列保持在明确排序列之后", () => {
   const props = { columns: { actions: { title: "操作", cell: { fixed: "right" as const } }, name: { title: "名称", cell: { order: 1 } } } };
   const setup = module.exports.default.setup(props, { expose: () => {}, emit: () => {} });
-  expect(setup.columns.value.map(column => column.key)).toEqual(["name", "actions"]);
+  expect(setup.columns.value.map((column) => column.key)).toEqual(["name", "actions"]);
 });
 
 it("字段切换为右固定时，空白列移动到右固定区域之前", () => {
@@ -121,7 +122,7 @@ it("column.show 的显式值优先于 cell.show", () => {
       },
       data: [],
     },
-    { expose: () => {}, emit: () => {} }
+    { expose: () => {}, emit: () => {} },
   );
 
   expect(setup.columns.value.map((column: { key: string }) => column.key)).toEqual(["visible"]);
@@ -139,7 +140,7 @@ it("每组固定列只在滚动边界列添加阴影", () => {
       },
       data: [],
     },
-    { expose: () => {}, emit: () => {} }
+    { expose: () => {}, emit: () => {} },
   );
   setup.scrollElement.value = { scrollWidth: 500, clientWidth: 300, scrollLeft: 100 } as HTMLElement;
   setup.updateScrollEdge();
@@ -160,7 +161,7 @@ it("固定列阴影在滚动离开对应边缘时显示", () => {
       },
       data: [],
     },
-    { expose: () => {}, emit: () => {} }
+    { expose: () => {}, emit: () => {} },
   );
   const leftColumn = setup.columns.value[0];
   const rightColumn = setup.columns.value[1];
@@ -194,7 +195,7 @@ it("固定列使用组内累计宽度计算 sticky 偏移", () => {
       },
       data: [],
     },
-    { expose: () => {}, emit: () => {} }
+    { expose: () => {}, emit: () => {} },
   );
 
   expect(setup.columnStyle(setup.columns.value[0], "__fn_selection_column")).toMatchObject({ left: "0px" });

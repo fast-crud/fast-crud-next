@@ -15,10 +15,35 @@
 | `size` | `number`，默认 `13` | 设置 FnCrud 子组件的统一字号，单位为像素。 |
 | `density` | `'compact' \| 'comfort'`，默认 `'comfort'` | 设置表格密度，用户保存的偏好优先。 |
 
+将 `size` 放在响应式 CRUD state 中，即可在运行时调整字号。在 `#actionRight` 中绑定数字输入框，输入值会更新操作栏、表格、分页和其他 CRUD 子组件的字号。
+
+```vue
+<FnCrud v-bind="crudState">
+  <template #actionRight>
+    <label>
+      CRUD 字号
+      <FnInput
+        :model-value="crudState.size"
+        type="number"
+        min="10"
+        max="24"
+        step="1"
+        @update:model-value="updateCrudSize"
+      />
+    </label>
+  </template>
+</FnCrud>
+```
+
+`updateCrudSize` 仅将有效数字写回 `crudState.size`。示例中的 `FnInput` 从 `@fast-crud/fast-crud-next` 导入。
+
+在 [Admin 动态计算示例](../demos/admin.md#动态计算示例怎么验证)的操作栏可直接体验。
+
 | 路径 | 类型或默认值 | 用途 |
 | --- | --- | --- |
 | `table.rowKey` | 字段名或 `(row) => string \| number` | 省略时取行的 `id`，找不到有效键时回退到行序号。跨页选择和请求删除应使用稳定的行键。 |
 | `table.minWidth` | `number \| string` | 表格最小宽度。 |
+| `table.border` | `boolean`，默认 `false` | 设为 `true` 时显示表头和数据单元格的垂直边框。 |
 | `pagination.current` | `number`，初始默认 `1` | 初始页码。搜索或排序会回到第 1 页。 |
 | `pagination.show` | 布尔值，默认 `true` | 在 `useFnCrud` 初始化的列表上控制分页区域。 |
 | `pagination.pageSize` | `number`，默认 `10` | 每页条数，用户保存的偏好优先。 |
@@ -28,6 +53,16 @@
 | `pagination.simple` | 布尔值，默认 `false` | 使用简洁分页。 |
 
 用户切页或修改页大小时，分别调用 `pagination['onUpdate:current']` 和 `pagination['onUpdate:pageSize']`。用户修改密度时调用根配置的 `['onUpdate:density']`。`useFnCrud` 将变更写回 state，并调用当前列表配置的回调。当前列表没有定义回调时，调用全局回调。
+
+在 CRUD 列表中启用表头和数据单元格的竖线：
+
+```ts
+const options = {
+  table: { border: true },
+}
+```
+
+可在 [Admin 基础列表示例](../demos/admin.md) 的 `/crud/basis/basic` 查看实际效果。
 
 ## 表头筛选
 

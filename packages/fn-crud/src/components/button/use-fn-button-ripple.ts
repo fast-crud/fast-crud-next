@@ -36,12 +36,9 @@ export function useFnButtonRipple() {
     const computedStyle = getComputedStyle(element);
     const borderLeft = Number.parseFloat(computedStyle.borderLeftWidth) || 0;
     const borderTop = Number.parseFloat(computedStyle.borderTopWidth) || 0;
-    const borderRadius = [
-      computedStyle.borderTopLeftRadius,
-      computedStyle.borderTopRightRadius,
-      computedStyle.borderBottomRightRadius,
-      computedStyle.borderBottomLeftRadius,
-    ].join(" ");
+    const borderRadius = [computedStyle.borderTopLeftRadius, computedStyle.borderTopRightRadius, computedStyle.borderBottomRightRadius, computedStyle.borderBottomLeftRadius].join(
+      " ",
+    );
     const ripple: FnButtonRipple = {
       id: ++nextId,
       active: false,
@@ -58,7 +55,7 @@ export function useFnButtonRipple() {
 
     const frame = requestAnimationFrame(() => {
       pendingFrames.delete(frame);
-      const current = ripples.value.find(item => item.id === ripple.id);
+      const current = ripples.value.find((item) => item.id === ripple.id);
       if (current) current.active = true;
     });
     pendingFrames.add(frame);
@@ -71,7 +68,7 @@ export function useFnButtonRipple() {
   }
 
   function removeRipple(id: number): void {
-    ripples.value = ripples.value.filter(ripple => ripple.id !== id);
+    ripples.value = ripples.value.filter((ripple) => ripple.id !== id);
   }
 
   if (getCurrentInstance()) {

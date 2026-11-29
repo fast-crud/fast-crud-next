@@ -22,6 +22,10 @@ installFnCrud({
 
 使用内置翻译时，可传入响应式 `locale` 实现动态切换。参阅[快速开始](./getting-started.md)和[主题集成](../themes/overview.md)。
 
+## 宿主主题
+
+`FnConfigProvider` 的可选 `theme` 属性接收 `() => void`，在组件 setup 中同步执行一次。省略时使用 Fn 默认主题。宿主主题的颜色和明暗模式可通过适配器响应式同步。[主题集成与示例](../themes/overview.md)
+
 ## 默认滚动条
 
 `FnConfigProvider` 内的原生滚动容器默认使用与 `FnTable` 相同的细滚动条。滑块和悬停颜色分别跟随 `--fn-color-text-tertiary` 和 `--fn-color-primary`，容器自己的滚动条样式优先生效。

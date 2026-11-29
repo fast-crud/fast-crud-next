@@ -6,6 +6,21 @@ import type { FnCrudOptions, FnRowContext } from "../../types/index";
 
 const { compute } = useCompute();
 
+it("fills omitted column keys and preserves explicit keys", () => {
+  const name = { title: "名称", search: {}, form: { value: "默认名称" } };
+  const props: FnCrudOptions = {
+    columns: { name, alias: { key: "profile.name", title: "别名" } },
+    request: { pageRequest: async () => ({ records: [], total: 0 }) },
+  };
+  const columns = useResolvedColumns(props);
+
+  expect(columns.value).toMatchObject({
+    name: { ...name, key: "name" },
+    alias: { key: "profile.name" },
+  });
+  expect(name).not.toHaveProperty("key");
+});
+
 describe("useTabsProps", () => {
   it("treats unloaded dictionary options as an empty list", () => {
     const props = {
@@ -203,7 +218,7 @@ it("rowHandle 按钮回调携带配置中的具体行类型", () => {
       buttons: {
         inspect: {
           text: "查看",
-          click: context => {
+          click: (context) => {
             const id: number = context.row.id;
             void id;
           },
@@ -245,11 +260,13 @@ it("actionbar 按钮按 order 升序排列，未设置 order 的按钮保留在�
   const props = {
     columns: {},
     request: { pageRequest: async () => ({ records: [], total: 0 }) },
-    actionbar: { buttons: {
-      later: { text: "后置", order: 20 },
-      defaultOrder: { text: "默认顺序" },
-      earlier: { text: "前置", order: 10 },
-    } },
+    actionbar: {
+      buttons: {
+        later: { text: "后置", order: 20 },
+        defaultOrder: { text: "默认顺序" },
+        earlier: { text: "前置", order: 10 },
+      },
+    },
   } as unknown as FnCrudOptions;
 
   const buttons = (useActionbarProps(props, vi.fn(), ref([]), vi.fn()) as any).value.buttons;
@@ -258,17 +275,18 @@ it("actionbar 按钮按 order 升序排列，未设置 order 的按钮保留在�
 });
 
 it("行选择列默认不固定，可按 rowSelect.fixed 配置固定", () => {
-  const createColumn = (fixed?: "left" | "right" | null) => createRowSelectionColumn({
-    rowSelect: { fixed },
-    selectedRowKeys: [],
-    pageKeys: [],
-    radioName: "selection",
-    getRecordId: () => "1",
-    changeSelection: vi.fn(),
-    togglePageSelection: vi.fn(),
-  });
+  const createColumn = (fixed?: "left" | "right" | null) =>
+    createRowSelectionColumn({
+      rowSelect: { fixed },
+      selectedRowKeys: [],
+      pageKeys: [],
+      radioName: "selection",
+      getRecordId: () => "1",
+      changeSelection: vi.fn(),
+      togglePageSelection: vi.fn(),
+    });
 
-  const getFixed = (column: ReturnType<typeof createColumn>) => column.cell && !isFnComputeValue(column.cell) ? column.cell.fixed : undefined;
+  const getFixed = (column: ReturnType<typeof createColumn>) => (column.cell && !isFnComputeValue(column.cell) ? column.cell.fixed : undefined);
 
   expect(getFixed(createColumn())).toBeUndefined();
   expect(getFixed(createColumn("left"))).toBe("left");

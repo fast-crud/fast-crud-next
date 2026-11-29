@@ -1,9 +1,17 @@
 <script setup lang="tsx">
-import { reactive } from "vue"
-import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next"
-import { api, type DemoRow } from "./api"
+import { reactive } from "vue";
+import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { createCrudApi } from "../../../../service/crud-api";
 
-const state = reactive<FnCrudState<DemoRow>>({
+interface RowType {
+  id: number;
+  name: string;
+  actor: string;
+}
+
+const api = createCrudApi<RowType>("FnAdminDemoCompactPagination");
+
+const state = reactive<FnCrudState<RowType>>({
   id: "shared-demo-compact-pagination",
   heading: { title: "简洁分页", description: "点击分页箭头逐页查看，或输入页码并按回车直接跳转。" },
   pagination: { simple: true, pageSize: 5, showQuickJumper: true },
@@ -12,9 +20,9 @@ const state = reactive<FnCrudState<DemoRow>>({
     actor: { key: "actor", title: "操作人", cell: { width: 150 } },
   },
   request: api,
-})
+});
 
-useFnCrud({ state })
+useFnCrud({ state });
 </script>
 
 <template>

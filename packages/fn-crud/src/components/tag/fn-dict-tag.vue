@@ -1,34 +1,56 @@
 <template>
   <span class="fn-dict-tag" :class="{ 'fn-dict-tag--tags': type === 'tag' }">
     <template v-if="items.length === 0">{{ emptyText }}</template>
-    <template v-else-if="type === 'text'">{{ items.map(item => item.label).join(separator) }}</template>
+    <template v-else-if="type === 'text'">{{ items.map((item) => item.label).join(separator) }}</template>
     <template v-else>
-      <FnTag v-for="(item, index) in items" :key="index" :color="item.color">{{ item.label }}</FnTag>
+      <FnTag v-for="(item, index) in items" :key="index" :color="item.color">
+        <span class="fn-dict-tag-content">
+          <FnIcon v-if="item.icon" :icon="item.icon" />
+          <span>{{ item.label }}</span>
+        </span>
+      </FnTag>
     </template>
   </span>
 </template>
 
 <script setup lang="tsx">
 import { computed } from "vue";
+import FnIcon from "../icon/fn-icon.vue";
 import FnTag from "./fn-tag.vue";
 import type { FnOptionValue, FnSelectOption } from "../selection/types";
 
-const props = withDefaults(defineProps<{
-  modelValue?: FnOptionValue | FnOptionValue[];
-  options?: Array<FnSelectOption & { color?: string }>;
-  type?: "tag" | "text";
-  separator?: string;
-  color?: string;
-  emptyText?: string;
-}>(), { options: () => [], type: "tag", separator: "、", emptyText: "—" });
+const props = withDefaults(
+  defineProps<{
+    modelValue?: FnOptionValue | FnOptionValue[];
+    options?: Array<FnSelectOption & { color?: string }>;
+    type?: "tag" | "text";
+    separator?: string;
+    color?: string;
+    autoColor?: boolean;
+    emptyText?: string;
+  }>(),
+  { options: () => [], type: "tag", separator: "、", emptyText: "—" },
+);
+
+const palette = ["tag-blue", "tag-green", "tag-cyan", "tag-teal", "tag-indigo", "tag-pink", "tag-violet", "tag-orange"] as const;
+
+function colorForValue(value: FnOptionValue): string {
+  let hash = 0;
+  for (const char of String(value)) {
+    hash = (Math.imul(hash, 31) + char.codePointAt(0)!) >>> 0;
+  }
+  return palette[hash % palette.length];
+}
 
 const items = computed(() => {
   const values = Array.isArray(props.modelValue) ? props.modelValue : [props.modelValue];
-  return values.filter(value => value != null && value !== "").map(value => {
-    const option = props.options.find(item => item.value === value)
-      ?? props.options.find(item => String(item.value) === String(value));
-    return { label: option?.label ?? String(value), color: option?.color ?? props.color };
-  });
+  return values
+    .filter((value): value is FnOptionValue => value != null && value !== "")
+    .map((value) => {
+      const option = props.options.find((item) => item.value === value) ?? props.options.find((item) => String(item.value) === String(value));
+      const color = option?.color ?? props.color ?? (props.autoColor && props.type === "tag" ? colorForValue(value) : undefined);
+      return { label: option?.label ?? String(value), color, icon: option?.icon };
+    });
 });
 </script>
 
@@ -37,6 +59,12 @@ const items = computed(() => {
   &.fn-dict-tag--tags {
     display: inline-flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .fn-dict-tag-content {
+    display: inline-flex;
     align-items: center;
     gap: 4px;
   }

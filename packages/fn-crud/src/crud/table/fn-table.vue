@@ -2,14 +2,18 @@
   <div class="fn-table" :style="tableDensityStyle" :data-density="density" :aria-busy="loading">
     <FnRender v-if="slots?.top" :render="slots.top" :ctx="{ data, loading }" />
     <div ref="scrollElement" class="fn-table-scroll" @scroll="updateScrollEdge">
-      <table :style="tableStyle">
+      <table :class="{ 'fn-table-bordered': props.border }" :style="tableStyle">
         <thead>
           <tr>
-            <th v-for="column in columns" :key="column.key"
+            <th
+              v-for="column in columns"
+              :key="column.key"
               :class="[columnClasses(column), { 'fn-table-column-sortable': column.sortable === true }]"
-              :style="columnStyle(column, column.key)" :title="column.title"
+              :style="columnStyle(column, column.key)"
+              :title="column.title"
               :aria-sort="column.sortable === true && sort.prop === column.key ? (sort.asc ? 'ascending' : 'descending') : undefined"
-              @click="sortColumn(column)">
+              @click="sortColumn(column)"
+            >
               <span class="fn-table-heading-content">
                 <span class="fn-table-heading-label">
                   <FnRender v-if="column.slots?.header" :render="column.slots.header" :ctx="{ column }" />
@@ -18,33 +22,42 @@
                   </template>
                 </span>
                 <span v-if="column.sortable === true || column.filter" class="fn-table-heading-actions">
-                  <ArrowDown v-if="column.sortable === true" class="fn-table-sort-indicator" width="1em" height="1em"
-                    :stroke-width="1.5" aria-hidden="true" />
-                  <FnTableHeaderFilter v-if="column.filter" :options="column.filter.options"
-                    :value="filterValues?.[column.key]" :title="column.title ?? column.key"
-                    @change="emit('filter-change', { key: column.key, values: $event })" />
+                  <ArrowDown v-if="column.sortable === true" class="fn-table-sort-indicator" width="1em" height="1em" :stroke-width="1.5" aria-hidden="true" />
+                  <FnTableHeaderFilter
+                    v-if="column.filter"
+                    :options="column.filter.options"
+                    :value="filterValues?.[column.key]"
+                    :title="column.title ?? column.key"
+                    @change="emit('filter-change', { key: column.key, values: $event })"
+                  />
                 </span>
               </span>
-              <span v-if="column.resizable !== false" class="fn-table-resize-handle" title="调节列宽度"
-                @pointerdown.stop="startResize($event, column)" @click.stop />
+              <span v-if="column.resizable !== false" class="fn-table-resize-handle" title="调节列宽度" @pointerdown.stop="startResize($event, column)" @click.stop />
             </th>
           </tr>
         </thead>
         <tbody>
-          <FnTableRowComponent v-for="(row, index) in data" :key="getRowKey(row, index)" :row="row" :index="index"
-            :columns="columns" :slots="slots" :get-component-ref="key => getCellComponentRef(row, key)"
+          <FnTableRowComponent
+            v-for="(row, index) in data"
+            :key="getRowKey(row, index)"
+            :row="row"
+            :index="index"
+            :columns="columns"
+            :slots="slots"
+            :get-component-ref="(key) => getCellComponentRef(row, key)"
             :set-component-ref="(key, instance) => setCellComponentRef(row, key, instance)"
-            :column-classes="columnClasses" :column-style="columnStyle" :on-row-click="onRowClick" />
+            :column-classes="columnClasses"
+            :column-style="columnStyle"
+            :on-row-click="onRowClick"
+          />
           <tr v-if="!data.length">
             <td :colspan="columns.length" class="fn-table-empty">
-              <FnRender v-if="slots?.empty" :render="slots.empty" :ctx="{ columns, loading }" /><template v-else>{{
-                emptyText || "暂无数据" }}</template>
+              <FnRender v-if="slots?.empty" :render="slots.empty" :ctx="{ columns, loading }" /><template v-else>{{ emptyText || "暂无数据" }}</template>
             </td>
           </tr>
         </tbody>
       </table>
-      <div v-if="resizeIndicatorLeft !== null" class="fn-table-resize-indicator"
-        :style="{ left: `${resizeIndicatorLeft}px` }" aria-hidden="true"></div>
+      <div v-if="resizeIndicatorLeft !== null" class="fn-table-resize-indicator" :style="{ left: `${resizeIndicatorLeft}px` }" aria-hidden="true"></div>
     </div>
     <FnRender v-if="slots?.bottom" :render="slots.bottom" :ctx="{ data, loading }" />
     <Transition name="fn-table-loading">
@@ -73,7 +86,7 @@ const size = computed(() => props.size ?? 14);
 const density = computed(() => props.density ?? "comfort");
 provide(
   fnTableSizeKey,
-  computed(() => ({ size: props.size, density: props.density }))
+  computed(() => ({ size: props.size, density: props.density })),
 );
 const tableDensityStyle = computed<CSSProperties>(() => ({ "--fn-table-font-size": `${size.value}px`, "--fn-table-header-font-size": `${size.value}px` }) as CSSProperties);
 const slots = computed(() => props.slots);
@@ -88,8 +101,8 @@ const columns = computed(() => {
     result.push({ ...cell, key, title: cell.title ?? column.title, sourceCell: column.cell || cell });
   }
   result.sort((left, right) => (left.order ?? Number.MAX_SAFE_INTEGER) - (right.order ?? Number.MAX_SAFE_INTEGER));
-  const blankIndex = result.findIndex(column => column.key === "__fn_blank_column");
-  const firstRightIndex = result.findIndex(column => column.fixed === "right");
+  const blankIndex = result.findIndex((column) => column.key === "__fn_blank_column");
+  const firstRightIndex = result.findIndex((column) => column.fixed === "right");
   if (firstRightIndex >= 0 && blankIndex > firstRightIndex) {
     const [blankColumn] = result.splice(blankIndex, 1);
     result.splice(firstRightIndex, 0, blankColumn);
@@ -97,10 +110,10 @@ const columns = computed(() => {
   return result;
 });
 const leftFixedShadowKey = computed(() => {
-  const leftFixedColumns = columns.value.filter(column => column.fixed === "left");
+  const leftFixedColumns = columns.value.filter((column) => column.fixed === "left");
   return leftFixedColumns[leftFixedColumns.length - 1]?.key;
 });
-const rightFixedShadowKey = computed(() => columns.value.find(column => column.fixed === "right")?.key);
+const rightFixedShadowKey = computed(() => columns.value.find((column) => column.fixed === "right")?.key);
 const emit = defineEmits<{
   "filter-change": [change: FnTableFilterChange];
   sort: [value: { prop: string; asc: boolean }];
@@ -146,16 +159,16 @@ function columnStyle(column: FnTableColumnConfig, key: string): CSSProperties {
     style.textOverflow = "ellipsis";
   }
   if (column.fixed === "left") {
-    const leftColumns = columns.value.filter(item => item.fixed === "left");
-    const columnIndex = leftColumns.findIndex(item => item.key === key);
+    const leftColumns = columns.value.filter((item) => item.fixed === "left");
+    const columnIndex = leftColumns.findIndex((item) => item.key === key);
     let offset = 0;
     for (const leftColumn of leftColumns.slice(0, columnIndex)) {
       offset += getFixedColumnWidth(leftColumn);
     }
     style.left = `${offset}px`;
   } else if (column.fixed === "right") {
-    const rightColumns = columns.value.filter(item => item.fixed === "right");
-    const columnIndex = rightColumns.findIndex(item => item.key === key);
+    const rightColumns = columns.value.filter((item) => item.fixed === "right");
+    const columnIndex = rightColumns.findIndex((item) => item.key === key);
     let offset = 0;
     for (const rightColumn of rightColumns.slice(columnIndex + 1)) {
       offset += getFixedColumnWidth(rightColumn);
@@ -250,7 +263,6 @@ function columnClasses(column: FnTableColumnConfig): Array<string | undefined> {
   ];
 }
 
-
 function componentRefKey(row: FnTableRowRecord, key?: string): string {
   return `${String(getRowKey(row, props.data.indexOf(row)))}:${key || "default"}`;
 }
@@ -271,7 +283,6 @@ function getCellComponentRef(row: FnTableRowRecord, key?: string): unknown {
 function getRowKey(row: FnTableRowRecord, index: number): string | number {
   return getFnTableRowKey(row, index, props.rowKey);
 }
-
 </script>
 
 <style lang="less">
@@ -333,6 +344,13 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
+
+    &.fn-table-bordered {
+      th,
+      td {
+        border-right: 1px solid var(--fn-color-border-secondary);
+      }
+    }
 
     th,
     td {
@@ -414,7 +432,9 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
       color: var(--fn-color-text-quaternary);
 
       @media (prefers-reduced-motion: no-preference) {
-        transition: color 120ms ease, transform 120ms ease;
+        transition:
+          color 120ms ease,
+          transform 120ms ease;
       }
     }
 
@@ -449,6 +469,16 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
 
     th:hover .fn-table-resize-handle {
       border-right-color: var(--fn-color-border);
+    }
+
+    &.fn-table-bordered {
+      th:hover {
+        border-right-color: var(--fn-color-border);
+      }
+
+      th:hover .fn-table-resize-handle {
+        border-right: 0;
+      }
     }
 
     th:hover .fn-table-resize-handle::after {
@@ -593,11 +623,9 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
     th.fn-table-fixed-right {
       background: linear-gradient(var(--fn-color-fill-alter), var(--fn-color-fill-alter)), var(--fn-color-bg-container);
     }
-
   }
 
   table {
-
     th.fn-table-column-sorted[aria-sort],
     th.fn-table-column-sortable:hover {
       background: linear-gradient(var(--fn-color-fill-secondary), var(--fn-color-fill-secondary)), var(--fn-color-bg-container);
@@ -607,7 +635,7 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
       cursor: pointer;
     }
 
-    tbody tr:not(:hover)>td.fn-table-column-sorted {
+    tbody tr:not(:hover) > td.fn-table-column-sorted {
       background: var(--fn-table-row-hover-bg);
     }
   }
@@ -629,7 +657,6 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
 }
 
 .fn-table-loading {
-
   &-enter-active,
   &-leave-active {
     transition: opacity 120ms ease;

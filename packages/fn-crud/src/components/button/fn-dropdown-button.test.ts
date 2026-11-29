@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const filename = fileURLToPath(new URL("./fn-dropdown-button.vue", import.meta.url));
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-dropdown-button-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-dropdown-button-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
@@ -32,7 +32,7 @@ describe("FnDropdownButton", () => {
     const setup = module.exports.default.setup({ items: [] }, { emit: vi.fn(), expose: vi.fn() });
     setup.toggleMenu();
     await require("vue").nextTick();
-    await new Promise(resolve => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, 20));
 
     expect(setup.menuOpen.value).toBe(true);
     vi.unstubAllGlobals();
@@ -44,14 +44,18 @@ describe("FnDropdownButton", () => {
     expect(setup.crudFontSizeStyle.value).toEqual({ "--fn-crud-font-size": "12px", "--fn-tag-font-size": "11px" });
   });
 
-  it("独立于 FnTable 尺寸计算菜单位置", () => {
+  it.each([
+    { left: 100, right: 190, expectedLeft: "100px" },
+    { left: 700, right: 790, expectedLeft: "648px" },
+    { left: 2, right: 92, expectedLeft: "8px" },
+  ])("从按钮左侧定位菜单并保留视口边距（$left）", ({ left, right, expectedLeft }) => {
     vi.stubGlobal("window", { innerHeight: 500, innerWidth: 800 });
     const setup = module.exports.default.setup({ items: [] }, { emit: vi.fn(), expose: vi.fn() });
-    setup.buttonComponentRef.value = { getElement: () => ({ getBoundingClientRect: () => ({ top: 10, bottom: 40, left: 10, right: 100 }) }) };
+    setup.buttonComponentRef.value = { getElement: () => ({ getBoundingClientRect: () => ({ top: 10, bottom: 40, left, right }) }) };
 
     setup.updateMenuPosition();
 
-    expect(setup.menuStyle.value).toMatchObject({ top: "45px", left: "8px" });
+    expect(setup.menuStyle.value).toMatchObject({ top: "45px", left: expectedLeft });
     vi.unstubAllGlobals();
   });
 

@@ -9,8 +9,12 @@ function isUnCloneable(value: any) {
 }
 
 function isComponentName(key: unknown, value: any): boolean {
-  return key === "name" && value != null && typeof value === "object" &&
-    (typeof value.setup === "function" || typeof value.render === "function" || typeof value.template === "string" || "__vccOpts" in value);
+  return (
+    key === "name" &&
+    value != null &&
+    typeof value === "object" &&
+    (typeof value.setup === "function" || typeof value.render === "function" || typeof value.template === "string" || "__vccOpts" in value)
+  );
 }
 
 export function merge(target: any, ...sources: any[]) {
@@ -44,7 +48,7 @@ export function merge(target: any, ...sources: any[]) {
   if (found) {
     return found;
   }
-  const sourceSnapshots = sources.map((source: any) => source === target ? cloneDeep(source) : source);
+  const sourceSnapshots = sources.map((source: any) => (source === target ? cloneDeep(source) : source));
   return mergeWith(target, ...sourceSnapshots, customizer);
 }
 
@@ -73,6 +77,6 @@ export function useMerge() {
   return {
     merge,
     cloneDeep,
-    UnMergeable
+    UnMergeable,
   };
 }

@@ -1,5 +1,12 @@
 <template>
-  <div ref="field" class="fn-select" :class="[$attrs.class, { 'is-open': open, 'is-disabled': disabled, 'fn-select--single-line': singleLine }]" :style="[$attrs.style as StyleValue, minWidthStyle]" @click="openFromField" @focusout="handleFocusOut">
+  <div
+    ref="field"
+    class="fn-select"
+    :class="[$attrs.class, { 'is-open': open, 'is-disabled': disabled, 'fn-select--single-line': singleLine }]"
+    :style="[$attrs.style as StyleValue, minWidthStyle]"
+    @click="openFromField"
+    @focusout="handleFocusOut"
+  >
     <div ref="content" class="fn-select-content" :class="{ 'fn-select-content--single-line': singleLine }">
       <template v-if="multiple">
         <FnTag
@@ -7,16 +14,29 @@
           :key="valueKey(item.value)"
           class="fn-select-tag"
           :class="{ 'fn-select-measure': singleLine && index >= visibleTagCount }"
-          :aria-hidden="singleLine && index >= visibleTagCount || undefined"
+          :aria-hidden="(singleLine && index >= visibleTagCount) || undefined"
         >
           <span class="fn-select-tag-label" :title="item.label">{{ item.label }}</span>
-          <button v-if="!disabled && !item.disabled" type="button" class="fn-select-remove" tabindex="-1" :aria-label="'移除 ' + item.label" :title="'移除 ' + item.label" @mousedown.prevent @click.stop="remove(item.value)">
+          <button
+            v-if="!disabled && !item.disabled"
+            type="button"
+            class="fn-select-remove"
+            tabindex="-1"
+            :aria-label="'移除 ' + item.label"
+            :title="'移除 ' + item.label"
+            @mousedown.prevent
+            @click.stop="remove(item.value)"
+          >
             <X width="1em" height="1em" aria-hidden="true" />
           </button>
         </FnTag>
         <template v-if="singleLine">
-          <span v-if="hiddenTags.length" class="fn-select-overflow" :title="hiddenTags.map(item => item.label).join('、')" :aria-label="'另有 ' + hiddenTags.length + ' 个已选项'">+{{ hiddenTags.length }}</span>
-          <span v-for="digits in overflowDigits" :key="digits" class="fn-select-overflow fn-select-measure fn-select-overflow-probe" aria-hidden="true">+{{ '0'.repeat(digits) }}</span>
+          <span v-if="hiddenTags.length" class="fn-select-overflow" :title="hiddenTags.map((item) => item.label).join('、')" :aria-label="'另有 ' + hiddenTags.length + ' 个已选项'"
+            >+{{ hiddenTags.length }}</span
+          >
+          <span v-for="digits in overflowDigits" :key="digits" class="fn-select-overflow fn-select-measure fn-select-overflow-probe" aria-hidden="true"
+            >+{{ "0".repeat(digits) }}</span
+          >
           <span ref="inputProbe" class="fn-select-input-probe fn-select-measure" aria-hidden="true" />
         </template>
       </template>
@@ -40,37 +60,60 @@
       />
     </div>
     <div class="fn-select-actions">
-      <button v-if="clearable && canClear && !disabled" type="button" class="fn-select-action fn-select-clear" tabindex="-1" aria-label="清空选择" title="清空选择" @mousedown.prevent @click.stop="clear">
+      <button
+        v-if="clearable && canClear && !disabled"
+        type="button"
+        class="fn-select-action fn-select-clear"
+        tabindex="-1"
+        aria-label="清空选择"
+        title="清空选择"
+        @mousedown.prevent
+        @click.stop="clear"
+      >
         <X width="1em" height="1em" aria-hidden="true" />
       </button>
-      <button type="button" class="fn-select-action fn-select-toggle" tabindex="-1" :disabled="disabled" :aria-label="open ? '收起选项' : '展开选项'" @mousedown.prevent @click.stop="toggle">
+      <button
+        type="button"
+        class="fn-select-action fn-select-toggle"
+        tabindex="-1"
+        :disabled="disabled"
+        :aria-label="open ? '收起选项' : '展开选项'"
+        @mousedown.prevent
+        @click.stop="toggle"
+      >
         <ChevronDown width="1em" height="1em" aria-hidden="true" />
       </button>
     </div>
   </div>
   <Teleport to="body">
     <Transition name="fn-select-panel">
-    <div v-if="open" ref="panel" class="fn-select-panel" :style="[panelStyle, crudFontSizeStyle]">
-      <div :id="listId" role="listbox" :aria-label="String($attrs['aria-label'] || label || fieldLabel || placeholder)" :aria-labelledby="$attrs['aria-labelledby'] as string | undefined" :aria-multiselectable="multiple || undefined">
+      <div v-if="open" ref="panel" class="fn-select-panel" :style="[panelStyle, crudFontSizeStyle]">
         <div
-          v-for="(option, index) in filteredOptions"
-          :id="optionId(index)"
-          :key="valueKey(option.value)"
-          class="fn-select-option"
-          :class="{ 'is-active': index === activeIndex, 'is-selected': selectedValues.includes(option.value) }"
-          role="option"
-          :aria-selected="selectedValues.includes(option.value)"
-          :aria-disabled="option.disabled || undefined"
-          @mousemove="!option.disabled && (activeIndex = index)"
-          @mousedown.prevent
-          @click="choose(option)"
+          :id="listId"
+          role="listbox"
+          :aria-label="String($attrs['aria-label'] || label || fieldLabel || placeholder)"
+          :aria-labelledby="$attrs['aria-labelledby'] as string | undefined"
+          :aria-multiselectable="multiple || undefined"
         >
-          <span :title="option.label">{{ option.label }}</span>
-          <Check v-if="selectedValues.includes(option.value)" width="1em" height="1em" aria-hidden="true" />
+          <div
+            v-for="(option, index) in filteredOptions"
+            :id="optionId(index)"
+            :key="valueKey(option.value)"
+            class="fn-select-option"
+            :class="{ 'is-active': index === activeIndex, 'is-selected': selectedValues.includes(option.value) }"
+            role="option"
+            :aria-selected="selectedValues.includes(option.value)"
+            :aria-disabled="option.disabled || undefined"
+            @mousemove="!option.disabled && (activeIndex = index)"
+            @mousedown.prevent
+            @click="choose(option)"
+          >
+            <span :title="option.label">{{ option.label }}</span>
+            <Check v-if="selectedValues.includes(option.value)" width="1em" height="1em" aria-hidden="true" />
+          </div>
         </div>
+        <div v-if="filteredOptions.length === 0" class="fn-select-empty" role="status">无匹配选项</div>
       </div>
-      <div v-if="filteredOptions.length === 0" class="fn-select-empty" role="status">无匹配选项</div>
-    </div>
     </Transition>
   </Teleport>
 </template>
@@ -85,26 +128,33 @@ import { countVisibleTags } from "./select-tag-layout";
 import type { FnOptionValue, FnSelectOption } from "./types";
 
 defineOptions({ inheritAttrs: false });
-const props = withDefaults(defineProps<{
-  modelValue?: FnOptionValue | FnOptionValue[];
-  options?: FnSelectOption[];
-  multiple?: boolean;
-  wrap?: boolean;
-  minWidth?: number | string;
-  clearable?: boolean;
-  disabled?: boolean;
-  label?: string;
-  placeholder?: string;
-}>(), { modelValue: undefined, options: () => [], placeholder: "请选择", wrap: true });
+const props = withDefaults(
+  defineProps<{
+    modelValue?: FnOptionValue | FnOptionValue[];
+    options?: FnSelectOption[];
+    multiple?: boolean;
+    wrap?: boolean;
+    minWidth?: number | string;
+    clearable?: boolean;
+    disabled?: boolean;
+    label?: string;
+    placeholder?: string;
+  }>(),
+  { modelValue: undefined, options: () => [], placeholder: "请选择", wrap: true },
+);
 const emit = defineEmits<{ "update:modelValue": [value: FnOptionValue | FnOptionValue[]] }>();
 
 const attrs = useAttrs();
 const fieldLabel = inject(fnFieldLabelKey, undefined);
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
-const crudFontSizeStyle = computed<CSSProperties | undefined>(() => crudFontSize ? ({
-  "--fn-crud-font-size": `${crudFontSize.value}px`,
-  "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
-} as CSSProperties) : undefined);
+const crudFontSizeStyle = computed<CSSProperties | undefined>(() =>
+  crudFontSize
+    ? ({
+        "--fn-crud-font-size": `${crudFontSize.value}px`,
+        "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+      } as CSSProperties)
+    : undefined,
+);
 const field = ref<HTMLElement>();
 const content = ref<HTMLElement>();
 const inputProbe = ref<HTMLElement>();
@@ -117,19 +167,21 @@ const panelStyle = ref<CSSProperties>();
 const listId = useId();
 const filteredOptions = computed(() => {
   const keyword = query.value.trim().toLocaleLowerCase();
-  return props.options.filter(option => option.show !== false && option.label.toLocaleLowerCase().includes(keyword));
+  return props.options.filter((option) => option.show !== false && option.label.toLocaleLowerCase().includes(keyword));
 });
-const enabledIndices = computed(() => filteredOptions.value.flatMap((option, index) => option.disabled ? [] : [index]));
-const optionsByValue = computed(() => new Map(props.options.map(option => [option.value, option])));
+const enabledIndices = computed(() => filteredOptions.value.flatMap((option, index) => (option.disabled ? [] : [index])));
+const optionsByValue = computed(() => new Map(props.options.map((option) => [option.value, option])));
 const selectedValues = computed(() => {
   const value = props.modelValue;
   if (Array.isArray(value)) return props.multiple ? value : [];
   return value == null || value === "" ? [] : [value];
 });
-const selected = computed(() => selectedValues.value.map(value => {
-  const option = optionsByValue.value.get(value);
-  return { value, label: option?.label ?? String(value), disabled: option?.disabled };
-}));
+const selected = computed(() =>
+  selectedValues.value.map((value) => {
+    const option = optionsByValue.value.get(value);
+    return { value, label: option?.label ?? String(value), disabled: option?.disabled };
+  }),
+);
 const singleLine = computed(() => props.multiple && !props.wrap);
 const minWidthStyle = computed(() => {
   const width = props.minWidth;
@@ -137,12 +189,12 @@ const minWidthStyle = computed(() => {
   return { minWidth: typeof width === "number" ? width + "px" : width };
 });
 const visibleTagCount = ref(Infinity);
-const hiddenTags = computed(() => singleLine.value ? selected.value.slice(visibleTagCount.value) : []);
+const hiddenTags = computed(() => (singleLine.value ? selected.value.slice(visibleTagCount.value) : []));
 const overflowDigits = computed(() => String(selected.value.length).length);
-const removable = computed(() => selected.value.filter(item => !item.disabled));
-const canClear = computed(() => props.multiple ? removable.value.length > 0 : selected.value.length > 0);
-const inputValue = computed(() => open.value ? query.value : props.multiple ? "" : selected.value[0]?.label ?? "");
-const inputPlaceholder = computed(() => selected.value.length && props.multiple ? undefined : selected.value[0]?.label ?? props.placeholder);
+const removable = computed(() => selected.value.filter((item) => !item.disabled));
+const canClear = computed(() => (props.multiple ? removable.value.length > 0 : selected.value.length > 0));
+const inputValue = computed(() => (open.value ? query.value : props.multiple ? "" : (selected.value[0]?.label ?? "")));
+const inputPlaceholder = computed(() => (selected.value.length && props.multiple ? undefined : (selected.value[0]?.label ?? props.placeholder)));
 
 function inputAttrs() {
   const { class: _class, style: _style, ...rest } = attrs;
@@ -161,7 +213,7 @@ function show(direction: 1 | -1 = 1): void {
   if (props.disabled || open.value) return;
   open.value = true;
   const indices = enabledIndices.value;
-  const selectedIndex = props.multiple ? undefined : indices.find(index => filteredOptions.value[index].value === selectedValues.value[0]);
+  const selectedIndex = props.multiple ? undefined : indices.find((index) => filteredOptions.value[index].value === selectedValues.value[0]);
   activeIndex.value = selectedIndex ?? (direction === 1 ? indices[0] : indices.at(-1)) ?? -1;
   scrollToActive();
 }
@@ -207,20 +259,23 @@ function choose(option: FnSelectOption): void {
   else emit("update:modelValue", [...selectedValues.value, option.value]);
   if (query.value) {
     query.value = "";
-    activeIndex.value = filteredOptions.value.findIndex(item => item.value === option.value);
+    activeIndex.value = filteredOptions.value.findIndex((item) => item.value === option.value);
     scrollToActive();
   }
 }
 
 function remove(value: FnOptionValue): void {
   if (props.disabled || optionsByValue.value.get(value)?.disabled) return;
-  emit("update:modelValue", selectedValues.value.filter(item => item !== value));
+  emit(
+    "update:modelValue",
+    selectedValues.value.filter((item) => item !== value),
+  );
   input.value?.focus();
 }
 
 function clear(): void {
   if (props.disabled) return;
-  emit("update:modelValue", props.multiple ? selected.value.filter(item => item.disabled).map(item => item.value) : "");
+  emit("update:modelValue", props.multiple ? selected.value.filter((item) => item.disabled).map((item) => item.value) : "");
   input.value?.focus();
 }
 
@@ -301,69 +356,86 @@ function updatePanelPosition(): void {
   };
 }
 
-watch([content, selected, singleLine, () => props.disabled], ([element, tags, compact], _previous, onCleanup) => {
-  if (!element || !compact || tags.length === 0) {
-    visibleTagCount.value = Infinity;
-    return;
-  }
-  const tagElements = Array.from(element.querySelectorAll<HTMLElement>(".fn-select-tag"));
-  const probes = Array.from(element.querySelectorAll<HTMLElement>(".fn-select-overflow-probe"));
-  const inputSizer = inputProbe.value;
-  const update = () => {
-    const width = element.getBoundingClientRect().width;
-    const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0;
-    visibleTagCount.value = countVisibleTags(
-      tagElements.map(tag => {
-        const label = tag.querySelector<HTMLElement>(".fn-select-tag-label");
-        const clipped = label ? Math.max(0, label.scrollWidth - label.clientWidth) : 0;
-        return tag.getBoundingClientRect().width + clipped;
-      }),
-      width,
-      inputSizer?.getBoundingClientRect().width ?? 0,
-      gap,
-      probes.map(probe => probe.getBoundingClientRect().width),
-    );
-  };
-  update();
-  if (typeof ResizeObserver === "undefined") {
-    window.addEventListener("resize", update);
-    onCleanup(() => window.removeEventListener("resize", update));
-    return;
-  }
-  const observer = new ResizeObserver(update);
-  [element, ...tagElements, ...probes].forEach(item => observer.observe(item));
-  if (inputSizer) observer.observe(inputSizer);
-  onCleanup(() => observer.disconnect());
-}, { flush: "post" });
+watch(
+  [content, selected, singleLine, () => props.disabled],
+  ([element, tags, compact], _previous, onCleanup) => {
+    if (!element || !compact || tags.length === 0) {
+      visibleTagCount.value = Infinity;
+      return;
+    }
+    const tagElements = Array.from(element.querySelectorAll<HTMLElement>(".fn-select-tag"));
+    const probes = Array.from(element.querySelectorAll<HTMLElement>(".fn-select-overflow-probe"));
+    const inputSizer = inputProbe.value;
+    const update = () => {
+      const width = element.getBoundingClientRect().width;
+      const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0;
+      visibleTagCount.value = countVisibleTags(
+        tagElements.map((tag) => {
+          const label = tag.querySelector<HTMLElement>(".fn-select-tag-label");
+          const clipped = label ? Math.max(0, label.scrollWidth - label.clientWidth) : 0;
+          return tag.getBoundingClientRect().width + clipped;
+        }),
+        width,
+        inputSizer?.getBoundingClientRect().width ?? 0,
+        gap,
+        probes.map((probe) => probe.getBoundingClientRect().width),
+      );
+    };
+    update();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      onCleanup(() => window.removeEventListener("resize", update));
+      return;
+    }
+    const observer = new ResizeObserver(update);
+    [element, ...tagElements, ...probes].forEach((item) => observer.observe(item));
+    if (inputSizer) observer.observe(inputSizer);
+    onCleanup(() => observer.disconnect());
+  },
+  { flush: "post" },
+);
 
-watch(open, (value, _previous, onCleanup) => {
-  if (!value || !field.value) return;
-  const element = field.value;
-  const document = element.ownerDocument;
-  const outside = (event: PointerEvent) => {
-    const target = event.target as Node | null;
-    if (!element.contains(target) && !panel.value?.contains(target)) close();
-  };
-  document.addEventListener("pointerdown", outside, true);
-  window.addEventListener("scroll", updatePanelPosition, true);
-  window.addEventListener("resize", updatePanelPosition);
-  const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updatePanelPosition);
-  observer?.observe(element);
-  updatePanelPosition();
-  onCleanup(() => {
-    document.removeEventListener("pointerdown", outside, true);
-    window.removeEventListener("scroll", updatePanelPosition, true);
-    window.removeEventListener("resize", updatePanelPosition);
-    observer?.disconnect();
-  });
-}, { flush: "post" });
+watch(
+  open,
+  (value, _previous, onCleanup) => {
+    if (!value || !field.value) return;
+    const element = field.value;
+    const document = element.ownerDocument;
+    const outside = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!element.contains(target) && !panel.value?.contains(target)) close();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    window.addEventListener("scroll", updatePanelPosition, true);
+    window.addEventListener("resize", updatePanelPosition);
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updatePanelPosition);
+    observer?.observe(element);
+    updatePanelPosition();
+    onCleanup(() => {
+      document.removeEventListener("pointerdown", outside, true);
+      window.removeEventListener("scroll", updatePanelPosition, true);
+      window.removeEventListener("resize", updatePanelPosition);
+      observer?.disconnect();
+    });
+  },
+  { flush: "post" },
+);
 
-watch(filteredOptions, options => {
-  if (!open.value) return;
-  if (!options[activeIndex.value] || options[activeIndex.value].disabled) activeIndex.value = enabledIndices.value[0] ?? -1;
-  updatePanelPosition();
-}, { flush: "post" });
-watch(() => props.disabled, disabled => { if (disabled) close(); });
+watch(
+  filteredOptions,
+  (options) => {
+    if (!open.value) return;
+    if (!options[activeIndex.value] || options[activeIndex.value].disabled) activeIndex.value = enabledIndices.value[0] ?? -1;
+    updatePanelPosition();
+  },
+  { flush: "post" },
+);
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) close();
+  },
+);
 </script>
 
 <style lang="less">
@@ -383,7 +455,9 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
   color: var(--fn-color-text, #344054);
   font: inherit;
   cursor: text;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 
   &:focus-within {
     border-color: var(--fn-color-primary, #1677ff);
@@ -423,8 +497,12 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
     font: inherit;
     font-size: inherit;
     text-overflow: ellipsis;
-    &::placeholder { color: var(--fn-color-text-tertiary, #8a95a6); }
-    &:disabled { cursor: not-allowed; }
+    &::placeholder {
+      color: var(--fn-color-text-tertiary, #8a95a6);
+    }
+    &:disabled {
+      cursor: not-allowed;
+    }
   }
 
   .fn-select-tag {
@@ -447,8 +525,14 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
     flex-wrap: nowrap;
     overflow: hidden;
 
-    .fn-select-tag { flex: none; width: max-content; }
-    .fn-select-tag:first-child { flex-shrink: 1; min-width: 40px; }
+    .fn-select-tag {
+      flex: none;
+      width: max-content;
+    }
+    .fn-select-tag:first-child {
+      flex-shrink: 1;
+      min-width: 40px;
+    }
   }
 
   .fn-select-measure {
@@ -457,7 +541,9 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
     pointer-events: none;
   }
 
-  .fn-select-input-probe { width: min(2ch, 100%); }
+  .fn-select-input-probe {
+    width: min(2ch, 100%);
+  }
 
   .fn-select-overflow {
     flex: none;
@@ -478,14 +564,22 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
     flex: none;
     align-items: center;
 
-    .fn-select-action { grid-area: 1 / 1; }
-    .fn-select-clear { visibility: hidden; }
+    .fn-select-action {
+      grid-area: 1 / 1;
+    }
+    .fn-select-clear {
+      visibility: hidden;
+    }
   }
 
   @media (any-hover: hover) {
     &:hover .fn-select-actions {
-      .fn-select-clear { visibility: visible; }
-      .fn-select-clear + .fn-select-toggle { visibility: hidden; }
+      .fn-select-clear {
+        visibility: visible;
+      }
+      .fn-select-clear + .fn-select-toggle {
+        visibility: hidden;
+      }
     }
   }
 
@@ -502,13 +596,26 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
     color: var(--fn-color-text-secondary, #536176);
     background: transparent;
     cursor: pointer;
-    &:hover { color: var(--fn-color-text, #172033); background: var(--fn-color-fill-secondary, #edf0f4); }
-    &:disabled { opacity: 0.55; cursor: not-allowed; }
+    &:hover {
+      color: var(--fn-color-text, #172033);
+      background: var(--fn-color-fill-secondary, #edf0f4);
+    }
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
   }
 
-  .fn-select-remove { width: 18px; height: 20px; }
-  .fn-select-toggle svg { transition: transform 120ms ease; }
-  &.is-open .fn-select-toggle svg { transform: rotate(180deg); }
+  .fn-select-remove {
+    width: 18px;
+    height: 20px;
+  }
+  .fn-select-toggle svg {
+    transition: transform 120ms ease;
+  }
+  &.is-open .fn-select-toggle svg {
+    transform: rotate(180deg);
+  }
 }
 
 .fn-select-panel {
@@ -523,7 +630,9 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
   border-radius: 7px;
   color: var(--fn-color-text, #344054);
   background: var(--fn-color-bg-elevated, #fff);
-  box-shadow: 0 4px 8px rgba(16, 24, 40, 0.08), 0 12px 28px rgba(16, 24, 40, 0.12);
+  box-shadow:
+    0 4px 8px rgba(16, 24, 40, 0.08),
+    0 12px 28px rgba(16, 24, 40, 0.12);
   font-size: var(--fn-crud-font-size, 14px);
 
   .fn-select-option {
@@ -536,13 +645,25 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
     border-radius: 4px;
     cursor: pointer;
 
-    > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     &.is-selected {
       background: color-mix(in srgb, var(--fn-color-primary, #1677ff) 12%, transparent);
-      svg { flex: none; color: var(--fn-color-primary, #1677ff); }
+      svg {
+        flex: none;
+        color: var(--fn-color-primary, #1677ff);
+      }
     }
-    &.is-active { background: var(--fn-color-fill-secondary, #f5f7fa); }
-    &[aria-disabled="true"] { color: var(--fn-color-text-tertiary, #8a95a6); cursor: not-allowed; }
+    &.is-active {
+      background: var(--fn-color-fill-secondary, #f5f7fa);
+    }
+    &[aria-disabled="true"] {
+      color: var(--fn-color-text-tertiary, #8a95a6);
+      cursor: not-allowed;
+    }
   }
 
   .fn-select-empty {
@@ -554,12 +675,16 @@ watch(() => props.disabled, disabled => { if (disabled) close(); });
 
 @media (prefers-reduced-motion: reduce) {
   .fn-select,
-  .fn-select .fn-select-toggle svg { transition: none; }
+  .fn-select .fn-select-toggle svg {
+    transition: none;
+  }
 }
 .fn-select-panel {
   &-enter-active,
   &-leave-active {
-    transition: opacity 120ms ease, translate 120ms ease;
+    transition:
+      opacity 120ms ease,
+      translate 120ms ease;
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;

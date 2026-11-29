@@ -1,19 +1,22 @@
 <template>
   <span class="fn-dropdown-button">
-    <FnButtonBase
-      ref="buttonComponentRef"
-      v-bind="buttonProps"
-      :aria-expanded="menuOpen"
-      aria-haspopup="menu"
-      @click="toggleMenu"
-    >
+    <FnButtonBase ref="buttonComponentRef" v-bind="buttonProps" :aria-expanded="menuOpen" aria-haspopup="menu" @click="toggleMenu">
       <ChevronDown width="1em" height="1em" />
     </FnButtonBase>
     <Teleport to="body">
       <div v-if="menuOpen" class="fn-button-menu-mask" aria-hidden="true" @click="closeMenu"></div>
       <Transition name="fn-button-menu">
         <div v-if="menuOpen" ref="menuRef" class="fn-button-menu" :style="[menuStyle, crudFontSizeStyle]" role="menu">
-          <button v-for="item in visibleItems" :key="item.key" class="fn-button-menu-item" :class="{ danger: item.danger }" type="button" role="menuitem" :disabled="item.disabled" @click="handleMenuClick(item)">
+          <button
+            v-for="item in visibleItems"
+            :key="item.key"
+            class="fn-button-menu-item"
+            :class="{ danger: item.danger }"
+            type="button"
+            role="menuitem"
+            :disabled="item.disabled"
+            @click="handleMenuClick(item)"
+          >
             {{ item.label }}
           </button>
         </div>
@@ -33,12 +36,16 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<FnDropdownButtonProps<void>>(), { type: "primary", shape: "default", loading: false, disabled: false, danger: false });
 const emit = defineEmits<{ select: [key: string] }>();
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
-const crudFontSizeStyle = computed<CSSProperties | undefined>(() => crudFontSize ? ({
-  "--fn-crud-font-size": `${crudFontSize.value}px`,
-  "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
-} as CSSProperties) : undefined);
+const crudFontSizeStyle = computed<CSSProperties | undefined>(() =>
+  crudFontSize
+    ? ({
+        "--fn-crud-font-size": `${crudFontSize.value}px`,
+        "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+      } as CSSProperties)
+    : undefined,
+);
 const buttonComponentRef = ref<{ getElement: () => HTMLElement | undefined }>();
-const visibleItems = computed(() => (props.items || []).filter(item => item.show !== false));
+const visibleItems = computed(() => (props.items || []).filter((item) => item.show !== false));
 const menuOpen = ref(false);
 const menuRef = ref<HTMLElement>();
 const menuStyle = ref<CSSProperties>({});
@@ -73,7 +80,7 @@ function updateMenuPosition(): void {
   const opensUpward = rect.bottom + 5 + estimatedHeight > window.innerHeight && rect.top - 5 - estimatedHeight >= 0;
   const top = opensUpward ? rect.top - estimatedHeight - 5 : rect.bottom + 5;
   const width = menuRef.value?.offsetWidth || 144;
-  const left = Math.min(Math.max(8, rect.right - width), window.innerWidth - width - 8);
+  const left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
   menuStyle.value = {
     top: `${top}px`,
     left: `${left}px`,
@@ -84,7 +91,7 @@ function handleViewportChange(): void {
     updateMenuPosition();
   }
 }
-watch(menuOpen, async open => {
+watch(menuOpen, async (open) => {
   if (open) {
     await nextTick();
     updateMenuPosition();
@@ -176,7 +183,9 @@ body.dark .fn-button-menu-item {
 .fn-button-menu {
   &-enter-active,
   &-leave-active {
-    transition: opacity 120ms ease, translate 120ms ease;
+    transition:
+      opacity 120ms ease,
+      translate 120ms ease;
 
     @media (prefers-reduced-motion: reduce) {
       transition: none;

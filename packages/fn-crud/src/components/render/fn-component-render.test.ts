@@ -9,15 +9,18 @@ import { fnCrudSearchKey } from "../provider/context.ts";
 import FnComponentRender from "./fn-component-render.ts";
 
 it("accepts a local component object as name", async () => {
-  const app = createSSRApp(defineComponent({
-    setup() {
-      return () => h(FnComponentRender, {
-        name: FnCheckbox,
-        modelValue: true,
-        fieldLabel: "自定义单价",
-      });
-    },
-  }));
+  const app = createSSRApp(
+    defineComponent({
+      setup() {
+        return () =>
+          h(FnComponentRender, {
+            name: FnCheckbox,
+            modelValue: true,
+            fieldLabel: "自定义单价",
+          });
+      },
+    }),
+  );
 
   const html = await renderToString(app);
 
@@ -28,9 +31,11 @@ it("accepts a local component object as name", async () => {
 
 it("从表单标题关联开关和可见标签", async () => {
   const { default: FnForm } = await import("../form/fn-form.vue");
-  const html = await renderToString(createSSRApp(FnForm, {
-    columns: { custom: { title: "自定义单价", component: { name: FnSwitch } } },
-  }));
+  const html = await renderToString(
+    createSSRApp(FnForm, {
+      columns: { custom: { title: "自定义单价", component: { name: FnSwitch } } },
+    }),
+  );
 
   const controlId = html.match(/<label[^>]* for="([^"]+)"/)?.[1];
   expect(controlId).toBeTruthy();
@@ -51,10 +56,12 @@ it("搜索控件优先读取字段标题，输入提示仍单独显示", async (
 });
 
 it("表格里的交互控件从列标题获取名称", async () => {
-  const html = await renderToString(createSSRApp(FnTable, {
-    data: [{ custom: true }],
-    columns: { custom: { key: "custom", title: "自定义单价", cell: { component: { name: FnSwitch } } } },
-  }));
+  const html = await renderToString(
+    createSSRApp(FnTable, {
+      data: [{ custom: true }],
+      columns: { custom: { key: "custom", title: "自定义单价", cell: { component: { name: FnSwitch } } } },
+    }),
+  );
 
   expect(html.match(/<button[^>]*role="switch"[^>]*>/)?.[0]).toContain('aria-label="自定义单价"');
 });

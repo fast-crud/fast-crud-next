@@ -1,37 +1,60 @@
 import type { FnThemeTokenName, FnThemeTokens } from "../types";
 
-type AntdvThemeTokens = Partial<Record<FnThemeTokenName | "colorTextBase" | "colorBgSpotlight" | "colorTextLightSolid" | "fontSizeSM" | "borderRadiusSM" | "borderRadiusLG", string | number>>;
+type AntdvThemeTokens = Partial<
+  Record<FnThemeTokenName | "colorTextBase" | "colorBgSpotlight" | "colorTextLightSolid" | "fontSizeSM" | "borderRadiusSM" | "borderRadiusLG", string | number>
+>;
+
+const truthyMappings = [
+  ["colorPrimary", "colorPrimary"],
+  ["colorText", "colorText"],
+  ["colorTextBase", "colorText"],
+  ["colorTextSecondary", "colorTextSecondary"],
+  ["colorTextTertiary", "colorTextTertiary"],
+  ["colorTextQuaternary", "colorTextQuaternary"],
+  ["colorBgBase", "colorBgBase"],
+  ["colorBgContainer", "colorBgContainer"],
+  ["colorBgElevated", "colorBgElevated"],
+  ["colorBgSpotlight", "tooltipBg"],
+  ["colorTextLightSolid", "tooltipText"],
+  ["colorFillAlter", "colorFillAlter"],
+  ["colorFillSecondary", "colorFillSecondary"],
+  ["colorBorder", "colorBorder"],
+  ["colorBorderSecondary", "colorBorderSecondary"],
+  ["colorError", "colorError"],
+  ["colorSuccess", "colorSuccess"],
+  ["colorWarning", "colorWarning"],
+  ["fontSizeSM", "tagFontSize"],
+  ["controlHeight", "controlHeight"],
+] as const satisfies ReadonlyArray<readonly [keyof AntdvThemeTokens, FnThemeTokenName]>;
+
+// Presence checks preserve explicit zero values for radii and semantic tokens.
+const definedMappings = [
+  ["borderRadiusSM", "tagBorderRadius"],
+  ["borderRadiusSM", "feedbackCloseBorderRadius"],
+  ["borderRadiusLG", "feedbackBorderRadius"],
+  ["colorInfo", "colorInfo"],
+  ["colorSuccessBg", "colorSuccessBg"],
+  ["colorSuccessBorder", "colorSuccessBorder"],
+  ["colorWarningBg", "colorWarningBg"],
+  ["colorWarningBorder", "colorWarningBorder"],
+  ["colorErrorBg", "colorErrorBg"],
+  ["colorErrorBorder", "colorErrorBorder"],
+  ["colorInfoBg", "colorInfoBg"],
+  ["colorInfoBorder", "colorInfoBorder"],
+  ["borderRadius", "borderRadius"],
+] as const satisfies ReadonlyArray<readonly [keyof AntdvThemeTokens, FnThemeTokenName]>;
 
 export function mapAntdvThemeToFnTokens(tokens: AntdvThemeTokens): FnThemeTokens {
   const fnTokens: FnThemeTokens = {};
-  const colorText = tokens.colorTextBase || tokens.colorText;
-
-  if (tokens.colorPrimary) fnTokens.colorPrimary = tokens.colorPrimary;
-  if (colorText) fnTokens.colorText = colorText;
-  if (tokens.colorTextSecondary) fnTokens.colorTextSecondary = tokens.colorTextSecondary;
-  if (tokens.colorTextTertiary) fnTokens.colorTextTertiary = tokens.colorTextTertiary;
-  if (tokens.colorTextQuaternary) fnTokens.colorTextQuaternary = tokens.colorTextQuaternary;
-  if (tokens.colorBgBase) fnTokens.colorBgBase = tokens.colorBgBase;
-  if (tokens.colorBgContainer) fnTokens.colorBgContainer = tokens.colorBgContainer;
-  if (tokens.colorBgElevated) fnTokens.colorBgElevated = tokens.colorBgElevated;
-  if (tokens.colorBgSpotlight) fnTokens.tooltipBg = tokens.colorBgSpotlight;
-  if (tokens.colorTextLightSolid) fnTokens.tooltipText = tokens.colorTextLightSolid;
-  if (tokens.colorFillAlter) fnTokens.colorFillAlter = tokens.colorFillAlter;
-  if (tokens.colorFillSecondary) fnTokens.colorFillSecondary = tokens.colorFillSecondary;
-  if (tokens.colorBorder) fnTokens.colorBorder = tokens.colorBorder;
-  if (tokens.colorBorderSecondary) fnTokens.colorBorderSecondary = tokens.colorBorderSecondary;
-  if (tokens.colorError) fnTokens.colorError = tokens.colorError;
-  if (tokens.colorSuccess) fnTokens.colorSuccess = tokens.colorSuccess;
-  if (tokens.colorWarning) fnTokens.colorWarning = tokens.colorWarning;
-  if (tokens.fontSizeSM) fnTokens.tagFontSize = tokens.fontSizeSM;
-  if (tokens.borderRadiusSM !== undefined) fnTokens.tagBorderRadius = tokens.borderRadiusSM;
-  if (tokens.borderRadiusSM !== undefined) fnTokens.feedbackCloseBorderRadius = tokens.borderRadiusSM;
-  if (tokens.borderRadiusLG !== undefined) fnTokens.feedbackBorderRadius = tokens.borderRadiusLG;
-  for (const key of ["colorInfo", "colorSuccessBg", "colorSuccessBorder", "colorWarningBg", "colorWarningBorder", "colorErrorBg", "colorErrorBorder", "colorInfoBg", "colorInfoBorder"] as const) {
-    if (tokens[key] !== undefined) fnTokens[key] = tokens[key];
+  for (const [source, target] of truthyMappings) {
+    const value = tokens[source];
+    if (value) fnTokens[target] = value;
   }
-  if (tokens.borderRadius !== undefined) fnTokens.borderRadius = tokens.borderRadius;
-  if (tokens.controlHeight) fnTokens.controlHeight = tokens.controlHeight;
+
+  for (const [source, target] of definedMappings) {
+    const value = tokens[source];
+    if (value !== undefined) fnTokens[target] = value;
+  }
 
   return fnTokens;
 }

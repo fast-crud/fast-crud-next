@@ -16,12 +16,10 @@ vi.mock("../fn-crud.vue", () => ({
   },
 }));
 
-vi.mock("../../components/overlay/fn-modal.vue", async importOriginal => {
+vi.mock("../../components/overlay/fn-modal.vue", async (importOriginal) => {
   const { default: FnModal } = await importOriginal<typeof import("../../components/overlay/fn-modal.vue")>();
   // SSR 无法点击触发器，直接渲染已打开的弹窗以验证传入的配置。
-  const OpenModal: FunctionalComponent<FnModalProps> = (props, { slots }) => (
-    <FnModal {...props} open v-slots={slots} />
-  );
+  const OpenModal: FunctionalComponent<FnModalProps> = (props, { slots }) => <FnModal {...props} open v-slots={slots} />;
   OpenModal.inheritAttrs = false;
   return { default: OpenModal };
 });

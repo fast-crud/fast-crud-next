@@ -1,9 +1,21 @@
 <script setup lang="tsx">
-import { reactive } from "vue"
-import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next"
-import { api, type DemoRow } from "./api"
+import { reactive } from "vue";
+import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { createCrudApi } from "../../../../service/crud-api";
 
-const state = reactive<FnCrudState<DemoRow>>({
+interface RowType {
+  id: number;
+  name: string;
+  status: string;
+  region: string;
+  owner: string;
+  schedule: string;
+  note: string;
+}
+
+const api = createCrudApi<RowType>("FnAdminDemoFixedColumns");
+
+const state = reactive<FnCrudState<RowType>>({
   id: "shared-demo-fixed-columns",
   heading: { title: "左右固定列", description: "横向滚动表格，确认「任务名称」固定在左侧，「状态」固定在右侧。" },
   table: { minWidth: 1300 },
@@ -16,9 +28,9 @@ const state = reactive<FnCrudState<DemoRow>>({
     status: { key: "status", title: "状态", cell: { fixed: "right", width: 110 } },
   },
   request: api,
-})
+});
 
-useFnCrud({ state })
+useFnCrud({ state });
 </script>
 
 <template>

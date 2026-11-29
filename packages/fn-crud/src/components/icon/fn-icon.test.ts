@@ -1,4 +1,5 @@
 import { Trash2 } from "@lucide/vue";
+import { addIcon } from "@iconify/vue";
 import { expect, it, vi } from "vitest";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
@@ -33,7 +34,7 @@ it("references an Iconfont SVG symbol and preserves size and wrapper attributes"
   const html = await renderToString(app);
 
   expect(html).toContain('class="fn-icon demo-icon"');
-  expect(html).toContain('width="20" height="20"');
+  expect(html).toContain('style="width:20px;height:20px;"');
   expect(html).toContain('<use href="#icon-download"');
 });
 
@@ -49,11 +50,20 @@ it("uses the same icon syntax on buttons", async () => {
   expect(await renderToString(app)).toContain('<use href="#icon-download"');
 });
 
+it("passes a library-qualified name to Iconify", async () => {
+  addIcon("mdi:home", { body: '<path d="M1 1h14v14H1z"/>', width: 16, height: 16 });
+  const app = createSSRApp(() => h(FnIcon, { icon: "mdi:home", size: 18 }));
+  const html = await renderToString(app);
+
+  expect(html).toContain('<path d="M1 1h14v14H1z"/>');
+  expect(html).toContain("18px");
+});
+
 it.each(["http", "https"])("renders a %s image URL with its original path and query", async (protocol) => {
   const icon = `${protocol}://example.com/icons/download.svg?variant=dark&size=2`;
   const app = createSSRApp(() => h(FnIcon, { icon, size: "1.25em" }));
   const html = await renderToString(app);
 
-  expect(html).toContain('<img src="' + icon.replace("&", "&amp;") + '"');
-  expect(html).toContain('width:1.25em;height:1.25em');
+  expect(html).toContain('<img class="fn-icon-image" src="' + icon.replace("&", "&amp;") + '"');
+  expect(html).toContain("width:1.25em;height:1.25em");
 });

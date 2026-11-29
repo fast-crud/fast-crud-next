@@ -8,11 +8,11 @@ import { expect, it, vi } from "vitest";
 function loadComponent(name: string, dependencies: Record<string, unknown> = {}) {
   const filename = fileURLToPath(new URL(`${name === "fn-checkbox" || name === "fn-radio" ? "../selection" : "."}/${name}.vue`, import.meta.url));
   const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-  const script = compileScript(descriptor, { id: `${name}-test`, fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+  const script = compileScript(descriptor, { id: `${name}-test`, fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
   const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
   const require = createRequire(import.meta.url);
   const module = { exports: {} as any };
-  const loadDependency = (id: string) => id in dependencies ? dependencies[id] : require(id);
+  const loadDependency = (id: string) => (id in dependencies ? dependencies[id] : require(id));
   new Function("require", "module", "exports", compiled.outputText)(loadDependency, module, module.exports);
   return module.exports.default;
 }

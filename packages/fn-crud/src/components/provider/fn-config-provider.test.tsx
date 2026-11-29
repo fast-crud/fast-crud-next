@@ -1,20 +1,32 @@
-import { createSSRApp } from "vue";
+import { createSSRApp, inject } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import FnConfigProvider from "./fn-config-provider.vue";
 import { uiContext } from "./context.ts";
 
 it("将默认插槽放在滚动条样式的作用范围内", async () => {
   const app = createSSRApp(() => (
     <main>
-      <FnConfigProvider><div id="provider-content" /></FnConfigProvider>
+      <FnConfigProvider>
+        <div id="provider-content" />
+      </FnConfigProvider>
       <div id="sibling-content" />
     </main>
   ));
 
-  expect(await renderToString(app)).toMatch(
-    /<div class="[^"]*\bfn-config-provider\b[^"]*">.*<div id="provider-content"><\/div>.*<\/div><div id="sibling-content">/s,
-  );
+  expect(await renderToString(app)).toMatch(/<div class="[^"]*\bfn-config-provider\b[^"]*">.*<div id="provider-content"><\/div>.*<\/div><div id="sibling-content">/s);
+});
+
+it("在 setup 中调用传入的主题适配器", async () => {
+  const hostTheme = Symbol("hostTheme");
+  const theme = vi.fn(() => inject(hostTheme));
+  const app = createSSRApp(() => <FnConfigProvider theme={theme} />);
+  app.provide(hostTheme, "dark");
+
+  await renderToString(app);
+
+  expect(theme).toHaveBeenCalledOnce();
+  expect(theme).toHaveReturnedWith("dark");
 });
 
 it("在各自的位置渲染消息和通知", async () => {

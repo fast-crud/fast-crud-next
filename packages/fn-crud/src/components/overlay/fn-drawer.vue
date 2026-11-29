@@ -29,17 +29,22 @@ const props = withDefaults(defineProps<{ open: boolean; title?: string; width?: 
 });
 const emit = defineEmits<{ "update:open": [value: boolean]; close: [] }>();
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
-const drawerStyle = computed<CSSProperties>(() => ({
-  width: typeof props.width === "number" ? `${props.width}px` : props.width,
-  ...(crudFontSize ? {
-    "--fn-crud-font-size": `${crudFontSize.value}px`,
-    "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
-  } : {}),
-} as CSSProperties));
+const drawerStyle = computed<CSSProperties>(
+  () =>
+    ({
+      width: typeof props.width === "number" ? `${props.width}px` : props.width,
+      ...(crudFontSize
+        ? {
+            "--fn-crud-font-size": `${crudFontSize.value}px`,
+            "--fn-tag-font-size": `${crudFontSize.value - 1}px`,
+          }
+        : {}),
+    }) as CSSProperties,
+);
 
 watch(
   () => props.open,
-  open => {
+  (open) => {
     if (typeof document === "undefined") {
       return;
     }
@@ -49,7 +54,7 @@ watch(
       document.removeEventListener("keydown", onKeydown);
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 function close(): void {

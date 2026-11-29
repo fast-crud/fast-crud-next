@@ -94,7 +94,7 @@
     "api/components.md",
     "demos/admin.md"
   ],
-  "packages/fn-admin/fn-admin-shared/src/views/components/": [
+  "packages/fn-admin/fn-admin-shared/src/views/crud/component/": [
     "api/components.md",
     "demos/admin.md"
   ],

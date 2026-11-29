@@ -20,6 +20,10 @@ export const adminI18n = createI18n({
   messages,
 });
 
-watch(() => adminPreferences.language, language => {
-  adminI18n.global.locale.value = language;
-}, { flush: "sync" });
+watch(
+  () => adminPreferences.language,
+  (language) => {
+    adminI18n.global.locale.value = language;
+  },
+  { flush: "sync" },
+);

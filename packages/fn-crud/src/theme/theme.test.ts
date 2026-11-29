@@ -68,6 +68,38 @@ describe("Fn theme adapters", () => {
     });
   });
 
+  it("prefers Naive DataTable tokens over common fallbacks", () => {
+    const tokens = mapNaiveThemeToFnTokens({
+      common: {
+        textColor1: "#111111",
+        textColorBase: "#222222",
+        textColor2: "#333333",
+        tableColor: "#444444",
+        tableHeaderColor: "#555555",
+        tableColorHover: "#666666",
+        borderColor: "#777777",
+      },
+      DataTable: {
+        tdTextColor: "#888888",
+        thTextColor: "#999999",
+        tdColor: "#aaaaaa",
+        thColor: "#bbbbbb",
+        tdColorHover: "#cccccc",
+        borderColor: "#dddddd",
+      },
+    });
+
+    expect(tokens).toMatchObject({
+      colorText: "#888888",
+      colorTextSecondary: "#999999",
+      colorBgContainer: "#aaaaaa",
+      colorFillAlter: "#bbbbbb",
+      colorFillSecondary: "#cccccc",
+      colorBorder: "#dddddd",
+      colorBorderSecondary: "#777777",
+    });
+  });
+
   it("maps the flat token shape returned by Naive useThemeVars", () => {
     const tokens = mapNaiveThemeToFnTokens({
       primaryColor: "#63e2b7",

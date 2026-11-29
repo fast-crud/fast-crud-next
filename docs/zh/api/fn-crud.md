@@ -70,6 +70,7 @@ useFnCrud({ state, crudRef })
 | `#default` | 替换表格主体，收到表格 props，如 `data`、`columns`、`loading`。 |
 | `#header` | 替换标题区域，收到 `selectedRowKeys`。 |
 | `#search` | 替换搜索区域，收到 `FnSearchContext`。 |
+| `#actionRight` | 在操作栏按钮后显示自定义内容，收到 `selectedRowKeys`。可在 [动态计算示例](../demos/admin.md#动态计算示例怎么验证)中修改 CRUD 字号。 |
 | `#bodyBottom` | 列设置面板底部，无额外上下文。 |
 
 以上区域也可用 `slots` 对象中的同名渲染回调配置。

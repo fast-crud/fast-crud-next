@@ -12,7 +12,15 @@
       :title="tooltipTitle"
       @click="handleClick"
     >
-      <span v-for="ripple in ripples" :key="ripple.id" class="fn-button-ripple" :class="{ 'fn-button-ripple-active': ripple.active }" :style="ripple.style" aria-hidden="true" @transitionend.self="handleRippleTransitionEnd($event, ripple.id)"></span>
+      <span
+        v-for="ripple in ripples"
+        :key="ripple.id"
+        class="fn-button-ripple"
+        :class="{ 'fn-button-ripple-active': ripple.active }"
+        :style="ripple.style"
+        aria-hidden="true"
+        @transitionend.self="handleRippleTransitionEnd($event, ripple.id)"
+      ></span>
       <span v-if="loading" class="fn-button-spinner" aria-hidden="true"></span>
       <FnIcon v-else-if="iconComponent" :icon="iconComponent" />
       <span v-if="text" class="fn-button-label">{{ text }}</span>
@@ -109,7 +117,9 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
     box-shadow: 0 0 0 0 currentColor;
     opacity: 0.2;
     pointer-events: none;
-    transition: box-shadow 0.4s cubic-bezier(0.08, 0.82, 0.17, 1), opacity 2s cubic-bezier(0.08, 0.82, 0.17, 1);
+    transition:
+      box-shadow 0.4s cubic-bezier(0.08, 0.82, 0.17, 1),
+      opacity 2s cubic-bezier(0.08, 0.82, 0.17, 1);
   }
   .fn-button-ripple-active {
     box-shadow: 0 0 0 6px currentColor;
@@ -157,7 +167,7 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
   }
   .fn-button-link {
     min-height: auto;
-    padding: 0;
+    padding: 3px;
     text-decoration: none;
   }
   .fn-button-shape-round {

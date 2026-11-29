@@ -8,19 +8,27 @@ import { nextTick, reactive } from "vue";
 
 const filename = fileURLToPath(new URL("./fn-column-settings.vue", import.meta.url));
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-column-settings-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-column-settings-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
 const loadDependency = (name: string) => {
-  if (name === "@lucide/vue" || name === "../../components/overlay/fn-drawer.vue" || name === "../../components/button/fn-button-base.vue" || name === "../../components/button/fn-button-group.vue" || name === "../../components/selection/fn-checkbox.vue" || name === "../../components/render/fn-render.ts") return {};
+  if (
+    name === "@lucide/vue" ||
+    name === "../../components/overlay/fn-drawer.vue" ||
+    name === "../../components/button/fn-button-base.vue" ||
+    name === "../../components/button/fn-button-group.vue" ||
+    name === "../../components/selection/fn-checkbox.vue" ||
+    name === "../../components/render/fn-render.ts"
+  )
+    return {};
   return require(name);
 };
 new Function("require", "module", "exports", compiled.outputText)(loadDependency, module, module.exports);
 
 it("还原和确定按钮共用等宽且同高的页脚布局", () => {
   const template = descriptor.template?.content ?? "";
-  const styles = descriptor.styles.map(style => style.content).join("\n");
+  const styles = descriptor.styles.map((style) => style.content).join("\n");
 
   expect(template).toContain('<button class="fn-column-settings-reset"');
   expect(template).toContain('<div class="fn-column-settings-confirm"><FnButtonBase');
@@ -39,14 +47,20 @@ it("通过 slots.bodyBottom render prop 渲染自定义内容", () => {
 });
 
 function reorder(columns: Array<{ key: string; fixed?: "left" | "right" }>, sourceKey: string, targetKey: string) {
-  const setup = module.exports.default.setup({ modelValue: true, columns: columns.map(column => ({ ...column, title: column.key, show: true })) }, { emit: vi.fn(), expose: () => {} });
+  const setup = module.exports.default.setup(
+    { modelValue: true, columns: columns.map((column) => ({ ...column, title: column.key, show: true })) },
+    { emit: vi.fn(), expose: () => {} },
+  );
   setup.draggingKey.value = sourceKey;
   setup.dropColumn(targetKey);
   return setup.rows.value.map((column: { key: string }) => column.key);
 }
 
 function setFixed(columns: Array<{ key: string; fixed?: "left" | "right" }>, sourceKey: string, fixed: "left" | "right" | undefined) {
-  const setup = module.exports.default.setup({ modelValue: true, columns: columns.map(column => ({ ...column, title: column.key, show: true })) }, { emit: vi.fn(), expose: () => {} });
+  const setup = module.exports.default.setup(
+    { modelValue: true, columns: columns.map((column) => ({ ...column, title: column.key, show: true })) },
+    { emit: vi.fn(), expose: () => {} },
+  );
   const column = setup.rows.value.find((item: { key: string }) => item.key === sourceKey);
   setup.setFixed(column, fixed);
   return setup.rows.value.map((item: { key: string; fixed?: string }) => ({ key: item.key, fixed: item.fixed }));
@@ -125,7 +139,7 @@ it("按 FnColumnSettingControl 隐藏或禁用列设置控件", () => {
         { key: "dynamic", title: "动态列", show: true, dynamic: true },
       ],
     },
-    { emit: vi.fn(), expose: () => {} }
+    { emit: vi.fn(), expose: () => {} },
   );
 
   expect(setup.isDisabled(setup.rows.value[0])).toBe(true);
@@ -145,7 +159,7 @@ it("全选仅更新可编辑列，不修改隐藏或禁用列", () => {
         { key: "locked", title: "禁用", show: true, setting: { disabled: true } },
       ],
     },
-    { emit, expose: () => {} }
+    { emit, expose: () => {} },
   );
 
   setup.toggleAll(false);

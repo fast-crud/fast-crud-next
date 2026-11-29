@@ -6,7 +6,7 @@
 
 | 路径 | 类型或默认行为 | 用途 |
 | --- | --- | --- |
-| `columns[key].form.component` | `FnComponentProps` | `name` 指定组件，`vModel` 默认 `modelValue`。 |
+| `columns[key].form.component` | `FnComponentProps` | 省略 `name` 时使用 `FnInput`，可直接配置 `multiline`、`placeholder` 等属性。`vModel` 默认 `modelValue`。 |
 | `columns[key].form.value` | 任意值 | 字段初值。打开弹窗时传入的 `initialForm` 优先。 |
 | `columns[key].form.order` | 数字，默认 `0` | 按升序排列。 |
 | `columns[key].form.span` | 数字，默认 `12` | 表单 24 栅格占位。 |

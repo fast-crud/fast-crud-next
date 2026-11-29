@@ -76,7 +76,7 @@ export function mergeFnCrudPreferences<Row>(columns: Record<string, FnCrudColumn
     };
     const sourceCell = column.cell;
     const cell = isFnComputeValue(sourceCell)
-      ? compute(context => mergeCell(resolveComputedValue(sourceCell, context) as unknown as FnTableColumn<Row>))
+      ? compute((context) => mergeCell(resolveComputedValue(sourceCell, context) as unknown as FnTableColumn<Row>))
       : mergeCell((sourceCell || {}) as unknown as FnTableColumn<Row>);
     result[key] = { ...column, show: saved.show ?? column.show, cell };
   }
@@ -92,7 +92,7 @@ export function useFnCrudPreferences(
   props: FnCrudOptions,
   getColumns: () => Record<string, FnCrudColumn<any>>,
   getDefaultColumnSettings: () => FnColumnSettingsColumn[],
-  notification: FnFeedbackApi
+  notification: FnFeedbackApi,
 ) {
   const columnPreferences = ref<FnCrudPreferences["columns"]>({});
   const pageSizePreference = ref<number>();
@@ -108,7 +108,7 @@ export function useFnCrudPreferences(
     if (!preferencesLoaded.value || !preferencesKey.value) return;
     const snapshot = createFnCrudPreferenceSnapshot(columnPreferences.value, pageSizePreference.value, densityPreference.value);
     const save = preferenceSaveQueue.then(() => preferencesStorage.value.set(preferencesKey.value, snapshot));
-    preferenceSaveQueue = save.catch(error => {
+    preferenceSaveQueue = save.catch((error) => {
       notification.error({ message: "列表偏好保存失败", description: String(error) });
     });
   }

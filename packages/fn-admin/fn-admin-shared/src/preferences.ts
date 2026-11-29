@@ -6,7 +6,7 @@ const storageKey = "fn-admin-preferences";
 const storedValue = typeof localStorage === "undefined" ? null : localStorage.getItem(storageKey);
 let saved: Partial<AdminPreferences> = {};
 try {
-  saved = storedValue ? JSON.parse(storedValue) as Partial<AdminPreferences> : {};
+  saved = storedValue ? (JSON.parse(storedValue) as Partial<AdminPreferences>) : {};
 } catch {
   saved = {};
 }
@@ -16,7 +16,7 @@ export const adminPreferences = reactive<AdminPreferences>({
   dark: saved.dark === true,
 });
 
-export const adminCrudLocale = computed<FnCrudLocale>(() => adminPreferences.language === "en" ? "en-US" : "zh-CN");
+export const adminCrudLocale = computed<FnCrudLocale>(() => (adminPreferences.language === "en" ? "en-US" : "zh-CN"));
 export const adminLanguageOptions = [
   { key: "zh", label: "中文" },
   { key: "en", label: "English" },

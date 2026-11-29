@@ -1,22 +1,5 @@
-# Fn theme tokens
+# Fn 主题变量
 
-Fn CRUD components work without a component framework. The default light and dark token values live in `tokens.css`; applications can override the `--fn-*` variables directly.
+默认的明暗主题变量定义在 `tokens.css` 中，应用可以直接覆盖 `--fn-*` 变量。
 
-The optional Naive UI adapter lives under `naive/` and is imported only by applications that already use Naive UI:
-
-```ts
-import { useThemeVars } from "naive-ui";
-import { useNaiveTheme } from "./naive";
-
-useNaiveTheme(useThemeVars());
-```
-
-The Element Plus adapter lives under `element/`. Call `useElementTheme()` to enable the Fn-to-Element CSS variable mapping:
-
-```ts
-import { useElementTheme } from "@fast-crud/fast-crud-next/theme/element";
-
-useElementTheme();
-```
-
-The Fast Crud Next demo uses the standalone token defaults and does not install a UI component framework.
+从 `theme/antdv`、`theme/naive` 或 `theme/element` 子路径导入适配器，传给 `FnConfigProvider` 的 `theme` 属性。完整示例见 [主题集成](../../../../docs/zh/themes/overview.md)。

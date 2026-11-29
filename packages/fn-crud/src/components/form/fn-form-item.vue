@@ -13,11 +13,11 @@
 </template>
 
 <script setup lang="tsx">
-import { provide, toRef } from "vue";
-import { fnFieldLabelKey } from "../render/context.ts";
+import { provide } from "vue";
+import { fnFormItemValidateKey } from "./context.ts";
 
-const props = defineProps<{ label?: string; error?: string; help?: string; htmlFor?: string }>();
-provide(fnFieldLabelKey, toRef(props, "label"));
+const props = defineProps<{ label?: string; error?: string; help?: string; htmlFor?: string; validate?: () => void | Promise<void> }>();
+provide(fnFormItemValidateKey, () => props.validate?.());
 </script>
 
 <style lang="less">

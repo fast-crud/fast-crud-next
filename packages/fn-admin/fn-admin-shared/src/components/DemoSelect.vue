@@ -1,8 +1,11 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
-  modelValue?: string;
-  options: Array<{ label: string; value: string }>;
-}>(), { modelValue: "" });
+withDefaults(
+  defineProps<{
+    modelValue?: string;
+    options: Array<{ label: string; value: string }>;
+  }>(),
+  { modelValue: "" },
+);
 const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 </script>
 

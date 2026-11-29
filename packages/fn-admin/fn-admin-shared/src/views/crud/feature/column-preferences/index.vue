@@ -1,9 +1,19 @@
 <script setup lang="tsx">
-import { reactive } from "vue"
-import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next"
-import { api, type DemoRow } from "./api"
+import { reactive } from "vue";
+import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { createCrudApi } from "../../../../service/crud-api";
 
-const state = reactive<FnCrudState<DemoRow>>({
+interface RowType {
+  id: number;
+  name: string;
+  owner: string;
+  region: string;
+  note: string;
+}
+
+const api = createCrudApi<RowType>("FnAdminDemoColumnPreferences");
+
+const state = reactive<FnCrudState<RowType>>({
   id: "shared-demo-column-preferences",
   heading: { title: "列配置偏好", description: "打开「列设置」调整显隐和顺序，拖动列边缘调整宽度，刷新后查看保存结果。" },
   density: "compact",
@@ -14,9 +24,9 @@ const state = reactive<FnCrudState<DemoRow>>({
     owner: { key: "owner", title: "责任人", cell: { width: 180 } },
   },
   request: api,
-})
+});
 
-useFnCrud({ state })
+useFnCrud({ state });
 </script>
 
 <template>

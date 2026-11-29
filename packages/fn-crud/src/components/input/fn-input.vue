@@ -1,13 +1,50 @@
 <template>
-  <div class="fn-input-wrapper" :class="{ 'fn-input-wrapper--multiline': multiline, 'fn-input-wrapper--grouped': grouped, 'fn-input-wrapper--disabled': disabled }" :style="wrapperStyle">
+  <div
+    class="fn-input-wrapper"
+    :class="{ 'fn-input-wrapper--multiline': multiline, 'fn-input-wrapper--grouped': grouped, 'fn-input-wrapper--disabled': disabled }"
+    :style="wrapperStyle"
+  >
     <span v-if="prefix" class="fn-input-prefix">{{ prefix }}</span>
-    <textarea v-if="multiline" ref="inputElement" v-bind="$attrs" class="fn-input" :class="{ 'fn-input--has-clear': canClear && !$attrs.readonly }" :value="modelValue" :disabled="disabled" :placeholder="placeholder" :aria-label="ariaLabel" @input="handleInput" @blur="$emit('blur', $event)" />
-    <input v-else ref="inputElement" v-bind="$attrs" class="fn-input" :class="{ 'fn-input--has-clear': canClear && !$attrs.readonly }" :value="modelValue" :disabled="disabled" :placeholder="placeholder" :aria-label="ariaLabel" :type="type" @input="handleInput" @blur="$emit('blur', $event)" />
+    <textarea
+      v-if="multiline"
+      ref="inputElement"
+      v-bind="$attrs"
+      class="fn-input"
+      :class="{ 'fn-input--has-clear': canClear && !$attrs.readonly }"
+      :value="modelValue"
+      :disabled="disabled"
+      :placeholder="placeholder"
+      :aria-label="ariaLabel"
+      @input="handleInput"
+      @blur="$emit('blur', $event)"
+    />
+    <input
+      v-else
+      ref="inputElement"
+      v-bind="$attrs"
+      class="fn-input"
+      :class="{ 'fn-input--has-clear': canClear && !$attrs.readonly }"
+      :value="modelValue"
+      :disabled="disabled"
+      :placeholder="placeholder"
+      :aria-label="ariaLabel"
+      :type="type"
+      @input="handleInput"
+      @blur="$emit('blur', $event)"
+    />
     <button v-if="canClear && !$attrs.readonly" type="button" class="fn-input-clear" aria-label="清除文本" title="清除文本" @mousedown.prevent @click.stop="clearValue">
       <X width="1em" height="1em" aria-hidden="true" />
     </button>
     <span v-if="suffix" class="fn-input-suffix">{{ suffix }}</span>
-    <button v-if="afterButton" type="button" class="fn-input-after-button" :aria-label="afterButton.ariaLabel || afterButton.text" :aria-busy="afterButton.loading || undefined" :disabled="disabled || afterButton.disabled || afterButton.loading" @click.stop="handleAfterButtonClick">
+    <button
+      v-if="afterButton"
+      type="button"
+      class="fn-input-after-button"
+      :aria-label="afterButton.ariaLabel || afterButton.text"
+      :aria-busy="afterButton.loading || undefined"
+      :disabled="disabled || afterButton.disabled || afterButton.loading"
+      @click.stop="handleAfterButtonClick"
+    >
       <span v-if="afterButton.loading" class="fn-input-after-button-spinner" aria-hidden="true"></span>
       <span>{{ afterButton.text }}</span>
     </button>
@@ -21,18 +58,21 @@ import { fnFieldLabelKey } from "../render/context.ts";
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<{
-  modelValue?: string | number;
-  disabled?: boolean;
-  clear?: boolean;
-  label?: string;
-  placeholder?: string;
-  type?: string;
-  multiline?: boolean;
-  prefix?: string;
-  suffix?: string;
-  afterButton?: { text: string; ariaLabel?: string; disabled?: boolean; loading?: boolean };
-}>(), { type: "text", clear: false });
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string | number;
+    disabled?: boolean;
+    clear?: boolean;
+    label?: string;
+    placeholder?: string;
+    type?: string;
+    multiline?: boolean;
+    prefix?: string;
+    suffix?: string;
+    afterButton?: { text: string; ariaLabel?: string; disabled?: boolean; loading?: boolean };
+  }>(),
+  { type: "text", clear: false },
+);
 const fieldLabel = inject(fnFieldLabelKey, undefined);
 const emit = defineEmits<{
   "update:modelValue": [value: string | number | undefined];
@@ -89,7 +129,9 @@ function handleAfterButtonClick(event: MouseEvent): void {
     border: 1px solid var(--fn-color-border, #d0d5dd);
     border-radius: var(--fn-border-radius, 5px);
     background: var(--fn-color-bg-container, #fff);
-    transition: border-color 140ms ease, box-shadow 140ms ease;
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease;
 
     &:focus-within {
       border-color: var(--fn-color-primary, #1677ff);
@@ -168,8 +210,14 @@ function handleAfterButtonClick(event: MouseEvent): void {
     background: transparent;
     cursor: pointer;
 
-    &:hover { color: var(--fn-color-text, #172033); background: var(--fn-color-fill-secondary, #edf0f4); }
-    &:focus-visible { outline: 2px solid var(--fn-color-primary, #1677ff); outline-offset: 1px; }
+    &:hover {
+      color: var(--fn-color-text, #172033);
+      background: var(--fn-color-fill-secondary, #edf0f4);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--fn-color-primary, #1677ff);
+      outline-offset: 1px;
+    }
   }
 
   &--multiline .fn-input-clear {
@@ -197,7 +245,9 @@ function handleAfterButtonClick(event: MouseEvent): void {
   background: var(--fn-color-bg-container, #fff);
   font: inherit;
 
-  &--has-clear { padding-right: 36px; }
+  &--has-clear {
+    padding-right: 36px;
+  }
 
   .fn-input-wrapper--grouped & {
     flex: 1;
@@ -231,10 +281,11 @@ function handleAfterButtonClick(event: MouseEvent): void {
     background: var(--fn-color-fill-secondary, #f2f4f7);
     cursor: not-allowed;
   }
-
 }
 
 @keyframes fn-input-after-button-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>

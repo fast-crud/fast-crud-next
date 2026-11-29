@@ -23,7 +23,7 @@ const { compute } = useCompute();
 
 const filename = fileURLToPath(new URL("./fn-crud.vue", import.meta.url));
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-crud-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-crud-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
@@ -71,7 +71,7 @@ it("FnCrud 通过计算 props 绑定内置子组件并将按钮渲染交给对�
   const actionbar = parse(readFileSync(new URL("./actionbar/fn-actionbar.vue", import.meta.url), "utf8")).descriptor.template?.content ?? "";
   const toolbar = parse(readFileSync(new URL("./toolbar/fn-toolbar.vue", import.meta.url), "utf8")).descriptor.template?.content ?? "";
 
-  expect(template).toContain('<FnHeading v-if="(col.type === \'header\' || col.type === \'heading\') && headingProps.show !== false" v-bind="headingProps" />');
+  expect(template).toContain("<FnHeading v-if=\"(col.type === 'header' || col.type === 'heading') && headingProps.show !== false\" v-bind=\"headingProps\" />");
   expect(template).toContain('<FnTabs v-else-if="col.type === \'tabs\' && tabsProps.show !== false" v-bind="tabsProps" />');
   expect(template).toContain('<FnSearch v-else-if="col.type === \'search\' && searchProps.show !== false" v-bind="searchProps" />');
   expect(template).toContain('<FnActionbar v-else-if="col.type === \'actionbar\' && actionbarProps.show !== false" v-bind="actionbarProps">');
@@ -81,8 +81,8 @@ it("FnCrud 通过计算 props 绑定内置子组件并将按钮渲染交给对�
   expect(template).toContain('<FnTable v-else-if="tableProps.show !== false" v-bind="tableProps" />');
   expect(template).not.toMatch(/<FnButton\s+v-for=/);
   expect(template).not.toContain("<FnColumnSettings");
-  expect(template).not.toContain("<slot name=\"header\"");
-  expect(template).not.toContain("<slot name=\"search\"");
+  expect(template).not.toContain('<slot name="header"');
+  expect(template).not.toContain('<slot name="search"');
   expect(template).not.toContain("#bodyBottom");
   expect(actionbar).toMatch(/<FnButton\s+v-for="\(button, key\) in buttons"/);
   expect(toolbar).toMatch(/<FnButton\s+v-for="\(button, key\) in buttons"/);
@@ -94,7 +94,10 @@ it("FnCrud 将 header 和 bodyBottom render 放入对应子组件的 slots props
   const header = vi.fn();
   const bodyBottom = vi.fn();
   const table = vi.fn();
-  const setup = module.exports.default.setup({ columns: {}, request: { pageRequest: vi.fn() }, slots: { default: table, header, bodyBottom } }, { emit: () => {}, expose: () => {} });
+  const setup = module.exports.default.setup(
+    { columns: {}, request: { pageRequest: vi.fn() }, slots: { default: table, header, bodyBottom } },
+    { emit: () => {}, expose: () => {} },
+  );
 
   expect(setup.headingProps.value.slots.default).toBe(header);
   expect(setup.toolbarProps.value.columnSettingsProps.slots.bodyBottom).toBe(bodyBottom);
@@ -126,12 +129,15 @@ it("FnCrud 深度合并公共与新增表单配置后交给 FnFormDialog，并�
   const addRequest = vi.fn(async () => undefined);
   const pageRequest = vi.fn(async () => ({ records: [], total: 0 }));
   let exposed!: FnCrudExpose;
-  const setup = module.exports.default.setup({
-    columns: {},
-    form: common,
-    addForm: specific,
-    request: { pageRequest, addRequest },
-  }, { emit: () => {}, expose: (value: FnCrudExpose) => (exposed = value) });
+  const setup = module.exports.default.setup(
+    {
+      columns: {},
+      form: common,
+      addForm: specific,
+      request: { pageRequest, addRequest },
+    },
+    { emit: () => {}, expose: (value: FnCrudExpose) => (exposed = value) },
+  );
   const open = vi.fn(async (..._args: any[]) => undefined);
   setup.FnFormDialogRef.value = { open };
   pageRequest.mockClear();
@@ -157,11 +163,14 @@ it("FnCrud 允许表单配置覆盖默认提交请求", async () => {
   const onSubmit = vi.fn(async () => undefined);
   const addRequest = vi.fn(async () => undefined);
   let exposed!: FnCrudExpose;
-  const setup = module.exports.default.setup({
-    columns: {},
-    addForm: { onSubmit },
-    request: { pageRequest: vi.fn(async () => ({ records: [], total: 0 })), addRequest },
-  }, { emit: () => {}, expose: (value: FnCrudExpose) => (exposed = value) });
+  const setup = module.exports.default.setup(
+    {
+      columns: {},
+      addForm: { onSubmit },
+      request: { pageRequest: vi.fn(async () => ({ records: [], total: 0 })), addRequest },
+    },
+    { emit: () => {}, expose: (value: FnCrudExpose) => (exposed = value) },
+  );
   const open = vi.fn(async (..._args: any[]) => undefined);
   setup.FnFormDialogRef.value = { open };
 
@@ -198,7 +207,10 @@ it("字段类型更新表格、搜索和 Tabs，表单在下次打开时使用�
   const initial = open.mock.calls[0][0];
   await dict.__fetch();
   expect(getDataFunc).toHaveBeenCalledOnce();
-  expect(setup.tabsProps.value.tabs).toMatchObject([{ value: "", label: "全部" }, { value: "active", label: "生效中" }]);
+  expect(setup.tabsProps.value.tabs).toMatchObject([
+    { value: "", label: "全部" },
+    { value: "active", label: "生效中" },
+  ]);
   expect(search()).toMatchObject({ component: { options: [{ value: "active", label: "生效中" }] } });
   const initialFormColumn = () => resolveComputedValue(initial.columns.status, { type: "form" });
   expect(initialFormColumn()).toMatchObject({ component: { options: [{ value: "active", label: "生效中" }] } });
@@ -223,7 +235,10 @@ it("table.turnPage 使用当前搜索和排序条件并请求指定分页", asyn
   const pageRequest = vi.fn(async () => ({ records: [], total: 0 }));
   const onUpdateCurrent = vi.fn();
   let exposed!: FnCrudExpose;
-  const setup = module.exports.default.setup({ columns: {}, request: { pageRequest }, pagination: { current: 1, pageSize: 10, "onUpdate:current": onUpdateCurrent } }, { emit: () => {}, expose: (value: FnCrudExpose) => (exposed = value) });
+  const setup = module.exports.default.setup(
+    { columns: {}, request: { pageRequest }, pagination: { current: 1, pageSize: 10, "onUpdate:current": onUpdateCurrent } },
+    { emit: () => {}, expose: (value: FnCrudExpose) => (exposed = value) },
+  );
   setup.searchForm.keyword = "cert";
   setup.table.sort.value = { prop: "id", asc: false };
 
@@ -241,9 +256,15 @@ it("table.turnPage 使用当前搜索和排序条件并请求指定分页", asyn
 it("表头筛选写回搜索表单并从第一页查询，重置仅清除对应字段", () => {
   const pageRequest = vi.fn(async () => ({ records: [], total: 0 }));
   const onFilterChange = vi.fn();
-  const setup = module.exports.default.setup({
-    columns: {}, request: { pageRequest }, pagination: { current: 3 }, table: { onFilterChange },
-  }, { emit: () => {}, expose: () => {} });
+  const setup = module.exports.default.setup(
+    {
+      columns: {},
+      request: { pageRequest },
+      pagination: { current: 3 },
+      table: { onFilterChange },
+    },
+    { emit: () => {}, expose: () => {} },
+  );
   setup.searchForm.name = "证书";
   const change = { key: "status", values: ["运行中", "已暂停"] };
   setup.tableProps.value.onFilterChange(change);
@@ -267,7 +288,10 @@ it("取消排序后 pageRequest 不再接收排序参数", async () => {
 
 it("搜索重置当前页时发出 current 更新", () => {
   const onUpdateCurrent = vi.fn();
-  const setup = module.exports.default.setup({ columns: {}, request: { pageRequest: vi.fn(async () => ({ records: [], total: 0 })) }, pagination: { current: 3, "onUpdate:current": onUpdateCurrent } }, { emit: () => {}, expose: () => {} });
+  const setup = module.exports.default.setup(
+    { columns: {}, request: { pageRequest: vi.fn(async () => ({ records: [], total: 0 })) }, pagination: { current: 3, "onUpdate:current": onUpdateCurrent } },
+    { emit: () => {}, expose: () => {} },
+  );
 
   setup.table.applySearch();
 
@@ -302,11 +326,14 @@ it("FnCrud 维护跨页选择并从 table expose 提供选择操作", () => {
 });
 
 it("行选择作为 table.columns 的普通 render 列生成", () => {
-  const setup = module.exports.default.setup({
-    columns: {},
-    request: { pageRequest: vi.fn() },
-    rowSelect: { type: "multiple", selectedRowKeys: [] },
-  }, { emit: () => {}, expose: () => {} });
+  const setup = module.exports.default.setup(
+    {
+      columns: {},
+      request: { pageRequest: vi.fn() },
+      rowSelect: { type: "multiple", selectedRowKeys: [] },
+    },
+    { emit: () => {}, expose: () => {} },
+  );
   const column = setup.table.tableProps.value.columns.__fn_selection_column;
   const rendered = column.cell.render({ type: "row", row: { id: 1 }, form: { id: 1 }, index: 0 });
 
@@ -388,10 +415,12 @@ it("actionbar 批量删除确认后按全部选中 keys 删除、清空选择并
   expect(setup.actionbarProps.value.buttons.batch.items[0].click).toBeUndefined();
   setup.handleActionbarSelect("batch", "delete");
 
-  expect(confirmDelete).toHaveBeenCalledWith(expect.objectContaining({
-    title: "确认批量删除",
-    body: expect.any(Function),
-  }));
+  expect(confirmDelete).toHaveBeenCalledWith(
+    expect.objectContaining({
+      title: "确认批量删除",
+      body: expect.any(Function),
+    }),
+  );
   const options = confirmDelete.mock.calls[0][0];
   await options.buttons.confirm.click();
 

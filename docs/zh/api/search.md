@@ -2,7 +2,19 @@
 
 ## 定义搜索字段
 
-优先用 `columns[key].search`。如果搜索项没有对应的表格字段，可写在 `search.columns[key]`。两处配置同名字段时，`search.columns[key]` 覆盖列的搜索配置。
+单个查询字段的组件及其参数直接配置在 `columns[key].search` 中。如果搜索项没有对应的表格字段，可写在 `search.columns[key]`。两处配置同名字段时，`search.columns[key]` 覆盖列的搜索配置。
+
+在 Admin 的 `/crud/basis/compute` 页面中，套餐字段通过以下方式设置查询输入框的提示文字。
+
+```ts
+columns: {
+  product: {
+    key: 'product',
+    title: '套餐',
+    search: { component: { placeholder: '搜索套餐' } },
+  },
+},
+```
 
 Fn 搜索控件默认用字段标题作为可访问名称。搜索项可通过 `title` 设置专用名称，独立搜索项也使用该属性命名。缺省时，搜索组件的 placeholder 使用搜索项 title，显式配置的 placeholder 优先。省略搜索项的 `component.name` 时，使用 `FnInput`。
 

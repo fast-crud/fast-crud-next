@@ -1,27 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type { FnUiServices } from "../../components/provider/context";
-import { UiContext, uiContext } from "../../components/provider/context";
+import { expect, it } from "vitest";
+import * as antThemeAdapter from "./index";
 
-const { useAntdvTheme } = vi.hoisted(() => ({ useAntdvTheme: vi.fn() }));
-vi.mock("..", () => ({ useAntdvTheme }));
-
-import { useFnAntdvUi } from "./index";
-
-describe("useFnAntdvUi", () => {
-  afterEach(() => {
-    useAntdvTheme.mockReset();
-    uiContext.setServices(new UiContext().getServices());
-  });
-
-  it("syncs AntDV theme and replaces default feedback services", () => {
-    const token = { colorPrimary: "#18a058" };
-    const notification: FnUiServices["notification"] = { success: vi.fn(), error: vi.fn() };
-    const message: FnUiServices["message"] = { success: vi.fn(), error: vi.fn() };
-
-    useFnAntdvUi({ theme: token, notification, message });
-
-    expect(useAntdvTheme).toHaveBeenCalledWith(token);
-    expect(uiContext.getServices().notification.success).toBe(notification.success);
-    expect(uiContext.getServices().message.error).toBe(message.error);
-  });
+it("只公开 Ant Design Vue 主题适配器", () => {
+  expect(antThemeAdapter).toHaveProperty("useAntdvTheme");
+  expect(antThemeAdapter).not.toHaveProperty("useFnAntdvUi");
 });

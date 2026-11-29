@@ -7,7 +7,7 @@ import { describe, it, expect, vi } from "vitest";
 
 const filename = fileURLToPath(new URL("./fn-button-base.vue", import.meta.url));
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-button-base-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-button-base-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
@@ -25,8 +25,12 @@ const loadDependency = (name: string) => {
         let id = 0;
         return {
           ripples,
-          createRipple: () => { ripples.value = [...ripples.value, ++id]; },
-          removeRipple: (rippleId: number) => { ripples.value = ripples.value.filter((ripple: number) => ripple !== rippleId); },
+          createRipple: () => {
+            ripples.value = [...ripples.value, ++id];
+          },
+          removeRipple: (rippleId: number) => {
+            ripples.value = ripples.value.filter((ripple: number) => ripple !== rippleId);
+          },
         };
       },
     };
@@ -77,7 +81,10 @@ describe("FnButtonBase 基础行为", () => {
   });
 
   it("禁用或加载时不生成波纹", () => {
-    for (const props of [{ disabled: true, loading: false }, { disabled: false, loading: true }]) {
+    for (const props of [
+      { disabled: true, loading: false },
+      { disabled: false, loading: true },
+    ]) {
       const setup = module.exports.default.setup(props, { expose: () => {}, emit: () => {} });
       setup.handleClick({ currentTarget: {}, detail: 1 });
 

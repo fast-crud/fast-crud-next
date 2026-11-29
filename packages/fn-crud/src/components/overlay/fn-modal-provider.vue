@@ -65,7 +65,7 @@ function getDialogContext(dialog: FnDialogRecord): FnDialogContext {
 }
 
 function openDialog<Result>(options: FnDialogProps<any>) {
-  return new Promise<Result | undefined>(resolve => {
+  return new Promise<Result | undefined>((resolve) => {
     const dialog = addDialog(resolve);
     // 先挂载关闭状态的实例，再传入配置打开，确保组件能观察到打开状态变化。
     void nextTick(() => open(dialog, options));
@@ -74,10 +74,11 @@ function openDialog<Result>(options: FnDialogProps<any>) {
 
 function getButtons(dialog: FnDialogRecord) {
   const buttons = dialog.Props.buttons;
-  const bindItems = (key: "reset" | "cancel" | "confirm") => buttons?.[key]?.items?.map(item => ({
-    ...item,
-    click: () => item.click?.({ type: "form", dialog: getDialogContext(dialog) }),
-  }));
+  const bindItems = (key: "reset" | "cancel" | "confirm") =>
+    buttons?.[key]?.items?.map((item) => ({
+      ...item,
+      click: () => item.click?.({ type: "form", dialog: getDialogContext(dialog) }),
+    }));
   return {
     reset: { ...buttons?.reset, items: bindItems("reset"), click: () => handleButtonClick(dialog, "reset") },
     cancel: { ...buttons?.cancel, items: bindItems("cancel"), click: () => handleButtonClick(dialog, "cancel") },
@@ -135,7 +136,7 @@ async function confirm(dialog: FnDialogRecord) {
 }
 
 function finish(dialog: FnDialogRecord) {
-  const dialogIndex = dialogs.findIndex(item => item.id === dialog.id);
+  const dialogIndex = dialogs.findIndex((item) => item.id === dialog.id);
   if (dialogIndex < 0) {
     return;
   }

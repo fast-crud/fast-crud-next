@@ -1,11 +1,21 @@
 <script setup lang="tsx">
 import { markRaw, reactive } from "vue";
 import { FnButton, FnCrud, FnInput, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
-import { api, type WorkflowRecord } from "./api";
+import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
+
+interface RowType {
+  id: number;
+  name: string;
+  owner: string;
+  environment: string;
+  status: string;
+}
+
+const api = createCrudApi<RowType>("FnAdminFormSlots");
 
 const slotLabel = (name: string) => <span class="slot-label">{name}</span>;
 
-const crudState = reactive<FnCrudState<WorkflowRecord>>({
+const crudState = reactive<FnCrudState<RowType>>({
   id: "shared-form-slots-workflows",
   heading: { title: "CRUD 插槽示例", description: "打开新增表单并输入流程名称，查看标题区如何更新，再通过自定义页脚提交。" },
   columns: {
@@ -31,7 +41,7 @@ const crudState = reactive<FnCrudState<WorkflowRecord>>({
         headerLeft: () => slotLabel("headerLeft 标题栏左侧"),
         headerActionLeft: () => slotLabel("headerActionLeft 标题操作左侧"),
         headerActionRight: () => slotLabel("headerActionRight 标题操作右侧"),
-        headerRight: context => (
+        headerRight: (context) => (
           <div class="form-slot-header-right">
             {slotLabel("headerRight 标题右侧")}
             <span class="form-slot-preview">{context?.form?.name || ""}</span>
@@ -42,15 +52,11 @@ const crudState = reactive<FnCrudState<WorkflowRecord>>({
         bodyRight: () => <div class="slot-band">bodyRight 表单右侧</div>,
         bodyBottom: () => <div class="slot-band">bodyBottom 表单下方</div>,
         footerLeft: () => slotLabel("footerLeft 页脚左侧"),
-        footer: context => (
+        footer: (context) => (
           <div class="slot-footer">
             {slotLabel("footer 自定义页脚")}
             <FnButton text="取消" type="default" click={context?.close} />
-            <FnButton
-              text="提交"
-              type="primary"
-              click={context?.submit}
-            />
+            <FnButton text="提交" type="primary" click={context?.submit} />
           </div>
         ),
         footerRight: () => slotLabel("footerRight 页脚右侧"),
@@ -58,7 +64,7 @@ const crudState = reactive<FnCrudState<WorkflowRecord>>({
     },
   },
   request: { ...api },
-}) as unknown as FnCrudState<WorkflowRecord>;
+}) as unknown as FnCrudState<RowType>;
 
 useFnCrud({ state: crudState });
 </script>

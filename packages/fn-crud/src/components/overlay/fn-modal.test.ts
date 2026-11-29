@@ -21,7 +21,7 @@ it("从弹窗标题关联对话框，并为图标操作提供名称", async () =
   expect(html).toContain('aria-label="最大化"');
 });
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
-const script = compileScript(descriptor, { id: "fn-modal-test", fs: { fileExists: existsSync, readFile: path => readFileSync(path, "utf8") } });
+const script = compileScript(descriptor, { id: "fn-modal-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
@@ -83,13 +83,13 @@ describe("FnModal footer 默认值", () => {
 
 describe("FnModal 插槽渲染", () => {
   it("合并 props.slots 与真实插槽，并为 footer 插槽提供动态上下文", () => {
-    expect(descriptor.template?.content).toContain(":get-context=\"getSlotContext\"");
+    expect(descriptor.template?.content).toContain(':get-context="getSlotContext"');
     expect(script.content).toContain("? useSlots() : {}");
     expect(script.content).toContain("function getSlotContext()");
   });
 
   it("为所有配置型 slots 提供 modal 上下文 getter", () => {
-    expect(descriptor.template?.content).toContain(":get-context=\"getSlotContext\"");
+    expect(descriptor.template?.content).toContain(':get-context="getSlotContext"');
     expect(script.content).toContain("function getSlotContext()");
     expect(script.content).not.toContain("getContext");
     for (const slotName of ["headerActionLeft", "headerActionRight", "bodyLeft", "bodyRight"]) {

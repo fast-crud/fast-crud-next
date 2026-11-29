@@ -7,5 +7,5 @@ import App from "./App.vue";
 import "@fast-crud/fn-admin-shared/mock";
 import { router } from "./router";
 import { adminI18n } from "./locale";
-installFnCrud({ i18n: adminI18n, commonOptions: () => ({ size: 13, density: "comfort" }) });
+installFnCrud({ i18n: adminI18n, commonOptions: () => ({ size: 14, density: "comfort" }) });
 createApp(App).use(adminI18n).use(router).mount("#app");

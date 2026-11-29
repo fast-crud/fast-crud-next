@@ -1,0 +1,8 @@
+**/dist/
+**/dist-ssr/
+**/coverage/
+**/.history/
+docs/.vitepress/cache/
+pnpm-lock.yaml
+**/*.tsbuildinfo
+packages/fn-admin/

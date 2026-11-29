@@ -1,9 +1,17 @@
 <script setup lang="tsx">
-import { reactive } from "vue"
-import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next"
-import { api, type DemoRow } from "./api"
+import { reactive } from "vue";
+import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { createCrudApi } from "../../../../service/crud-api";
 
-const state = reactive<FnCrudState<DemoRow>>({
+interface RowType {
+  id: number;
+  name: string;
+  latency: number;
+}
+
+const api = createCrudApi<RowType>("FnAdminDemoSorting");
+
+const state = reactive<FnCrudState<RowType>>({
   id: "shared-demo-sorting",
   heading: { title: "表头排序", description: "连续点击「耗时（毫秒）」表头，依次查看升序、降序和取消排序。" },
   columns: {
@@ -11,9 +19,9 @@ const state = reactive<FnCrudState<DemoRow>>({
     latency: { key: "latency", title: "耗时（毫秒）", cell: { sortable: true, width: 150 } },
   },
   request: api,
-})
+});
 
-useFnCrud({ state })
+useFnCrud({ state });
 </script>
 
 <template>

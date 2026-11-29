@@ -13,7 +13,7 @@ export function createRowSelectionColumn(options: {
   changeSelection: (change: FnTableRowSelectionChange) => void;
   togglePageSelection: (selected: boolean) => void;
 }): FnCrudColumn {
-  const selectedCount = options.pageKeys.filter(key => options.selectedRowKeys.includes(key)).length;
+  const selectedCount = options.pageKeys.filter((key) => options.selectedRowKeys.includes(key)).length;
   const isSingle = options.rowSelect.type === "single";
   return {
     key: "__fn_selection_column",
@@ -25,16 +25,20 @@ export function createRowSelectionColumn(options: {
       resizable: false,
       class: "fn-table-selection-column",
       slots: {
-        header: () => isSingle ? null : <FnCheckbox
-          text={options.rowSelect.title || "选择当前页"}
-          modelValue={options.pageKeys.length > 0 && selectedCount === options.pageKeys.length}
-          indeterminate={selectedCount > 0 && selectedCount < options.pageKeys.length}
-          disabled={options.pageKeys.length === 0}
-          onChange={options.togglePageSelection}
-        />,
+        header: () =>
+          isSingle ? null : (
+            <FnCheckbox
+              text={options.rowSelect.title || "选择当前页"}
+              modelValue={options.pageKeys.length > 0 && selectedCount === options.pageKeys.length}
+              indeterminate={selectedCount > 0 && selectedCount < options.pageKeys.length}
+              disabled={options.pageKeys.length === 0}
+              onChange={options.togglePageSelection}
+            />
+          ),
       },
-      render: ({ row, index }: FnRowContext) => isSingle
-        ? <FnRadio
+      render: ({ row, index }: FnRowContext) =>
+        isSingle ? (
+          <FnRadio
             class="fn-table-checkbox"
             name={options.radioName}
             modelValue={options.selectedRowKeys[0]}
@@ -42,12 +46,14 @@ export function createRowSelectionColumn(options: {
             label={`选择第 ${index + 1} 条记录`}
             onChange={() => options.changeSelection({ type: "row", row, index, selected: true })}
           />
-        : <FnCheckbox
+        ) : (
+          <FnCheckbox
             class="fn-table-checkbox"
             text={`选择第 ${index + 1} 条记录`}
             modelValue={options.selectedRowKeys.includes(options.getRecordId(row, index))}
-            onChange={selected => options.changeSelection({ type: "row", row, index, selected })}
-          />,
+            onChange={(selected) => options.changeSelection({ type: "row", row, index, selected })}
+          />
+        ),
     },
   };
 }
@@ -108,7 +114,7 @@ export function useSelection(props: FnCrudOptions, data: Ref<FnTableRow[]>) {
   function syncSelectionForRows(rows: FnTableRow[]): void {
     if (!props.rowSelect?.crossPage) {
       const currentKeys = new Set(rows.map((row, index) => getRecordId(row, index)));
-      const keys = selectedRowKeys.value.filter(key => currentKeys.has(key));
+      const keys = selectedRowKeys.value.filter((key) => currentKeys.has(key));
       if (keys.length !== selectedRowKeys.value.length) {
         props.rowSelect?.onChange?.(keys);
       }

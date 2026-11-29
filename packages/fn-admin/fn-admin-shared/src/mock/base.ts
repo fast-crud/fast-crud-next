@@ -2,7 +2,7 @@ import * as _ from "lodash-es";
 function copyList(originList: any, newList: any, options: any, parentId?: any) {
   for (const item of originList) {
     const newItem: any = _.cloneDeep(item);
-    if(parentId!= null && newItem.parentId == null){
+    if (parentId != null && newItem.parentId == null) {
       newItem.parentId = parentId;
     }
 
@@ -62,8 +62,9 @@ const mockUtil: any = {
       options.copyTimes = 11;
     }
     const list: any = [];
-    const seed = options.list.slice(0, 5);
-    while (seed.length > 0 && seed.length < 5) {
+    const seedSize = options.seedSize ?? 5;
+    const seed = options.list.slice(0, seedSize);
+    while (seed.length > 0 && seed.length < seedSize) {
       seed.push(seed[seed.length % options.list.length]);
     }
     for (let i = 0; i < options.copyTimes; i++) {
@@ -141,6 +142,10 @@ const mockUtil: any = {
                         return false;
                       }
                     }
+                  } else if (options.fuzzyFields?.includes(key) && typeof item[key] === "string") {
+                    if (!item[key].includes(String(value).trim())) {
+                      allFound = false;
+                    }
                   } else if (item[key] !== value) {
                     allFound = false;
                   }
@@ -176,15 +181,15 @@ const mockUtil: any = {
           }
           return {
             code: 0,
-            msg: "success",
+            message: "success",
             data: {
               records: records,
               total: data.length,
               limit,
-              offset
-            }
+              offset,
+            },
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/get",
@@ -195,10 +200,10 @@ const mockUtil: any = {
           const current = findById(req.body.id, list);
           return {
             code: 0,
-            msg: "success",
-            data: current
+            message: "success",
+            data: current,
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/byIds",
@@ -208,10 +213,10 @@ const mockUtil: any = {
           const res = findByIds(ids, list);
           return {
             code: 0,
-            msg: "success",
-            data: res
+            message: "success",
+            data: res,
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/add",
@@ -221,10 +226,10 @@ const mockUtil: any = {
           list.unshift(req.body);
           return {
             code: 0,
-            msg: "success",
-            data: _.cloneDeep(req.body)
+            message: "success",
+            data: _.cloneDeep(req.body),
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/update",
@@ -244,10 +249,10 @@ const mockUtil: any = {
           }
           return {
             code: 0,
-            msg: "success",
-            data: null
+            message: "success",
+            data: null,
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/delete",
@@ -256,10 +261,10 @@ const mockUtil: any = {
           delById(req, list);
           return {
             code: 0,
-            msg: "success",
-            data: null
+            message: "success",
+            data: null,
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/batchDelete",
@@ -274,10 +279,10 @@ const mockUtil: any = {
           }
           return {
             code: 0,
-            msg: "success",
-            data: null
+            message: "success",
+            data: null,
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/delete",
@@ -286,10 +291,10 @@ const mockUtil: any = {
           delById(req, list);
           return {
             code: 0,
-            msg: "success",
-            data: null
+            message: "success",
+            data: null,
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/all",
@@ -297,10 +302,10 @@ const mockUtil: any = {
         handle(): any {
           return {
             code: 0,
-            msg: "success",
-            data: list
+            message: "success",
+            data: list,
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/cellUpdate",
@@ -321,17 +326,17 @@ const mockUtil: any = {
           } else {
             item = {
               id: ++options.idGenerator,
-              [req.body.key]: req.body.value
+              [req.body.key]: req.body.value,
             };
             list.unshift(item);
           }
 
           return {
             code: 0,
-            msg: "success",
-            data: item
+            message: "success",
+            data: item,
           };
-        }
+        },
       },
       {
         path: "/mock/" + name + "/columnUpdate",
@@ -353,13 +358,13 @@ const mockUtil: any = {
           }
           return {
             code: 0,
-            msg: "success",
-            data: null
+            message: "success",
+            data: null,
           };
-        }
-      }
+        },
+      },
     ];
-  }
+  },
 };
 
 export default mockUtil;

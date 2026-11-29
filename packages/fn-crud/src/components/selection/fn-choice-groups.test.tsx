@@ -16,7 +16,7 @@ function loadComponent(path: string): Component {
   const script = compileScript(descriptor, {
     id: path,
     inlineTemplate: true,
-    fs: { fileExists: existsSync, readFile: file => readFileSync(file, "utf8") },
+    fs: { fileExists: existsSync, readFile: (file) => readFileSync(file, "utf8") },
   });
   const { outputText } = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
   const module = { exports: {} as { default: Component } };
@@ -49,9 +49,11 @@ const renderer = createRenderer<HostElement, HostElement>({
   createComment: () => element("#comment"),
   setText: () => undefined,
   setElementText: () => undefined,
-  patchProp: (node, key, _oldValue, value) => { node.props[key] = value; },
-  parentNode: node => node.parent ?? null,
-  nextSibling: node => node.parent?.children[(node.parent.children.indexOf(node)) + 1] ?? null,
+  patchProp: (node, key, _oldValue, value) => {
+    node.props[key] = value;
+  },
+  parentNode: (node) => node.parent ?? null,
+  nextSibling: (node) => node.parent?.children[node.parent.children.indexOf(node) + 1] ?? null,
   insert(node, parent, anchor) {
     node.parent = parent;
     const index = anchor ? parent.children.indexOf(anchor) : parent.children.length;
@@ -78,7 +80,13 @@ it("单选组只更新一个值，且保留选项原始类型", async () => {
   const selected = ref<FnOptionValue>();
   const root = element("root");
   const app = renderer.createApp(() => (
-    <FnRadioGroup modelValue={selected.value} options={options} onUpdate:modelValue={(value: FnOptionValue) => { selected.value = value; }} />
+    <FnRadioGroup
+      modelValue={selected.value}
+      options={options}
+      onUpdate:modelValue={(value: FnOptionValue) => {
+        selected.value = value;
+      }}
+    />
   ));
   app.mount(root);
   const [first, second, disabled] = inputs(root);
@@ -97,7 +105,13 @@ it("复选组切换项目时发出新数组并保留其他选中项", async () =
   const selected = ref<FnOptionValue[]>([0]);
   const root = element("root");
   const app = renderer.createApp(() => (
-    <FnCheckboxGroup modelValue={selected.value} options={options} onUpdate:modelValue={(value: FnOptionValue[]) => { selected.value = value; }} />
+    <FnCheckboxGroup
+      modelValue={selected.value}
+      options={options}
+      onUpdate:modelValue={(value: FnOptionValue[]) => {
+        selected.value = value;
+      }}
+    />
   ));
   app.mount(root);
   const [first, second] = inputs(root);

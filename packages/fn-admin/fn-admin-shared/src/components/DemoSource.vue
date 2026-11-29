@@ -26,9 +26,7 @@ async function openSource() {
   try {
     const code = await load();
     source.value = code;
-    highlightedSource.value = await import("./highlight-demo-source")
-      .then(({ highlightDemoSource }) => highlightDemoSource(code))
-      .catch(() => undefined);
+    highlightedSource.value = await import("./highlight-demo-source").then(({ highlightDemoSource }) => highlightDemoSource(code)).catch(() => undefined);
   } catch {
     failed.value = true;
   } finally {
@@ -95,22 +93,33 @@ async function openSource() {
     border-radius: 6px;
     background: rgb(127 127 127 / 10%);
     color: inherit;
-    font: 13px/1.65 "Cascadia Mono", Consolas, monospace;
+    font:
+      13px/1.65 "Cascadia Mono",
+      Consolas,
+      monospace;
     tab-size: 2;
 
-    code { font: inherit; }
+    code {
+      font: inherit;
+    }
   }
 
   .shiki {
     background-color: var(--shiki-light-bg, #fff);
 
-    &, span { color: var(--shiki-light, inherit); }
+    &,
+    span {
+      color: var(--shiki-light, inherit);
+    }
   }
 
   &--dark .shiki {
     background-color: var(--shiki-dark-bg, #24292e);
 
-    &, span { color: var(--shiki-dark, inherit); }
+    &,
+    span {
+      color: var(--shiki-dark, inherit);
+    }
   }
 }
 </style>

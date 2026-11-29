@@ -33,7 +33,10 @@ export function createFnFeedbackQueue() {
     });
     const duration = settings?.duration ?? 3000;
     if (duration !== 0) {
-      timers.set(id, setTimeout(() => remove(id), duration > 0 && Number.isFinite(duration) ? duration : 3000));
+      timers.set(
+        id,
+        setTimeout(() => remove(id), duration > 0 && Number.isFinite(duration) ? duration : 3000),
+      );
     }
   }
 
@@ -43,7 +46,7 @@ export function createFnFeedbackQueue() {
       clearTimeout(timer);
       timers.delete(id);
     }
-    items.value = items.value.filter(item => item.id !== id);
+    items.value = items.value.filter((item) => item.id !== id);
   }
 
   function destroy(): void {
@@ -60,7 +63,7 @@ export function createFnFeedbackQueue() {
     warning: (options: FnFeedbackInput) => open("warning", options),
     warn: (options: FnFeedbackInput) => open("warning", options),
     info: (options: FnFeedbackInput) => open("info", options),
-    open: (options: FnFeedbackInput) => open(typeof options === "string" ? "info" : options?.type ?? "info", options),
+    open: (options: FnFeedbackInput) => open(typeof options === "string" ? "info" : (options?.type ?? "info"), options),
     loading: (options: FnFeedbackInput) => open("loading", options),
     destroy,
   };

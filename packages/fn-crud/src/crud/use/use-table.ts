@@ -6,14 +6,26 @@ import { isFnComputeValue } from "./use-compute";
 import type { FnCrudPreferencesController } from "./use-preferences";
 import type { FnColumnSettingsColumn, FnCrudOptions, FnTableFilterChange, FnTableRow } from "../../types/index";
 
-export function useTable(props: FnCrudOptions, resolvedColumns: Ref<FnCrudOptions["columns"]>, rowHandleProps: Ref<Record<string, any>>, searchForm: Record<string, any>, getPreferences: () => FnCrudPreferencesController) {
+export function useTable(
+  props: FnCrudOptions,
+  resolvedColumns: Ref<FnCrudOptions["columns"]>,
+  rowHandleProps: Ref<Record<string, any>>,
+  searchForm: Record<string, any>,
+  getPreferences: () => FnCrudPreferencesController,
+) {
   const data = ref<FnTableRow[]>([]);
   const loading = ref(false);
   const columnSettingsOpen = ref(false);
   const size = computed(() => props.size ?? 13);
   const pageSize = computed(() => getPreferences().pageSize.value);
   const density = computed(() => getPreferences().density.value);
-  const page = reactive({ current: props.pagination?.current || 1, get pageSize() { return pageSize.value; }, total: 0 });
+  const page = reactive({
+    current: props.pagination?.current || 1,
+    get pageSize() {
+      return pageSize.value;
+    },
+    total: 0,
+  });
   const sort = ref({ prop: "", asc: true });
   const tabsCounts = ref<Record<string, number>>({});
   const selection = useSelection(props, data);
@@ -51,7 +63,9 @@ export function useTable(props: FnCrudOptions, resolvedColumns: Ref<FnCrudOption
         };
       })
       .sort((left, right) => (left.order ?? Number.MAX_SAFE_INTEGER) - (right.order ?? Number.MAX_SAFE_INTEGER))
-      .map(({ key, title, show, fixed, order, setting, dynamic }) => includeOrder ? { key, title, show, fixed, order, setting, dynamic } : { key, title, show, fixed, setting, dynamic });
+      .map(({ key, title, show, fixed, order, setting, dynamic }) =>
+        includeOrder ? { key, title, show, fixed, order, setting, dynamic } : { key, title, show, fixed, setting, dynamic },
+      );
   }
 
   function saveColumnWidth(value: { key: string; width: number }): void {

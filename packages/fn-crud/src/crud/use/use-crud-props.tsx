@@ -1,13 +1,27 @@
 import { Check, ListChecks, Pencil, Plus, RotateCcw, Trash2, X } from "@lucide/vue";
 import { computed, markRaw, shallowReadonly, unref, type Ref } from "vue";
 import FnButton from "../../components/button/fn-button.vue";
-import { isFnComputeValue, useCompute } from "./use-compute";
-import { FN_CRUD_BLANK_COLUMN_KEY } from "./use-fn-crud";
 import { useMerge } from "../../components/use/use-merge";
+import type {
+  DictOption,
+  DictValue,
+  FnColumnSettingsColumn,
+  FnCrudColumn,
+  FnCrudOptions,
+  FnDynamic,
+  FnFormColumn,
+  FnRenderSlot,
+  FnRowContext,
+  FnSearchColumn,
+  FnSearchProps,
+  FnTableLayoutRow,
+  FnTableProps,
+  FnTableRow,
+} from "../../types/index";
 import { getColumnType } from "../type";
-import type { DictOption, DictValue, FnColumnSettingsColumn, FnCrudColumn, FnCrudOptions, FnDynamic, FnFormColumn, FnRenderSlot, FnRowContext, FnSearchColumn, FnSearchProps, FnTableLayoutRow, FnTableProps, FnTableRow } from "../../types/index";
+import { isFnComputeValue } from "./use-compute";
+import { FN_CRUD_BLANK_COLUMN_KEY } from "./use-fn-crud";
 export { createRowSelectionColumn } from "./use-selection";
-const { compute, resolveComputedValue } = useCompute();
 
 export const defaultCrudButtonIcons = {
   add: markRaw(Plus),
@@ -23,14 +37,15 @@ export function useResolvedColumns<Row>(props: Pick<FnCrudOptions<Row>, "columns
   const { merge } = useMerge();
   return computed(() => {
     const columns: Record<string, FnCrudColumn<Row>> = {};
-    for (const [key, column] of Object.entries(props.columns)) {
+    for (const [key, config] of Object.entries(props.columns)) {
+      const column: FnCrudColumn<Row> = config.key === undefined ? merge({ key }, config) : config;
       const type = unref(column.type);
       if (!type || type.length === 0) {
         columns[key] = column;
         continue;
       }
       const names = typeof type === "string" ? [type] : type;
-      const defaults = names.map(name => {
+      const defaults = names.map((name) => {
         const definition = getColumnType(name);
         if (!definition && import.meta.env.DEV) {
           console.warn("[FnCrud] 未知字段类型", { key, type: name });
@@ -52,12 +67,8 @@ export function useSearchProps(props: FnCrudOptions, columns: Ref<FnCrudOptions[
       const column = columns.value[key];
       const override = source[key];
       if (!column?.search && !override) continue;
-      const { search: merged } = merge({ search:{component: { placeholder: column?.title }}}, { search: column?.search }, { search: override });
-      source[key] = merge(
-        {},
-        { title: column?.title },
-        merged,
-      ) as FnSearchColumn;
+      const { search: merged } = merge({ search: { component: { placeholder: column?.title } } }, { search: column?.search }, { search: override });
+      source[key] = merge({}, { title: column?.title }, merged) as FnSearchColumn;
     }
     const slots = { ...props.search?.slots };
     const defaultSlot = searchSlot || props.slots?.search;
@@ -71,22 +82,38 @@ export function useRowHandleProps<Row>(props: FnCrudOptions<Row>, editRow: (ctx:
     const { buttons: customButtons, render: customRender, ...options } = props.rowHandle || {};
     const buttons = {
       edit: { show: true, text: "编辑", type: "link", icon: defaultCrudButtonIcons.edit, click: editRow, ...customButtons?.edit },
-      delete: { show: true, text: "删除", type: "link", icon: defaultCrudButtonIcons.delete, danger: true, disabled: !props.request.delRequest, click: openDeleteDialog, ...customButtons?.delete },
-      ...Object.fromEntries(Object.entries(customButtons || {}).filter(([key]) => key !== "edit" && key !== "delete").map(([key, button]) => [key, { show: true, ...button }])),
+      delete: {
+        show: true,
+        text: "删除",
+        type: "link",
+        icon: defaultCrudButtonIcons.delete,
+        danger: true,
+        disabled: !props.request.delRequest,
+        click: openDeleteDialog,
+        ...customButtons?.delete,
+      },
+      ...Object.fromEntries(
+        Object.entries(customButtons || {})
+          .filter(([key]) => key !== "edit" && key !== "delete")
+          .map(([key, button]) => [key, { show: true, ...button }]),
+      ),
     };
-    const bindContext = (callback: ((context: FnRowContext<Row>) => unknown) | ((context?: FnRowContext<Row>) => unknown) | undefined, context: FnRowContext<Row>) => callback ? () => callback(context) : undefined;
+    const bindContext = (callback: ((context: FnRowContext<Row>) => unknown) | ((context?: FnRowContext<Row>) => unknown) | undefined, context: FnRowContext<Row>) =>
+      callback ? () => callback(context) : undefined;
     return {
       width: 160,
       ...options,
-      render: customRender || ((context: FnRowContext<Row>) => (
-        <div class="fn-table-cell-buttons">
-          {Object.entries(buttons).map(([key, button]) => {
-            const { click, ...buttonProps } = button;
-            const items = button.items?.map(({ click: itemClick, ...item }) => ({ ...item, click: bindContext(itemClick, context) }));
-            return <FnButton key={key} {...buttonProps} items={items} click={bindContext(click, context)} />;
-          })}
-        </div>
-      )),
+      render:
+        customRender ||
+        ((context: FnRowContext<Row>) => (
+          <div class="fn-table-cell-buttons">
+            {Object.entries(buttons).map(([key, button]) => {
+              const { click, ...buttonProps } = button;
+              const items = button.items?.map(({ click: itemClick, ...item }) => ({ ...item, click: bindContext(itemClick, context) }));
+              return <FnButton key={key} {...buttonProps} items={items} click={bindContext(click, context)} />;
+            })}
+          </div>
+        )),
     };
   });
 }
@@ -142,7 +169,7 @@ export function useActionbarProps(
   props: FnCrudOptions,
   openAddForm: () => unknown,
   selectedRowKeys: Readonly<Ref<readonly (string | number)[]>>,
-  onSelect: (buttonKey: string, itemKey: string) => void
+  onSelect: (buttonKey: string, itemKey: string) => void,
 ) {
   return computed(() => {
     const buttons = { ...props.actionbar?.buttons };
@@ -175,7 +202,7 @@ export function useToolbarProps(
     onUpdateDensity: (density: "compact" | "comfort") => void;
     onResetColumnSettings: () => void;
     bodyBottomSlot?: FnRenderSlot;
-  }
+  },
 ) {
   return computed(() => {
     const toolbar = props.toolbar || { show: true, buttons: {} };
@@ -207,21 +234,27 @@ export function useHeadingProps(props: FnCrudOptions, getSelectedRowKeys: () => 
   });
 }
 
-export function useTabsProps(props: FnCrudOptions, columns: Ref<FnCrudOptions["columns"]>, searchForm: Record<string, any>, tabsCounts: Ref<Record<string, number>>, applySearch: () => void) {
+export function useTabsProps(
+  props: FnCrudOptions,
+  columns: Ref<FnCrudOptions["columns"]>,
+  searchForm: Record<string, any>,
+  tabsCounts: Ref<Record<string, number>>,
+  applySearch: () => void,
+) {
   return computed(() => {
     const refCol = props.tabs?.refCol;
     const cell = refCol && columns.value[refCol]?.cell;
     const options = cell && !isFnComputeValue(cell) ? unref(cell.component?.options) : undefined;
     const data: DictOption[] = Array.isArray(options) ? options : [];
-    const tabs = new Map(data.map(item => [String(item.value), item]));
+    const tabs = new Map(data.map((item) => [String(item.value), item]));
     if (refCol && data.length && !tabs.has("")) tabs.set("", { label: "全部", value: "" });
     for (const [key, item] of Object.entries(props.tabs?.tabs || {})) tabs.set(key, { ...tabs.get(key), ...item });
     return {
       show: props.tabs?.show,
       tabs: Array.from(tabs.values())
-        .filter(item => item.show !== false)
+        .filter((item) => item.show !== false)
         .sort((left, right) => Number(right.value === "") - Number(left.value === ""))
-        .map(item => ({ ...item, count: tabsCounts.value[String(item.value)] ?? item.count ?? 0 })),
+        .map((item) => ({ ...item, count: tabsCounts.value[String(item.value)] ?? item.count ?? 0 })),
       modelValue: searchForm[refCol || ""] ?? "",
       slots: props.tabs?.slots,
       "onUpdate:modelValue": (value: DictValue) => {
@@ -256,14 +289,16 @@ export function useTableRenderProps(props: FnCrudOptions, tableProps: Ref<FnTabl
 }
 
 export function useLayoutProps(props: FnCrudOptions): Ref<FnTableLayoutRow[]> {
-  return computed(() => props.layout || [{ cols: [{ type: "header" }] }, { cols: [{ type: "actionbar" }, { type: "tabs", style: { flex: 1 } }, { type: "search" }, { type: "toolbar" }] }]);
+  return computed(
+    () => props.layout || [{ cols: [{ type: "header" }] }, { cols: [{ type: "actionbar" }, { type: "tabs", style: { flex: 1 } }, { type: "search" }, { type: "toolbar" }] }],
+  );
 }
 
 export function useFormProps(resolvedColumns: Ref<FnCrudOptions["columns"]>) {
   return computed(() => {
     const columns: Record<string, FnDynamic<FnFormColumn>> = {};
-    for (const [key, { form, show,title }] of Object.entries(resolvedColumns.value)) {
-      columns[key] = { title,show, ...form };
+    for (const [key, { form, show, title }] of Object.entries(resolvedColumns.value)) {
+      columns[key] = { title, show, ...form };
     }
     return { columns };
   });

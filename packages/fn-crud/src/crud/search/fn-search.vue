@@ -7,8 +7,6 @@
       :key="column.key"
       v-bind="getComponent(column)"
       :model-value="searchState.form[column.key]"
-      scope="table-search"
-      :field-label="column.title"
       @update:model-value="updateField(column.key, $event)"
       @press-enter="submit"
     />
@@ -39,32 +37,36 @@ const resolvedProps = computed(
   () =>
     resolveComputedValue({ columns: props.columns, buttons: props.buttons, formProps: props.formProps }, context.value) as Omit<FnSearchProps, "columns"> & {
       columns: Record<string, FnSearchColumn>;
-    }
+    },
 );
 const searchColumns = computed(() =>
   Object.entries(resolvedProps.value.columns)
     .map(([key, column]) => ({ ...column, key }))
-    .filter(column => column.show !== false)
-    .sort((a, b) => (a.order || 0) - (b.order || 0))
+    .filter((column) => column.show !== false)
+    .sort((a, b) => (a.order || 0) - (b.order || 0)),
 );
 const buttonProps = computed(
   () =>
     resolvedProps.value.buttons || {
       search: { text: "查询", type: "default", icon: Search, click: submit },
       reset: { text: "重置", type: "default", icon: RotateCcw, click: reset },
-    }
+    },
 );
-const contextualButtonProps = computed(() => Object.fromEntries(Object.entries(buttonProps.value).map(([key, button]) => [
-  key,
-  {
-    ...button,
-    click: button.click ? () => button.click?.(context.value) : undefined,
-    items: button.items?.map((item: FnButtonItem<FnSearchContext>) => ({
-      ...item,
-      click: item.click ? () => item.click?.(context.value) : undefined,
-    })),
-  },
-])));
+const contextualButtonProps = computed(() =>
+  Object.fromEntries(
+    Object.entries(buttonProps.value).map(([key, button]) => [
+      key,
+      {
+        ...button,
+        click: button.click ? () => button.click?.(context.value) : undefined,
+        items: button.items?.map((item: FnButtonItem<FnSearchContext>) => ({
+          ...item,
+          click: item.click ? () => item.click?.(context.value) : undefined,
+        })),
+      },
+    ]),
+  ),
+);
 function getComponent(column: FnSearchColumnResolved): { name: string | Component; [key: string]: any } {
   const resolvedComponent = resolveComputedValue(column.component || {}, context.value);
   const component = { ...resolvedComponent, name: resolvedComponent.name ?? FnInput };
