@@ -3,6 +3,8 @@ import { markRaw, reactive } from "vue";
 import { FnButton, FnCrud, FnInput, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
 
+defineOptions({ name: "CrudFormSlotsDemo" });
+
 interface RowType {
   id: number;
   name: string;

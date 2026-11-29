@@ -2,6 +2,8 @@
 import { FnButton, useFnUiServices } from "@fast-crud/fast-crud-next";
 import { adminText } from "../../../preferences";
 
+defineOptions({ name: "ComponentsFeedbackDemo" });
+
 const { message, notification } = useFnUiServices();
 const examples = [
   {

@@ -6,12 +6,12 @@
 
 | 组件 | 值与事件 | 常用属性 |
 | --- | --- | --- |
-| `FnInput` | `v-model` 绑定字符串或数字，`blur` 收到失焦事件，后置按钮点击时发出 `after-button-click` 并提供鼠标事件。 | `type` 默认 `text`。设置 `type="number"` 后更新值为数字，清空时为 `undefined`。设置 `clear` 后，有值且未禁用、非只读时显示清除按钮，文本清空为 `''`。`multiline` 渲染文本域，支持 `clear`。`label` 可提供控件名称。`prefix` 和 `suffix` 显示前后缀文本。`afterButton` 设置后置按钮，接受 `text`、`ariaLabel`、`disabled` 和 `loading`。 |
+| `FnInput` | `v-model` 绑定字符串或数字，`blur` 收到失焦事件，后置按钮点击时发出 `after-button-click` 并提供鼠标事件。 | `type` 默认 `text`。设置 `type="number"` 后更新值为数字，清空时为 `undefined`。设置 `clear` 后，有值且未禁用、非只读时显示清除按钮，文本清空为 `''`。`multiline` 渲染文本域，支持 `clear`。可通过原生 `aria-label` 提供控件名称。`prefix` 和 `suffix` 显示前后缀文本。`afterButton` 设置后置按钮，接受 `text`、`ariaLabel`、`disabled` 和 `loading`。 |
 | `FnCheckbox` | `v-model` 绑定布尔值，`change` 接收 `(checked, event)`。 | `label` 显示可点击的标签文字，`text` 为无文字的复选框命名。`indeterminate` 设置半选，`disabled` 禁用。 |
 | `FnSwitch` | `v-model` 绑定布尔值，默认 `false`。`change` 接收 `(checked, event)`。 | `label` 提供开关名称，`disabled` 禁用。 |
 | `FnRadio` | `v-model` 绑定当前选项，`change` 接收 `(value, event)`。 | 必填 `value` 为字符串、数字或布尔值。同组使用同一个 `name`。`label` 提供选项名称。 |
-| `FnRadioGroup` | `v-model` 绑定单个值。 | `label` 提供组名，`options` 接受含 `value`、`label` 的数组。可对整组或单个选项设置 `disabled`。 |
-| `FnCheckboxGroup` | `v-model` 更新选中值数组。 | `label` 和 `options` 与单选组用法相同。 |
+| `FnRadioGroup` | `v-model` 绑定单个值。 | `options` 接受含 `value`、`label` 的数组。可对整组或单个选项设置 `disabled`。 |
+| `FnCheckboxGroup` | `v-model` 更新选中值数组。 | `options` 与单选组用法相同。 |
 | `FnSelect` | `v-model` 绑定单个值。启用 `multiple` 后绑定数组，并将已选项显示为可移除的标签。 | `label` 可为控件和选项列表命名。输入文字筛选 `options`。启用 `clearable` 且有可清空的选项时，鼠标悬停在控件上会在展开图标的位置显示清空按钮。在 FnSearch 中默认宽度为 100px，在 FnForm 中默认宽度为 100%。 |
 | `FnDictTag` | 用 `options` 格式化单个值或值数组。 | 默认显示标签。`autoColor` 启用自动染色。`type="text"` 显示纯文本，`separator` 控制文本分隔符。 |
 | `FnTag` | 默认插槽提供标签内容，无额外上下文。 | `color` 接受 `success`、`warning` 等语义色或 CSS 颜色。 |
@@ -19,7 +19,7 @@
 | `FnButton`、`FnDropdownButton` | `FnButton` 接收 `click` 回调，下拉按钮可监听 `select` 取得菜单键。 | 常用 `text`、`type`、`disabled`、`loading`、`items`。见[按钮配置](./actions.md)。 |
 | `FnModal`、`FnDrawer` | 独立控制浮层。CRUD 提交表单见[表单与弹窗](./forms.md)。 | 浮层使用标题作为可访问名称。受控弹窗和纯确认操作见[独立弹窗与确认框](./modal.md)。 |
 
-Fn 基础字段控件在 CRUD 表单、搜索区和表格单元格中会使用对应的字段标题。独立使用时，控件从自身的标签、提示或按钮文案生成无障碍名称。
+表单通过原生标签关联字段控件。在搜索区和表格单元格中，可通过组件配置传入控件已有的标签参数，例如在 `component.label` 中设置 `FnSwitch` 的名称。
 
 ## 可清除输入框
 

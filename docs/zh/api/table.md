@@ -135,6 +135,8 @@ rowSelect: {
 
 FnCrud 保存列显隐、顺序、固定和用户实际调整的宽度，以及每页条数和密度。保存的值优先于开发者配置。应给同一路由上的不同列表设置不同 `id`。
 
+FnCrud 在首次请求前一次应用保存的列设置、每页条数和密度。用户通过分页或工具栏修改设置时，FnCrud 会保存更新后的偏好，并调用对应的 `pagination["onUpdate:pageSize"]` 或 `onUpdate:density`。
+
 字段设为右固定时，填充剩余宽度的空白列位于右固定区域之前，字段可与右固定的行操作列相邻显示。
 
 默认使用 `localStorage`。设置 `preferenceStorage` 时，提供 `get(key)` 和 `set(key, preferences)`，可选 `remove(key)`。方法支持 Promise。远端读取抛错时，组件尝试使用本地快照。存储键使用 `fn-crud:<id>`，未提供 `id` 时取路由路径。

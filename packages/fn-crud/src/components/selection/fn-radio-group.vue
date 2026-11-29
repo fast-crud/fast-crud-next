@@ -1,8 +1,7 @@
 <template>
-  <div class="fn-radio-group" role="radiogroup" :aria-label="label || fieldLabel">
+  <div class="fn-radio-group" role="radiogroup">
     <label v-for="option in visibleOptions" :key="typeof option.value + ':' + option.value" class="fn-radio-group-option">
       <FnRadio
-        :name="name ?? groupName"
         :model-value="modelValue"
         :value="option.value"
         :label="option.label"
@@ -15,24 +14,21 @@
 </template>
 
 <script setup lang="tsx">
-import { computed, inject, useId } from "vue";
-import { fnFieldLabelKey } from "../render/context.ts";
+import { computed } from "vue";
 import FnRadio from "./fn-radio.vue";
 import type { FnOptionValue, FnSelectOption } from "./types";
+
+defineOptions({ name: "FnRadioGroup" });
 
 const props = withDefaults(
   defineProps<{
     modelValue?: FnOptionValue;
     options?: FnSelectOption[];
-    name?: string;
-    label?: string;
     disabled?: boolean;
   }>(),
   { modelValue: undefined, options: () => [] },
 );
 defineEmits<{ "update:modelValue": [value: FnOptionValue] }>();
-const fieldLabel = inject(fnFieldLabelKey, undefined);
-const groupName = useId();
 const visibleOptions = computed(() => props.options.filter((option) => option.show !== false));
 </script>
 

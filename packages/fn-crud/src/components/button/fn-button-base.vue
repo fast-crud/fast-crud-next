@@ -2,7 +2,7 @@
   <span class="fn-button-wrap" :style="buttonStyle">
     <button
       ref="buttonRef"
-      v-bind="$attrs"
+      v-bind="attrs"
       class="fn-button"
       :class="buttonClasses"
       :type="nativeType"
@@ -30,13 +30,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, toValue } from "vue";
+import { useAttrs, computed, ref, toValue } from "vue";
 import type { CSSProperties } from "vue";
 import FnIcon from "../icon/fn-icon.vue";
 import { useFnButtonRipple } from "./use-fn-button-ripple.ts";
 import type { FnButtonBaseProps } from "./types";
 
-defineOptions({ inheritAttrs: false });
+defineOptions({ name: "FnButtonBase", inheritAttrs: false });
+
+const attrs = useAttrs();
 const props = withDefaults(defineProps<FnButtonBaseProps>(), { type: "primary", shape: "default", loading: false, disabled: false, danger: false });
 const emit = defineEmits<{ click: [event: MouseEvent] }>();
 const buttonRef = ref<HTMLButtonElement>();

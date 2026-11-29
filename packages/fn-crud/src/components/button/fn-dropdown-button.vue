@@ -32,7 +32,7 @@ import FnButtonBase from "./fn-button-base.vue";
 import type { FnButtonItem, FnDropdownButtonProps } from "./types";
 import { fnCrudFontSizeKey } from "../provider/context";
 
-defineOptions({ inheritAttrs: false });
+defineOptions({ name: "FnDropdownButton", inheritAttrs: false });
 const props = withDefaults(defineProps<FnDropdownButtonProps<void>>(), { type: "primary", shape: "default", loading: false, disabled: false, danger: false });
 const emit = defineEmits<{ select: [key: string] }>();
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);

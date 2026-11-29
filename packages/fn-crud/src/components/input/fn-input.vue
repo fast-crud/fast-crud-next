@@ -8,9 +8,9 @@
     <textarea
       v-if="multiline"
       ref="inputElement"
-      v-bind="$attrs"
+      v-bind="attrs"
       class="fn-input"
-      :class="{ 'fn-input--has-clear': canClear && !$attrs.readonly }"
+      :class="{ 'fn-input--has-clear': canClear && !attrs.readonly }"
       :value="modelValue"
       :disabled="disabled"
       :placeholder="placeholder"
@@ -21,9 +21,9 @@
     <input
       v-else
       ref="inputElement"
-      v-bind="$attrs"
+      v-bind="attrs"
       class="fn-input"
-      :class="{ 'fn-input--has-clear': canClear && !$attrs.readonly }"
+      :class="{ 'fn-input--has-clear': canClear && !attrs.readonly }"
       :value="modelValue"
       :disabled="disabled"
       :placeholder="placeholder"
@@ -32,7 +32,7 @@
       @input="handleInput"
       @blur="$emit('blur', $event)"
     />
-    <button v-if="canClear && !$attrs.readonly" type="button" class="fn-input-clear" aria-label="清除文本" title="清除文本" @mousedown.prevent @click.stop="clearValue">
+    <button v-if="canClear && !attrs.readonly" type="button" class="fn-input-clear" aria-label="清除文本" title="清除文本" @mousedown.prevent @click.stop="clearValue">
       <X width="1em" height="1em" aria-hidden="true" />
     </button>
     <span v-if="suffix" class="fn-input-suffix">{{ suffix }}</span>
@@ -52,18 +52,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, unref, useAttrs, type CSSProperties } from "vue";
+import { computed, ref, useAttrs, type CSSProperties } from "vue";
 import { X } from "@lucide/vue";
-import { fnFieldLabelKey } from "../render/context.ts";
 
-defineOptions({ inheritAttrs: false });
+defineOptions({ name: "FnInput", inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
     modelValue?: string | number;
     disabled?: boolean;
     clear?: boolean;
-    label?: string;
     placeholder?: string;
     type?: string;
     multiline?: boolean;
@@ -73,7 +71,6 @@ const props = withDefaults(
   }>(),
   { type: "text", clear: false },
 );
-const fieldLabel = inject(fnFieldLabelKey, undefined);
 const emit = defineEmits<{
   "update:modelValue": [value: string | number | undefined];
   blur: [event: FocusEvent];
@@ -90,7 +87,7 @@ const wrapperStyle = computed(() => {
 });
 const ariaLabel = computed(() => {
   const externalLabel = attrs["aria-label"];
-  return typeof externalLabel === "string" ? externalLabel : props.label || unref(fieldLabel) || props.placeholder;
+  return typeof externalLabel === "string" ? externalLabel : props.placeholder;
 });
 
 function clearValue(): void {

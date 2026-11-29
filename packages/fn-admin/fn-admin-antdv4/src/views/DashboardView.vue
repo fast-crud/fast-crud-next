@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { Card, Col, Row, Statistic, Table, Tag } from "ant-design-vue";
+
+defineOptions({ name: "AntdvDashboardView" });
+
 const activity = computed(() => [
   { key: 1, action: "新增服务", target: "证书自动续期", time: "刚刚", status: "完成" },
   { key: 2, action: "更新环境", target: "边缘节点同步", time: "12 分钟前", status: "完成" },

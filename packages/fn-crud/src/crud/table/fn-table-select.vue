@@ -22,9 +22,9 @@
     <Teleport to="body">
       <FnModal v-bind="dialogProps" v-model:open="open" class="fn-table-select-dialog" @confirm="confirm">
         <div class="fn-table-select-content"><FnCrud v-bind="tableOptions" /></div>
-        <template #footerLeft
-          ><span class="fn-table-select-summary">{{ draft ? `已选择：${getLabel(draft)}` : "请选择一条记录" }}</span></template
-        >
+        <template #footerLeft>
+          <span class="fn-table-select-summary">{{ draft ? `已选择：${getLabel(draft)}` : "请选择一条记录" }}</span>
+        </template>
       </FnModal>
     </Teleport>
   </div>
@@ -38,6 +38,8 @@ import FnModal from "../../components/overlay/fn-modal.vue";
 import { useFnUiServices } from "../../components/use/use-fn-ui-services";
 import { useMerge } from "../../components/use/use-merge";
 import type { FnCrudOptions, FnModalProps, FnTablePageQuery, FnTablePageResult, FnTableRow, FnTableSelectProps } from "../../types/index.ts";
+
+defineOptions({ name: "FnTableSelect" });
 
 const props = withDefaults(defineProps<FnTableSelectProps>(), { title: "选择记录", placeholder: "请选择", disabled: false, allowClear: true });
 const { notification } = useFnUiServices();

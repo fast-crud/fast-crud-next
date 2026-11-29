@@ -1,4 +1,4 @@
-import { computed, ref } from "vue";
+import { computed, readonly, ref, shallowRef, type Ref } from "vue";
 import { FN_CRUD_BLANK_COLUMN_KEY } from "./use-fn-crud";
 import { isFnComputeValue, useCompute } from "./use-compute";
 import type { FnFeedbackApi } from "../../components/provider/context";
@@ -88,44 +88,62 @@ export function createFnCrudPreferenceSnapshot(columns: FnCrudPreferences["colum
   return { columns: { ...columns }, pageSize, density };
 }
 
-export function useFnCrudPreferences(
-  props: FnCrudOptions,
-  getColumns: () => Record<string, FnCrudColumn<any>>,
-  getDefaultColumnSettings: () => FnColumnSettingsColumn[],
-  notification: FnFeedbackApi,
-) {
-  const columnPreferences = ref<FnCrudPreferences["columns"]>({});
-  const pageSizePreference = ref<number>();
-  const densityPreference = ref<"compact" | "comfort">();
+export function getColumnSettings(columns: Record<string, FnCrudColumn<any>>): FnColumnSettingsColumn[] {
+  return Object.entries(columns)
+    .filter(([key]) => isPreferenceColumn(key))
+    .map(([key, column]) => {
+      const sourceCell = column.cell;
+      const dynamic = isFnComputeValue(sourceCell);
+      const cell = dynamic ? undefined : sourceCell;
+      return {
+        order: cell?.order ?? Number.MAX_SAFE_INTEGER,
+        setting: { key, title: column.title, show: column.show ?? cell?.show ?? true, fixed: cell?.fixed, setting: cell?.setting, dynamic },
+      };
+    })
+    .sort((left, right) => left.order - right.order)
+    .map(({ setting }) => setting);
+}
+
+function isPreferenceColumn(key: string): boolean {
+  return key !== "rowHandle" && key !== FN_CRUD_BLANK_COLUMN_KEY && key !== "__fn_selection_column";
+}
+
+export function useFnCrudPreferences(props: FnCrudOptions, baseColumns: Readonly<Ref<Record<string, FnCrudColumn<any>>>>, notification: FnFeedbackApi) {
+  const savedPreferences = shallowRef<FnCrudPreferences>({ columns: {} });
   const preferencesLoaded = ref(false);
-  const preferencesKey = ref("");
-  const preferencesStorage = computed(() => createFnCrudPreferenceStorage(props.preferenceStorage));
-  const pageSize = computed(() => pageSizePreference.value ?? props.pagination?.pageSize ?? 10);
-  const density = computed(() => densityPreference.value ?? props.density ?? "comfort");
+  const storage = computed(() => createFnCrudPreferenceStorage(props.preferenceStorage));
+  const pageSize = computed(() => savedPreferences.value.pageSize ?? props.pagination?.pageSize ?? 10);
+  const density = computed(() => savedPreferences.value.density ?? props.density ?? "comfort");
+  const columns = computed(() => mergeFnCrudPreferences(baseColumns.value, savedPreferences.value));
+  const defaultOrderByKey = computed(() => new Map(getColumnSettings(baseColumns.value).map(({ key }, order) => [key, order])));
+  let preferencesKey = "";
   let preferenceSaveQueue: Promise<void> = Promise.resolve();
 
   function savePreferences(): void {
-    if (!preferencesLoaded.value || !preferencesKey.value) return;
-    const snapshot = createFnCrudPreferenceSnapshot(columnPreferences.value, pageSizePreference.value, densityPreference.value);
-    const save = preferenceSaveQueue.then(() => preferencesStorage.value.set(preferencesKey.value, snapshot));
+    if (!preferencesLoaded.value || !preferencesKey) return;
+    const key = preferencesKey;
+    const target = storage.value;
+    const { columns, pageSize, density } = savedPreferences.value;
+    const snapshot = createFnCrudPreferenceSnapshot(columns, pageSize, density);
+    const save = preferenceSaveQueue.then(() => target.set(key, snapshot));
     preferenceSaveQueue = save.catch((error) => {
       notification.error({ message: "列表偏好保存失败", description: String(error) });
     });
   }
 
   function normalizeColumnPreferences(savedColumns: FnCrudPreferences["columns"]): FnCrudPreferences["columns"] {
-    const defaults = new Map(getDefaultColumnSettings().map((column, order) => [column.key, { column, order }]));
+    const defaults = defaultOrderByKey.value;
     const result: FnCrudPreferences["columns"] = {};
 
     for (const [key, saved] of Object.entries(savedColumns)) {
-      const base = getColumns()[key];
-      const defaultSetting = defaults.get(key);
-      if (!base || key === "rowHandle" || key === FN_CRUD_BLANK_COLUMN_KEY || key === "__fn_selection_column" || !defaultSetting) continue;
+      const base = baseColumns.value[key];
+      const defaultOrder = defaults.get(key);
+      if (!base || defaultOrder === undefined) continue;
       const cell = isFnComputeValue(base.cell) ? undefined : base.cell;
       const preference = { ...saved };
       if (preference.show === (base.show ?? cell?.show ?? true)) delete preference.show;
       if (preference.fixed === (cell?.fixed ?? null)) delete preference.fixed;
-      if (preference.order === cell?.order || preference.order === defaultSetting.order) delete preference.order;
+      if (preference.order === cell?.order || preference.order === defaultOrder) delete preference.order;
       if (preference.width === cell?.width) delete preference.width;
       if (Object.keys(preference).length) result[key] = preference;
     }
@@ -134,18 +152,16 @@ export function useFnCrudPreferences(
   }
 
   async function initializePreferences(): Promise<void> {
-    preferencesKey.value = getFnCrudPreferenceKey(props.id, globalThis.location?.href || "");
+    preferencesKey = getFnCrudPreferenceKey(props.id, globalThis.location?.href || "");
     try {
-      const preferences = await preferencesStorage.value.get(preferencesKey.value);
+      const preferences = await storage.value.get(preferencesKey);
       if (preferences) {
-        const savedColumns = preferences.columns && typeof preferences.columns === "object" ? preferences.columns : {};
-        columnPreferences.value = normalizeColumnPreferences(savedColumns);
-        if (typeof preferences.pageSize === "number" && Number.isFinite(preferences.pageSize) && preferences.pageSize > 0) {
-          pageSizePreference.value = preferences.pageSize;
-        }
-        if (preferences.density === "compact" || preferences.density === "comfort") {
-          densityPreference.value = preferences.density;
-        }
+        const { columns, pageSize, density } = preferences;
+        savedPreferences.value = {
+          columns: normalizeColumnPreferences(columns && typeof columns === "object" ? columns : {}),
+          pageSize: typeof pageSize === "number" && Number.isFinite(pageSize) && pageSize > 0 ? pageSize : undefined,
+          density: density === "compact" || density === "comfort" ? density : undefined,
+        };
       }
     } catch (error) {
       notification.warning?.({ message: "读取列表偏好失败，使用默认设置", description: String(error) });
@@ -155,14 +171,13 @@ export function useFnCrudPreferences(
   }
 
   function updateColumnSettings(columns: FnColumnSettingsColumn[]): void {
-    const defaults = getDefaultColumnSettings();
-    const defaultByKey = new Map(defaults.map((column, order) => [column.key, { column, order }]));
-    const next = { ...columnPreferences.value };
+    const defaults = defaultOrderByKey.value;
+    const next = { ...savedPreferences.value.columns };
 
     for (const [order, setting] of columns.entries()) {
-      const base = getColumns()[setting.key];
-      const defaultSetting = defaultByKey.get(setting.key);
-      if (!base || !defaultSetting || isFnComputeValue(base.cell) || setting.setting?.show === false || setting.setting?.disabled) continue;
+      const base = baseColumns.value[setting.key];
+      const defaultOrder = defaults.get(setting.key);
+      if (!base || defaultOrder === undefined || isFnComputeValue(base.cell) || setting.setting?.show === false || setting.setting?.disabled) continue;
 
       const preference = { ...next[setting.key] };
       const baseCell = base.cell || {};
@@ -170,56 +185,53 @@ export function useFnCrudPreferences(
       else preference.show = setting.show;
       if (setting.fixed === baseCell.fixed) delete preference.fixed;
       else preference.fixed = setting.fixed ?? null;
-      if (order === defaultSetting.order) delete preference.order;
+      if (order === defaultOrder) delete preference.order;
       else preference.order = order;
 
       if (Object.keys(preference).length) next[setting.key] = preference;
       else delete next[setting.key];
     }
 
-    columnPreferences.value = next;
+    savedPreferences.value = { ...savedPreferences.value, columns: next };
     savePreferences();
   }
 
   function saveColumnWidth({ key, width }: { key: string; width: number }): void {
-    if (!getColumns()[key] || key === "rowHandle" || key === FN_CRUD_BLANK_COLUMN_KEY || key === "__fn_selection_column") return;
-    columnPreferences.value = { ...columnPreferences.value, [key]: { ...columnPreferences.value[key], width } };
+    if (!baseColumns.value[key] || !isPreferenceColumn(key)) return;
+    const { columns } = savedPreferences.value;
+    savedPreferences.value = { ...savedPreferences.value, columns: { ...columns, [key]: { ...columns[key], width } } };
     savePreferences();
   }
 
   function resetColumnSettings(): void {
-    columnPreferences.value = {};
+    savedPreferences.value = { ...savedPreferences.value, columns: {} };
     savePreferences();
   }
 
   function changeDensity(value: "compact" | "comfort"): void {
-    densityPreference.value = value;
+    savedPreferences.value = { ...savedPreferences.value, density: value };
     props["onUpdate:density"]?.(value);
     savePreferences();
   }
 
   function setPageSize(value: number): void {
-    pageSizePreference.value = value;
+    savedPreferences.value = { ...savedPreferences.value, pageSize: value };
     props.pagination?.["onUpdate:pageSize"]?.(value);
     savePreferences();
   }
 
   return {
-    columnPreferences,
-    pageSizePreference,
-    densityPreference,
-    preferencesLoaded,
-    preferencesKey,
+    savedPreferences: readonly(savedPreferences),
+    preferencesLoaded: readonly(preferencesLoaded),
+    columns,
     pageSize,
     density,
     initializePreferences,
-    savePreferences,
     updateColumnSettings,
     changeDensity,
     setPageSize,
     saveColumnWidth,
     resetColumnSettings,
-    mergeColumns: mergeFnCrudPreferences,
   };
 }
 

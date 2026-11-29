@@ -52,7 +52,8 @@
           />
           <tr v-if="!data.length">
             <td :colspan="columns.length" class="fn-table-empty">
-              <FnRender v-if="slots?.empty" :render="slots.empty" :ctx="{ columns, loading }" /><template v-else>{{ emptyText || "暂无数据" }}</template>
+              <FnRender v-if="slots?.empty" :render="slots.empty" :ctx="{ columns, loading }" />
+              <template v-else>{{ emptyText || "暂无数据" }}</template>
             </td>
           </tr>
         </tbody>
@@ -79,6 +80,8 @@ import { isFnComputeValue } from "../use/use-compute";
 import type { FnDynamic, FnTableColumn, FnTableFilterChange, FnTableProps, FnTableRow as FnTableRowRecord } from "../../types/index.ts";
 import { getFnTableRowKey } from "./row-key.ts";
 import { fnTableSizeKey } from "../../components/provider/context.ts";
+
+defineOptions({ name: "FnTable" });
 
 type FnTableColumnConfig = FnTableColumn<FnTableRowRecord> & { key: string; sourceCell: FnDynamic<FnTableColumn<FnTableRowRecord>> };
 const props = withDefaults(defineProps<FnTableProps>(), { data: () => [], loading: false, emptyText: "暂无数据", sort: () => ({ prop: "", asc: true }) });
@@ -488,6 +491,7 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
     td {
       background: var(--fn-color-bg-container);
       overflow: hidden;
+      vertical-align: middle;
     }
   }
 

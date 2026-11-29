@@ -1,5 +1,5 @@
 <template>
-  <div class="fn-checkbox-group" role="group" :aria-label="label || fieldLabel">
+  <div class="fn-checkbox-group" role="group">
     <label v-for="option in visibleOptions" :key="typeof option.value + ':' + option.value" class="fn-checkbox-group-option">
       <FnCheckbox
         :model-value="selectedValues.includes(option.value)"
@@ -13,22 +13,21 @@
 </template>
 
 <script setup lang="tsx">
-import { computed, inject } from "vue";
-import { fnFieldLabelKey } from "../render/context.ts";
+import { computed } from "vue";
 import FnCheckbox from "./fn-checkbox.vue";
 import type { FnOptionValue, FnSelectOption } from "./types";
+
+defineOptions({ name: "FnCheckboxGroup" });
 
 const props = withDefaults(
   defineProps<{
     modelValue?: FnOptionValue | FnOptionValue[];
     options?: FnSelectOption[];
-    label?: string;
     disabled?: boolean;
   }>(),
   { options: () => [] },
 );
 const emit = defineEmits<{ "update:modelValue": [value: FnOptionValue[]] }>();
-const fieldLabel = inject(fnFieldLabelKey, undefined);
 const selectedValues = computed(() => {
   const value = props.modelValue;
   if (Array.isArray(value)) return value;

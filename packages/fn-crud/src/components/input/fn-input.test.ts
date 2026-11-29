@@ -19,7 +19,6 @@ function loadInputScript(attrs: Record<string, unknown> = {}) {
   const module = { exports: {} as any };
   const dependencies = {
     vue: { ...require("vue"), useAttrs: () => attrs },
-    "../render/context.ts": { fnFieldLabelKey: Symbol("fnFieldLabel") },
     "@lucide/vue": { X: {} },
   };
   new Function("require", "module", "exports", compiled.outputText)(

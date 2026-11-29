@@ -8,7 +8,7 @@
         role="dialog"
         aria-modal="true"
         :aria-labelledby="title || slots?.title ? titleId : undefined"
-        v-bind="$attrs"
+        v-bind="attrs"
       >
         <div ref="headerRef" class="fn-modal-titlebar">
           <div class="fn-modal-title-group">
@@ -58,7 +58,7 @@
 
 <script setup lang="ts">
 import { Maximize2, Minimize2, X } from "@lucide/vue";
-import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch, type CSSProperties } from "vue";
+import { useAttrs, computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch, type CSSProperties } from "vue";
 import FnButton from "../button/fn-button.vue";
 import FnRender from "../render/fn-render.ts";
 import type { FnModalProps } from "./types";
@@ -66,7 +66,9 @@ import type { FnSlots } from "../render/types";
 import { useMerge } from "../use/use-merge";
 import { fnCrudFontSizeKey } from "../provider/context";
 
-defineOptions({ inheritAttrs: false });
+defineOptions({ name: "FnModal", inheritAttrs: false });
+
+const attrs = useAttrs();
 
 const props = withDefaults(defineProps<FnModalProps>(), {
   open: false,

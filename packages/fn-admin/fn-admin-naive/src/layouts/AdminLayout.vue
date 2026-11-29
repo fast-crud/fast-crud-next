@@ -7,6 +7,8 @@ import { adminLanguageOptions, adminPreferences, adminText, setAdminLanguage, to
 import { adminMenuConfig, type AdminPageConfig } from "../router/config";
 import DemoSource from "@fast-crud/fn-admin-shared/components/DemoSource.vue";
 
+defineOptions({ name: "NaiveAdminLayout" });
+
 const route = useRoute(); const router = useRouter(); const { message } = createDiscreteApi(["message"]);
 const collapsed = ref(false);
 type MenuOption = { label: string; key: string; disabled?: boolean; icon?: () => ReturnType<typeof h>; children?: MenuOption[] };

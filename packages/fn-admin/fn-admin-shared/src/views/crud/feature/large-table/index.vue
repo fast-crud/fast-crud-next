@@ -4,6 +4,8 @@ import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "../../../../service/crud-api";
 import { columnKeys } from "./mock";
 
+defineOptions({ name: "CrudFeatureLargeTableDemo" });
+
 export interface RowType {
   id: number;
   [key: `value${number}`]: string;

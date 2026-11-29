@@ -29,6 +29,8 @@ import { computed, inject, nextTick, onBeforeUnmount, ref, useId, useTemplateRef
 import { getFloatingPosition, type FnFloatingPlacement } from "./floating-position";
 import { fnCrudFontSizeKey } from "../provider/context";
 
+defineOptions({ name: "FnFloatingPanel" });
+
 const props = defineProps<{
   kind: "tooltip" | "popover";
   placement: FnFloatingPlacement;

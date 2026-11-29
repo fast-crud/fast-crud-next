@@ -12,9 +12,10 @@
       @click="selectTab(item.value)"
     >
       <FnRender v-if="slots?.item" :render="slots.item" :ctx="{ item, active: modelValue === item.value }" />
-      <template v-else
-        >{{ item.label }}<span v-if="showCount" class="fn-tabs-count">{{ item.count || 0 }}</span></template
-      >
+      <template v-else>
+        {{ item.label }}
+        <span v-if="showCount" class="fn-tabs-count">{{ item.count || 0 }}</span>
+      </template>
     </button>
     <FnRender v-if="slots?.after" :render="slots.after" :ctx="{ tabs, modelValue }" />
   </div>
@@ -24,6 +25,7 @@
 import { nextTick, onMounted, ref, toRefs, watch } from "vue";
 import FnRender from "../../components/render/fn-render.ts";
 import type { DictOption, DictValue, FnSlots } from "../../types/index.ts";
+defineOptions({ name: "FnTabs" });
 const props = withDefaults(defineProps<{ show?: boolean; tabs: DictOption[]; modelValue?: DictValue; showCount?: boolean; slots?: FnSlots }>(), {
   show: true,
   modelValue: "",

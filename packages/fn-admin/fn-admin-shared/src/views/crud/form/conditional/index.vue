@@ -4,6 +4,8 @@ import { FnCrud, FnInput, compute, type FnCrudState, useFnCrud } from "@fast-cru
 import DemoSelect from "@fast-crud/fn-admin-shared/components/DemoSelect.vue";
 import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
 
+defineOptions({ name: "CrudFormConditionalDemo" });
+
 interface RowType {
   id: number;
   name: string;

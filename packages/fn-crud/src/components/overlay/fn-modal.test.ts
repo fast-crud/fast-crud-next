@@ -26,6 +26,7 @@ const compiled = ts.transpileModule(script.content, { compilerOptions: { module:
 const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
 const loadDependency = (name: string) => {
+  if (name === "vue") return { ...require(name), useAttrs: () => ({}) };
   if (name === "@lucide/vue" || name === "../button/fn-button.vue" || name === "../render/fn-render.ts") {
     return {};
   }

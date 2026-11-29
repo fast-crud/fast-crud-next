@@ -38,7 +38,7 @@ const FnTableCell: FunctionalComponent<FnTableCellProps, { componentRef: [instan
   );
 
   function renderContent(): VNodeChild {
-    const { render, component, title } = column;
+    const { render, component } = column;
     if (slots?.default) return slots.default(context);
     if (show === false) return null;
     if (typeof render === "function") return render(context);
@@ -56,7 +56,6 @@ const FnTableCell: FunctionalComponent<FnTableCellProps, { componentRef: [instan
           {...componentProps}
           name={componentProps.name}
           ref={(instance) => emit("componentRef", instance)}
-          fieldLabel={title}
           onUpdate:modelValue={(nextValue) => {
             set(context.row, column.key, nextValue);
           }}

@@ -9,6 +9,8 @@
 import FnButton from "../../components/button/fn-button.vue";
 import type { FnActionbarProps } from "../../types/index.ts";
 
+defineOptions({ name: "FnActionbar" });
+
 defineProps<FnActionbarProps>();
 const emit = defineEmits<{ select: [buttonKey: string, itemKey: string] }>();
 </script>

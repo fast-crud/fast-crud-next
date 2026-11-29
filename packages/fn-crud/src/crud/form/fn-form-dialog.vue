@@ -16,6 +16,8 @@ import { useFnUiServices } from "../../components/use/use-fn-ui-services";
 import { useMerge } from "../../components/use/use-merge";
 import FnForm from "../../components/form/fn-form.vue";
 
+defineOptions({ name: "FnFormDialog" });
+
 const { notification } = useFnUiServices();
 const { merge } = useMerge();
 const { resolveComputedValue } = useCompute();

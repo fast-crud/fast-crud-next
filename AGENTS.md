@@ -40,6 +40,7 @@
 - 同一类组件及其配套文件应聚合到同一功能目录，例如按钮组件、按钮基础组件、按钮组、下拉按钮及相关 composable / 测试统一放在 `components/button`；表格、搜索、CRUD 表单、操作栏和工具栏等按 CRUD 领域放在 `crud` 下对应目录。
 - 新增或迁移组件时优先按职责和复用边界分类，不按文件类型拆目录；组件实现、样式、测试、类型辅助文件和专属 composable 应尽量就近归档。调整内部目录后同步更新所有引用及包入口导出。
 - Vue 单文件组件使用 Vue 3 Composition API 和 `<script setup lang="tsx">`；公开配置、事件和组合式函数保留明确的 TypeScript 类型。
+- 所有使用 `<script setup>` 的 Vue 组件都必须通过 `defineOptions({ name: "XxxXxxx" })` 显式声明组件名。组件名使用至少两个单词组成的大驼峰（PascalCase）命名，例如 `UserProfile`。
 - 配置示例优先保留静态对象结构；动态值优先使用叶子节点属性上的 `ref`、`computed` 或 `compute(...)`，不要仅为动态单个属性包装整块 `form`、`cell` 或 `component`。只有对象结构本身确实随上下文变化时才整体使用 `compute(...)`。
 - 单个查询字段的专属配置直接写在 `columns[key].search` 中，例如在 `columns.product.search.component` 中设置查询组件及其 `placeholder`。避免在 `search.columns[key]` 中另写同一字段的配置。
 - 所有返回 VNode 的 render 方法使用 TSX/JSX 语法编写，不使用 `h()` 拼接 render 树。

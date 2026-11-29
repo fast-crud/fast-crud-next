@@ -28,6 +28,8 @@ import { provideFnModal } from "./dialog.ts";
 import { useFnUiServices } from "../use/use-fn-ui-services";
 import type { FnDialogContext, FnDialogProps, FnModalService, FnDialogRecord } from "./types";
 
+defineOptions({ name: "FnModalProvider" });
+
 const dialogs = shallowReactive<FnDialogRecord[]>([]);
 const { notification } = useFnUiServices();
 let nextDialogId = 0;

@@ -13,6 +13,8 @@
 import FnFeedbackIcon from "./fn-feedback-icon.vue";
 import type { FnFeedbackItem } from "./fn-feedback.ts";
 
+defineOptions({ name: "FnMessage" });
+
 defineProps<{ items: FnFeedbackItem[] }>();
 </script>
 

@@ -50,7 +50,10 @@
     </div>
     <template #footer>
       <div class="fn-column-settings-footer">
-        <button class="fn-column-settings-reset" type="button" @click="reset"><RotateCcw width="1em" height="1em" />还原</button>
+        <button class="fn-column-settings-reset" type="button" @click="reset">
+          <RotateCcw width="1em" height="1em" />
+          还原
+        </button>
         <div class="fn-column-settings-confirm"><FnButtonBase type="primary" text="确定" :icon="Check" @click="confirm" /></div>
       </div>
     </template>
@@ -66,6 +69,8 @@ import FnCheckbox from "../../components/selection/fn-checkbox.vue";
 import FnDrawer from "../../components/overlay/fn-drawer.vue";
 import FnRender from "../../components/render/fn-render.ts";
 import type { FnColumnSettingsColumn, FnSlots } from "../../types/index.ts";
+
+defineOptions({ name: "FnColumnSettings" });
 
 const props = defineProps<{ modelValue: boolean; columns: FnColumnSettingsColumn[]; slots?: FnSlots }>();
 const emit = defineEmits<{ "update:modelValue": [value: boolean]; "update:columns": [columns: FnColumnSettingsColumn[]]; reset: [] }>();

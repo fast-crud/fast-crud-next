@@ -12,7 +12,10 @@ function loadComponent(name: string, dependencies: Record<string, unknown> = {})
   const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
   const require = createRequire(import.meta.url);
   const module = { exports: {} as any };
-  const loadDependency = (id: string) => (id in dependencies ? dependencies[id] : require(id));
+  const loadDependency = (id: string) => {
+    if (id === "vue") return { ...require(id), useAttrs: () => ({}) };
+    return id in dependencies ? dependencies[id] : require(id);
+  };
   new Function("require", "module", "exports", compiled.outputText)(loadDependency, module, module.exports);
   return module.exports.default;
 }

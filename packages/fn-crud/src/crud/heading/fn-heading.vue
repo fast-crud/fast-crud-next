@@ -12,6 +12,8 @@
 import FnRender from "../../components/render/fn-render.ts";
 import type { FnSlots } from "../../types/index.ts";
 
+defineOptions({ name: "FnHeading" });
+
 defineProps<{
   show?: boolean;
   title?: string;

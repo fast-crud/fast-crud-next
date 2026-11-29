@@ -1,31 +1,21 @@
 <template>
   <span class="fn-radio-control" :class="{ 'is-disabled': disabled, 'is-checked': Object.is(modelValue, value) }">
-    <input
-      class="fn-radio"
-      type="radio"
-      :name="name"
-      :value="value"
-      :checked="Object.is(modelValue, value)"
-      :disabled="disabled"
-      :aria-label="label || fieldLabel"
-      v-bind="$attrs"
-      @change="change"
-    />
+    <input class="fn-radio" type="radio" :value="value" :checked="Object.is(modelValue, value)" :disabled="disabled" :aria-label="label" v-bind="attrs" @change="change" />
     <span class="fn-radio-icon" aria-hidden="true"></span>
   </span>
 </template>
 
 <script setup lang="tsx">
-import { inject } from "vue";
-import { fnFieldLabelKey } from "../render/context.ts";
+import { useAttrs } from "vue";
 import type { FnOptionValue } from "./types";
 
-defineOptions({ inheritAttrs: false });
-const props = withDefaults(defineProps<{ modelValue?: FnOptionValue; value: FnOptionValue; name?: string; label?: string; disabled?: boolean }>(), {
+defineOptions({ name: "FnRadio", inheritAttrs: false });
+
+const attrs = useAttrs();
+const props = withDefaults(defineProps<{ modelValue?: FnOptionValue; value: FnOptionValue; label?: string; disabled?: boolean }>(), {
   modelValue: undefined,
   disabled: false,
 });
-const fieldLabel = inject(fnFieldLabelKey, undefined);
 const emit = defineEmits<{ "update:modelValue": [value: FnOptionValue]; change: [value: FnOptionValue, event: Event] }>();
 
 function change(event: Event): void {

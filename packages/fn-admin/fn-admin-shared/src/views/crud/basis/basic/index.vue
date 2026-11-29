@@ -3,6 +3,8 @@ import { markRaw, reactive } from "vue";
 import { FnButton, FnCrud, FnInput, isFnComputeValue, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
 
+defineOptions({ name: "CrudBasisBasicDemo" });
+
 interface RowType {
   id: number;
   name: string;

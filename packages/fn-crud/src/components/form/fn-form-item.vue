@@ -16,6 +16,8 @@
 import { provide } from "vue";
 import { fnFormItemValidateKey } from "./context.ts";
 
+defineOptions({ name: "FnFormItem" });
+
 const props = defineProps<{ label?: string; error?: string; help?: string; htmlFor?: string; validate?: () => void | Promise<void> }>();
 provide(fnFormItemValidateKey, () => props.validate?.());
 </script>

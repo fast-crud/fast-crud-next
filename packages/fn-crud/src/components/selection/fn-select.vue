@@ -2,8 +2,8 @@
   <div
     ref="field"
     class="fn-select"
-    :class="[$attrs.class, { 'is-open': open, 'is-disabled': disabled, 'fn-select--single-line': singleLine }]"
-    :style="[$attrs.style as StyleValue, minWidthStyle]"
+    :class="[attrs.class, { 'is-open': open, 'is-disabled': disabled, 'fn-select--single-line': singleLine }]"
+    :style="[attrs.style as StyleValue, minWidthStyle]"
     @click="openFromField"
     @focusout="handleFocusOut"
   >
@@ -31,12 +31,17 @@
           </button>
         </FnTag>
         <template v-if="singleLine">
-          <span v-if="hiddenTags.length" class="fn-select-overflow" :title="hiddenTags.map((item) => item.label).join('、')" :aria-label="'另有 ' + hiddenTags.length + ' 个已选项'"
-            >+{{ hiddenTags.length }}</span
+          <span
+            v-if="hiddenTags.length"
+            class="fn-select-overflow"
+            :title="hiddenTags.map((item) => item.label).join('、')"
+            :aria-label="'另有 ' + hiddenTags.length + ' 个已选项'"
           >
-          <span v-for="digits in overflowDigits" :key="digits" class="fn-select-overflow fn-select-measure fn-select-overflow-probe" aria-hidden="true"
-            >+{{ "0".repeat(digits) }}</span
-          >
+            +{{ hiddenTags.length }}
+          </span>
+          <span v-for="digits in overflowDigits" :key="digits" class="fn-select-overflow fn-select-measure fn-select-overflow-probe" aria-hidden="true">
+            +{{ "0".repeat(digits) }}
+          </span>
           <span ref="inputProbe" class="fn-select-input-probe fn-select-measure" aria-hidden="true" />
         </template>
       </template>
@@ -48,7 +53,7 @@
         role="combobox"
         autocomplete="off"
         aria-autocomplete="list"
-        :aria-label="String($attrs['aria-label'] || label || fieldLabel || placeholder)"
+        :aria-label="String(attrs['aria-label'] || label || placeholder)"
         :aria-expanded="open"
         :aria-controls="open ? listId : undefined"
         :aria-activedescendant="open && activeIndex >= 0 ? optionId(activeIndex) : undefined"
@@ -88,13 +93,7 @@
   <Teleport to="body">
     <Transition name="fn-select-panel">
       <div v-if="open" ref="panel" class="fn-select-panel" :style="[panelStyle, crudFontSizeStyle]">
-        <div
-          :id="listId"
-          role="listbox"
-          :aria-label="String($attrs['aria-label'] || label || fieldLabel || placeholder)"
-          :aria-labelledby="$attrs['aria-labelledby'] as string | undefined"
-          :aria-multiselectable="multiple || undefined"
-        >
+        <div :id="listId" role="listbox">
           <div
             v-for="(option, index) in filteredOptions"
             :id="optionId(index)"
@@ -121,13 +120,12 @@
 <script setup lang="tsx">
 import { Check, ChevronDown, X } from "@lucide/vue";
 import { computed, inject, nextTick, ref, useAttrs, useId, watch, type CSSProperties, type StyleValue } from "vue";
-import { fnFieldLabelKey } from "../render/context.ts";
 import { fnCrudFontSizeKey } from "../provider/context";
 import FnTag from "../tag/fn-tag.vue";
 import { countVisibleTags } from "./select-tag-layout";
 import type { FnOptionValue, FnSelectOption } from "./types";
 
-defineOptions({ inheritAttrs: false });
+defineOptions({ name: "FnSelect", inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     modelValue?: FnOptionValue | FnOptionValue[];
@@ -145,7 +143,6 @@ const props = withDefaults(
 const emit = defineEmits<{ "update:modelValue": [value: FnOptionValue | FnOptionValue[]] }>();
 
 const attrs = useAttrs();
-const fieldLabel = inject(fnFieldLabelKey, undefined);
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
 const crudFontSizeStyle = computed<CSSProperties | undefined>(() =>
   crudFontSize

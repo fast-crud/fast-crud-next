@@ -20,6 +20,8 @@ import FnButtonBase from "../../components/button/fn-button-base.vue";
 import FnColumnSettings from "./fn-column-settings.vue";
 import type { FnButtonProps, FnColumnSettingsColumn, FnSlots } from "../../types/index.ts";
 
+defineOptions({ name: "FnToolbar" });
+
 const props = defineProps<{
   show?: boolean;
   density: "compact" | "comfort";

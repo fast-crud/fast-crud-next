@@ -21,6 +21,8 @@ import { fnCrudContext } from "../provider/context.ts";
 import FnFeedbackIcon from "./fn-feedback-icon.vue";
 import type { FnFeedbackItem } from "./fn-feedback.ts";
 
+defineOptions({ name: "FnNotification" });
+
 defineProps<{ items: FnFeedbackItem[] }>();
 const emit = defineEmits<{ dismiss: [id: number] }>();
 </script>

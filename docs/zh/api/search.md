@@ -16,7 +16,7 @@ columns: {
 },
 ```
 
-Fn 搜索控件默认用字段标题作为可访问名称。搜索项可通过 `title` 设置专用名称，独立搜索项也使用该属性命名。缺省时，搜索组件的 placeholder 使用搜索项 title，显式配置的 placeholder 优先。省略搜索项的 `component.name` 时，使用 `FnInput`。
+可通过 `columns.name.search.component["aria-label"]` 为默认的 `FnInput` 提供名称。显式配置的 `component.placeholder` 优先，未配置时使用对应列的标题作为默认提示。省略搜索项的 `component.name` 时，使用 `FnInput`。
 
 | 路径 | 类型或默认行为 | 用途 |
 | --- | --- | --- |

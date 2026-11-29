@@ -3,6 +3,8 @@ import { computed, ref } from "vue";
 import { FnButton, FnModal } from "@fast-crud/fast-crud-next";
 import { adminPreferences, adminText } from "../preferences";
 
+defineOptions({ name: "DemoSource" });
+
 const props = defineProps<{ path: string }>();
 const sources: Partial<Record<string, () => Promise<string>>> = import.meta.glob<string>(["../views/crud/*/*/index.vue", "../views/components/*/index.vue"], {
   query: "?raw",

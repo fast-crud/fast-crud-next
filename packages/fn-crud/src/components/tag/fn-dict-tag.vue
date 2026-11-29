@@ -19,6 +19,8 @@ import FnIcon from "../icon/fn-icon.vue";
 import FnTag from "./fn-tag.vue";
 import type { FnOptionValue, FnSelectOption } from "../selection/types";
 
+defineOptions({ name: "FnDictTag" });
+
 const props = withDefaults(
   defineProps<{
     modelValue?: FnOptionValue | FnOptionValue[];

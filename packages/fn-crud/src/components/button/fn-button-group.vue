@@ -21,6 +21,8 @@
 import type { FnIconProps } from "../icon/types";
 import FnIcon from "../icon/fn-icon.vue";
 
+defineOptions({ name: "FnButtonGroup" });
+
 export interface FnButtonGroupOption {
   value: string | number;
   label?: string;

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+defineOptions({ name: "DemoSelect" });
+
 withDefaults(
   defineProps<{
     modelValue?: string;

@@ -25,6 +25,8 @@ import FnPopover from "../../components/overlay/fn-popover.vue";
 import FnCheckboxGroup from "../../components/selection/fn-checkbox-group.vue";
 import type { FnOptionValue, FnSelectOption } from "../../components/selection/types";
 
+defineOptions({ name: "FnTableHeaderFilter" });
+
 const props = defineProps<{ options: FnSelectOption[]; value?: unknown; title: string }>();
 const emit = defineEmits<{ change: [values: FnOptionValue[]] }>();
 const open = ref(false);

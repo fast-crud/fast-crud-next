@@ -1,16 +1,14 @@
 <template>
-  <button class="fn-switch" type="button" role="switch" :aria-label="label || fieldLabel" :aria-checked="modelValue" :disabled="disabled" @click="toggle"></button>
+  <button class="fn-switch" type="button" role="switch" :aria-label="label" :aria-checked="modelValue" :disabled="disabled" @click="toggle"></button>
 </template>
 
 <script setup lang="tsx">
-import { inject } from "vue";
-import { fnFieldLabelKey } from "../render/context.ts";
+defineOptions({ name: "FnSwitch" });
 
 const props = withDefaults(defineProps<{ modelValue?: boolean; disabled?: boolean; label?: string }>(), {
   modelValue: false,
   disabled: false,
 });
-const fieldLabel = inject(fnFieldLabelKey, undefined);
 
 const emit = defineEmits<{
   "update:modelValue": [value: boolean];

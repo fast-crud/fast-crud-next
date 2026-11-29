@@ -1,24 +1,15 @@
-import { computed, reactive, ref, type Ref } from "vue";
-import { useTableColumns, useTableProps } from "./use-crud-props";
-import { FN_CRUD_BLANK_COLUMN_KEY } from "./use-fn-crud";
+import { computed, reactive, ref } from "vue";
+import { useTableProps } from "./use-crud-props";
 import { useSelection } from "./use-selection";
-import { isFnComputeValue } from "./use-compute";
-import type { FnCrudPreferencesController } from "./use-preferences";
+import { getColumnSettings, type FnCrudPreferencesController } from "./use-preferences";
 import type { FnColumnSettingsColumn, FnCrudOptions, FnTableFilterChange, FnTableRow } from "../../types/index";
 
-export function useTable(
-  props: FnCrudOptions,
-  resolvedColumns: Ref<FnCrudOptions["columns"]>,
-  rowHandleProps: Ref<Record<string, any>>,
-  searchForm: Record<string, any>,
-  getPreferences: () => FnCrudPreferencesController,
-) {
+export function useTable(props: FnCrudOptions, searchForm: Record<string, any>, preferences: FnCrudPreferencesController) {
   const data = ref<FnTableRow[]>([]);
   const loading = ref(false);
   const columnSettingsOpen = ref(false);
   const size = computed(() => props.size ?? 13);
-  const pageSize = computed(() => getPreferences().pageSize.value);
-  const density = computed(() => getPreferences().density.value);
+  const { pageSize, density } = preferences;
   const page = reactive({
     current: props.pagination?.current || 1,
     get pageSize() {
@@ -29,48 +20,20 @@ export function useTable(
   const sort = ref({ prop: "", asc: true });
   const tabsCounts = ref<Record<string, number>>({});
   const selection = useSelection(props, data);
-  const baseTableColumns = useTableColumns(props, resolvedColumns, rowHandleProps);
   const tableColumns = computed(() => {
-    const columns = getPreferences().mergeColumns(baseTableColumns.value, { columns: getPreferences().columnPreferences.value, pageSize: pageSize.value, density: density.value });
+    const columns = preferences.columns.value;
     if (!selection.selectionColumn.value) return columns;
     return { __fn_selection_column: selection.selectionColumn.value, ...columns };
   });
   const columnSettingsColumns = computed<FnColumnSettingsColumn[]>(() => getColumnSettings(tableColumns.value));
-  const defaultColumnSettings = computed<FnColumnSettingsColumn[]>(() => getColumnSettings(baseTableColumns.value, true));
-  const tableProps = useTableProps(props, tableColumns, data, loading, sort, size, density, changeSort, saveColumnWidth, searchForm, changeFilter);
+  const tableProps = useTableProps(props, tableColumns, data, loading, sort, size, density, changeSort, preferences.saveColumnWidth, searchForm, changeFilter);
   const columnSettingsProps = computed(() => ({
     modelValue: columnSettingsOpen.value,
     columns: columnSettingsColumns.value,
     "onUpdate:modelValue": (value: boolean) => (columnSettingsOpen.value = value),
-    "onUpdate:columns": (columns: FnColumnSettingsColumn[]) => getPreferences().updateColumnSettings(columns),
+    "onUpdate:columns": preferences.updateColumnSettings,
   }));
   let requestId = 0;
-
-  function getColumnSettings(columns: Record<string, any>, includeOrder = false): FnColumnSettingsColumn[] {
-    return Object.entries(columns)
-      .filter(([key]) => key !== "rowHandle" && key !== FN_CRUD_BLANK_COLUMN_KEY && key !== "__fn_selection_column")
-      .map(([key, column]) => {
-        const dynamic = isFnComputeValue(column.cell);
-        const cell = isFnComputeValue(column.cell) ? undefined : column.cell;
-        return {
-          key,
-          title: column.title,
-          show: column.show ?? cell?.show ?? true,
-          fixed: cell?.fixed,
-          order: cell?.order,
-          setting: cell?.setting,
-          dynamic,
-        };
-      })
-      .sort((left, right) => (left.order ?? Number.MAX_SAFE_INTEGER) - (right.order ?? Number.MAX_SAFE_INTEGER))
-      .map(({ key, title, show, fixed, order, setting, dynamic }) =>
-        includeOrder ? { key, title, show, fixed, order, setting, dynamic } : { key, title, show, fixed, setting, dynamic },
-      );
-  }
-
-  function saveColumnWidth(value: { key: string; width: number }): void {
-    getPreferences().saveColumnWidth(value);
-  }
 
   async function refresh(): Promise<void> {
     const id = ++requestId;
@@ -119,13 +82,13 @@ export function useTable(
     const pageSizeChanged = page.pageSize !== nextPageSize;
     updateCurrentPage(current);
     if (pageSizeChanged) {
-      getPreferences().setPageSize(nextPageSize);
+      preferences.setPageSize(nextPageSize);
     }
     await refresh();
   }
 
   function changePage(current: number, pageSize: number): void {
-    if (!getPreferences().preferencesLoaded.value) return;
+    if (!preferences.preferencesLoaded.value) return;
     void turnPage({ current, pageSize });
   }
 
@@ -140,13 +103,10 @@ export function useTable(
     page,
     sort,
     tabsCounts,
-    baseTableColumns,
     tableColumns,
     columnSettingsColumns,
-    defaultColumnSettings,
     tableProps,
     columnSettingsProps,
-    saveColumnWidth,
     refresh,
     applySearch,
     changeSort,

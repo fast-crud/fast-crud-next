@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { NCard, NGrid, NGridItem, NSpace, NStatistic, NTag } from "naive-ui";
+
+defineOptions({ name: "NaiveOverview" });
+
 const activities = [
   { title: "证书自动续期", text: "配置已更新", time: "10:42" },
   { title: "边缘节点同步", text: "同步任务完成", time: "09:18" },

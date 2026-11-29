@@ -3,6 +3,8 @@ import { reactive, ref } from "vue";
 import { FnCrud, type FnCrudExpose, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "../../../../service/crud-api";
 
+defineOptions({ name: "CrudFeatureRowActionsDemo" });
+
 interface RowType {
   id: number;
   name: string;

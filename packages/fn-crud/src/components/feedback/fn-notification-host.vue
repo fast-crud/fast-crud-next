@@ -8,6 +8,8 @@ import FnNotification from "./fn-notification.vue";
 import FnMessage from "./fn-message.vue";
 import { uiContext } from "../provider/context.ts";
 
+defineOptions({ name: "FnNotificationHost" });
+
 const { notificationItems, messageItems, dismissNotification } = uiContext;
 </script>
 

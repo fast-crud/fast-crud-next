@@ -16,7 +16,7 @@ it("accepts a local component object as name", async () => {
           h(FnComponentRender, {
             name: FnCheckbox,
             modelValue: true,
-            fieldLabel: "自定义单价",
+            label: "自定义单价",
           });
       },
     }),
@@ -40,12 +40,11 @@ it("从表单标题关联开关和可见标签", async () => {
   const controlId = html.match(/<label[^>]* for="([^"]+)"/)?.[1];
   expect(controlId).toBeTruthy();
   expect(html.match(/<button[^>]*role="switch"[^>]*>/)?.[0]).toContain(`id="${controlId}"`);
-  expect(html).toContain('aria-label="自定义单价"');
 });
 
-it("搜索控件优先读取字段标题，输入提示仍单独显示", async () => {
+it("搜索控件接收原生 aria-label 和输入提示", async () => {
   const app = createSSRApp(FnSearch, {
-    columns: { name: { title: "名称", component: { placeholder: "输入关键词" }, width: 180 } },
+    columns: { name: { component: { "aria-label": "名称", placeholder: "输入关键词" }, width: 180 } },
   });
   app.provide(fnCrudSearchKey, { form: {}, search: () => {} });
 
@@ -55,11 +54,11 @@ it("搜索控件优先读取字段标题，输入提示仍单独显示", async (
   expect(html).toContain('style="width:180px;"');
 });
 
-it("表格里的交互控件从列标题获取名称", async () => {
+it("表格将组件配置中的 label 传给开关", async () => {
   const html = await renderToString(
     createSSRApp(FnTable, {
       data: [{ custom: true }],
-      columns: { custom: { key: "custom", title: "自定义单价", cell: { component: { name: FnSwitch } } } },
+      columns: { custom: { key: "custom", cell: { component: { name: FnSwitch, label: "自定义单价" } } } },
     }),
   );
 

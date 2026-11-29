@@ -10,6 +10,8 @@ import type { AdminMenuMessageKey } from "../locale";
 import { adminMenuConfig, type AdminPageConfig } from "../router/config";
 import DemoSource from "@fast-crud/fn-admin-shared/components/DemoSource.vue";
 
+defineOptions({ name: "AntdvAdminLayout" });
+
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n({ useScope: "global" });

@@ -31,6 +31,8 @@ import type { FnDynamic, FnRenderSlot, FnRowContext, FnTableColumn, FnTableRow }
 import { useCompute } from "../use/use-compute";
 import FnTableCell from "./fn-table-cell.tsx";
 
+defineOptions({ name: "FnTableRow" });
+
 interface FnTableRowColumn extends FnTableColumn<FnTableRow> {
   key: string;
   sourceCell: FnDynamic<FnTableColumn<FnTableRow>>;

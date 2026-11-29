@@ -8,7 +8,11 @@
         <ChevronLeft width="1em" height="1em" />
       </button>
       <template v-if="simple">
-        <span class="fn-pagination-simple">{{ activePage }} <i>/</i> {{ pageCount }}</span>
+        <span class="fn-pagination-simple">
+          {{ activePage }}
+          <i>/</i>
+          {{ pageCount }}
+        </span>
       </template>
       <template v-else>
         <template v-for="(item, index) in pageItems" :key="`${item}-${index}`">
@@ -48,6 +52,8 @@ import type { CSSProperties } from "vue";
 import FnSelect from "../../components/selection/fn-select.vue";
 import type { FnOptionValue } from "../../components/selection/types";
 import type { FnPaginationProps } from "../../types/index.ts";
+
+defineOptions({ name: "FnPagination" });
 
 const props = withDefaults(defineProps<FnPaginationProps>(), {
   show: true,

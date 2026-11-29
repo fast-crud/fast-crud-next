@@ -9,7 +9,7 @@ import FnButtonBase from "./fn-button-base.vue";
 import FnDropdownButton from "./fn-dropdown-button.vue";
 import type { FnButtonProps } from "./types";
 
-defineOptions({ inheritAttrs: false });
+defineOptions({ name: "FnButton", inheritAttrs: false });
 
 const props = withDefaults(defineProps<FnButtonProps<void>>(), {
   show: true,

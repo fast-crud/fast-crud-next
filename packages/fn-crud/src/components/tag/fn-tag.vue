@@ -5,6 +5,8 @@
 <script setup lang="tsx">
 import { computed } from "vue";
 
+defineOptions({ name: "FnTag" });
+
 const props = defineProps<{ color?: string }>();
 const semanticColors = new Map([
   ["primary", ["info", "var(--fn-color-primary, #1677ff)"]],

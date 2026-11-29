@@ -41,5 +41,19 @@ export default withVueTs(
     files: ["**/*.{js,jsx,ts,tsx,vue}"],
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
   },
+  {
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "MemberExpression[property.name='$attrs'], MemberExpression[property.value='$attrs']", message: "请使用 useAttrs() 获取透传属性。" },
+      ],
+    },
+  },
+  {
+    files: ["**/*.vue"],
+    rules: {
+      "vue/no-restricted-syntax": ["error", { selector: "Identifier[name='$attrs']", message: "请使用 useAttrs() 获取透传属性。" }],
+    },
+  },
   prettier,
 );

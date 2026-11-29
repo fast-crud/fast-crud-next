@@ -3,6 +3,8 @@ import { reactive } from "vue";
 import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "../../../../service/crud-api";
 
+defineOptions({ name: "CrudBasisQuickSearchDemo" });
+
 interface RowType {
   id: number;
   name: string;

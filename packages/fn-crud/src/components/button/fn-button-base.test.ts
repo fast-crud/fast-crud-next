@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const module = { exports: {} as any };
 const loadDependency = (name: string) => {
   if (name === "vue") {
-    return require(name);
+    return { ...require(name), useAttrs: () => ({}) };
   }
   if (name === "@lucide/vue" || name === "../icon/fn-icon.vue" || name === "./fn-dropdown-button.vue") {
     return {};

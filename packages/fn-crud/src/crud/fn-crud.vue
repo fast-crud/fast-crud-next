@@ -47,13 +47,16 @@ import {
   useResolvedColumns,
   useRowHandleProps,
   useSearchProps,
+  useTableColumns,
   useTableRenderProps,
   useTabsProps,
   useToolbarProps,
 } from "./use/use-crud-props.tsx";
 import { useTable } from "./use/use-table";
-import { useFnCrudPreferences, type FnCrudPreferencesController } from "./use/use-preferences";
+import { useFnCrudPreferences } from "./use/use-preferences";
 import type { FnCrudExpose, FnCrudOptions, FnFormDialogOptions, FnFormContext, FnRowContext, FnTableRow } from "../types/index.ts";
+
+defineOptions({ name: "FnCrud" });
 
 const rawProps = defineProps<FnCrudOptions & { rowHandle?: any; columns: Record<string, any> }>();
 const props = rawProps as FnCrudOptions;
@@ -65,16 +68,11 @@ const searchForm = reactive<Record<string, any>>({});
 const resolvedColumns = useResolvedColumns(props);
 const searchProps = useSearchProps(props, resolvedColumns, vueSlots.search ? (ctx?: Record<string, any>) => vueSlots.search?.(ctx) : undefined);
 const rowHandleProps = useRowHandleProps(props, editRow, openDeleteDialog);
-let preferences!: FnCrudPreferencesController;
-const table = useTable(props, resolvedColumns, rowHandleProps, searchForm, () => preferences);
+const baseTableColumns = useTableColumns(props, resolvedColumns, rowHandleProps);
+const preferences = useFnCrudPreferences(props, baseTableColumns, notification);
+const table = useTable(props, searchForm, preferences);
 const size = table.size;
 const crudStyle = computed<CSSProperties>(() => ({ "--fn-crud-font-size": `${size.value}px`, "--fn-tag-font-size": `${size.value - 1}px` }) as CSSProperties);
-preferences = useFnCrudPreferences(
-  props,
-  () => table.baseTableColumns.value,
-  () => table.defaultColumnSettings.value,
-  notification,
-);
 onMounted(async () => {
   await preferences.initializePreferences();
   await table.refresh();

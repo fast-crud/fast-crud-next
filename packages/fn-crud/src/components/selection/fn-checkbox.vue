@@ -1,16 +1,7 @@
 <template>
   <component :is="label ? 'label' : 'span'" class="fn-checkbox-control" :class="{ 'is-disabled': disabled, 'has-label': label }">
     <span class="fn-checkbox-box">
-      <input
-        ref="input"
-        class="fn-checkbox"
-        type="checkbox"
-        :checked="modelValue"
-        :disabled="disabled"
-        :aria-label="label || text || fieldLabel"
-        v-bind="$attrs"
-        @change="change"
-      />
+      <input ref="input" class="fn-checkbox" type="checkbox" :checked="modelValue" :disabled="disabled" :aria-label="label || text" v-bind="attrs" @change="change" />
       <Minus v-if="indeterminate" class="fn-checkbox-icon" :stroke-width="3" aria-hidden="true" />
       <Check v-else class="fn-checkbox-icon fn-checkbox-icon--check" :stroke-width="3" aria-hidden="true" />
     </span>
@@ -20,16 +11,16 @@
 
 <script setup lang="tsx">
 import { Check, Minus } from "@lucide/vue";
-import { inject, useTemplateRef, watchPostEffect } from "vue";
-import { fnFieldLabelKey } from "../render/context.ts";
+import { useAttrs, useTemplateRef, watchPostEffect } from "vue";
 
-defineOptions({ inheritAttrs: false });
+defineOptions({ name: "FnCheckbox", inheritAttrs: false });
+
+const attrs = useAttrs();
 const props = withDefaults(defineProps<{ modelValue?: boolean; disabled?: boolean; indeterminate?: boolean; label?: string; text?: string }>(), {
   modelValue: false,
   disabled: false,
   indeterminate: false,
 });
-const fieldLabel = inject(fnFieldLabelKey, undefined);
 const emit = defineEmits<{ "update:modelValue": [value: boolean]; change: [value: boolean, event: Event] }>();
 const input = useTemplateRef<HTMLInputElement>("input");
 

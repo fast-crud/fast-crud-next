@@ -76,6 +76,8 @@ import { adminLanguageOptions, adminPreferences, adminText, setAdminLanguage, to
 import { adminMenuConfig } from '../router/config'
 import DemoSource from "@fast-crud/fn-admin-shared/components/DemoSource.vue"
 
+defineOptions({ name: "ElementAdminLayout" });
+
 const route = useRoute()
 const router = useRouter()
 const collapsed = ref(false)

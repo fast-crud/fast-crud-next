@@ -513,7 +513,7 @@ it("FnCrud 从 crudOptions 读取统一字号和密度并传给 FnTable", () => 
   expect(crudState.table).not.toHaveProperty("density");
 });
 
-it("页面加载先读取远程偏好并写回配置源，再用已保存的 pageSize 请求列表", async () => {
+it("页面加载先读取远程偏好，再用已保存的 pageSize 请求列表", async () => {
   const preferences = {
     columns: { name: { order: 0, show: false, fixed: null, width: 180 } },
     pageSize: 50,
@@ -542,7 +542,7 @@ it("页面加载先读取远程偏好并写回配置源，再用已保存的 pag
   expect(crudState.density).toBeUndefined();
   expect(crudState.columns.name.cell.width).toBe(120);
   expect(setup.table.tableProps.value.columns.name).toMatchObject({ show: false, cell: { width: 180 } });
-  expect(setup.preferences.columnPreferences.value.name).toMatchObject({ show: false, width: 180 });
+  expect(setup.preferences.savedPreferences.value.columns.name).toMatchObject({ show: false, width: 180 });
   expect(pageRequest).toHaveBeenCalledWith({ page: { offset: 0, limit: 50 }, query: {}, sort: undefined });
   expect(exposed).toBeDefined();
 });
@@ -580,10 +580,10 @@ it("载入用户列偏好优先覆盖开发者配置，并忽略已删除列", a
   expect(state.columns.explicit.show).toBe(true);
   expect(state.columns.locked.cell).toMatchObject({ order: 1, setting: { disabled: true } });
   expect(state.columns.movable.show).toBeUndefined();
-  expect(setup.preferences.columnPreferences.value).not.toHaveProperty("deleted");
-  expect(setup.preferences.columnPreferences.value.explicit).toMatchObject({ show: false, order: 1 });
-  expect(setup.preferences.columnPreferences.value.locked).toMatchObject({ show: false, fixed: "left", order: 2 });
-  expect(setup.preferences.columnPreferences.value.movable).toMatchObject({ show: false });
+  expect(setup.preferences.savedPreferences.value.columns).not.toHaveProperty("deleted");
+  expect(setup.preferences.savedPreferences.value.columns.explicit).toMatchObject({ show: false, order: 1 });
+  expect(setup.preferences.savedPreferences.value.columns.locked).toMatchObject({ show: false, fixed: "left", order: 2 });
+  expect(setup.preferences.savedPreferences.value.columns.movable).toMatchObject({ show: false });
   expect(setup.table.tableProps.value.columns.explicit.show).toBe(false);
   expect(setup.table.tableProps.value.columns.movable.show).toBe(false);
 });
@@ -610,11 +610,11 @@ it("FnCrud 内部保存列设置覆盖并在还原时回到开发者配置", () 
   expect(state.columns.status.cell).toMatchObject({ width: 90, order: 1 });
   expect(setup.table.tableProps.value.columns.name.cell.width).toBe(180);
   expect(setup.table.tableProps.value.columns.status).toMatchObject({ show: false, cell: { fixed: "right" } });
-  expect(setup.preferences.columnPreferences.value.name.width).toBe(180);
+  expect(setup.preferences.savedPreferences.value.columns.name.width).toBe(180);
 
   setup.preferences.resetColumnSettings();
 
-  expect(setup.preferences.columnPreferences.value).toEqual({});
+  expect(setup.preferences.savedPreferences.value.columns).toEqual({});
   expect(setup.table.tableProps.value.columns.name.cell.width).toBe(120);
   expect(setup.table.tableProps.value.columns.status).toMatchObject({ cell: { width: 90, order: 1 } });
 });
@@ -635,7 +635,7 @@ it("载入等同开发者默认值的旧偏好时不保留宽度覆盖", async (
   await setup.preferences.initializePreferences();
   await setup.table.refresh();
 
-  expect(setup.preferences.columnPreferences.value).toEqual({});
+  expect(setup.preferences.savedPreferences.value.columns).toEqual({});
   expect(setup.table.tableProps.value.columns.id.cell.width).toBe(100);
 });
 
@@ -655,8 +655,7 @@ it("pageSize 和 density 通过偏好覆盖生效，并在用户更新时回调�
   }) as any;
   useFnCrud({ state });
   const setup = module.exports.default.setup(state, { emit: () => {}, expose: () => {} });
-  setup.preferences.preferencesLoaded.value = true;
-  setup.preferences.preferencesKey.value = "fn-crud:update-pref-test";
+  await setup.preferences.initializePreferences();
 
   expect(setup.paginationProps.value.pageSize).toBe(10);
   expect(setup.table.density.value).toBe("comfort");
@@ -672,23 +671,27 @@ it("pageSize 和 density 通过偏好覆盖生效，并在用户更新时回调�
   expect(set).toHaveBeenCalledWith("fn-crud:update-pref-test", expect.objectContaining({ pageSize: 25, density: "compact" }));
 });
 
-it("用户将 pageSize 和 density 改回开发者默认值时仍保存用户偏好", () => {
+it("用户将 pageSize 和 density 改回开发者默认值时仍保存用户偏好", async () => {
+  const set = vi.fn();
   const state = reactive({
     columns: {},
     request: { pageRequest: vi.fn(async () => ({ records: [], total: 0 })) },
     pagination: { pageSize: 10 },
     density: "comfort" as const,
+    id: "reset-pref-test",
+    preferenceStorage: { get: async () => undefined, set },
     table: {},
   }) as any;
   useFnCrud({ state });
   const setup = module.exports.default.setup(state, { emit: () => {}, expose: () => {} });
-  setup.preferences.preferencesLoaded.value = true;
-  setup.preferences.preferencesKey.value = "fn-crud:reset-pref-test";
+  await setup.preferences.initializePreferences();
   setup.preferences.changeDensity("compact");
   setup.preferences.changeDensity("comfort");
 
-  expect(setup.preferences.densityPreference.value).toBe("comfort");
-  setup.table.changePage(1, 25);
-  setup.table.changePage(1, 10);
-  expect(setup.preferences.pageSizePreference.value).toBe(10);
+  await setup.table.turnPage({ current: 1, pageSize: 25 });
+  await setup.table.turnPage({ current: 1, pageSize: 10 });
+
+  await vi.waitFor(() => {
+    expect(set).toHaveBeenLastCalledWith("fn-crud:reset-pref-test", { columns: {}, density: "comfort", pageSize: 10 });
+  });
 });

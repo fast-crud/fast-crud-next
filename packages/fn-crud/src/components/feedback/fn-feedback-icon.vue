@@ -6,6 +6,8 @@
 import { CircleAlert, CircleCheck, CircleX, Info, LoaderCircle } from "@lucide/vue";
 import type { FnFeedbackItem } from "./fn-feedback.ts";
 
+defineOptions({ name: "FnFeedbackIcon" });
+
 defineProps<{ type: FnFeedbackItem["type"]; size: string }>();
 
 const icons = {

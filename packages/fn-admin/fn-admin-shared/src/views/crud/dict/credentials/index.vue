@@ -3,6 +3,8 @@ import { computed, markRaw, reactive, ref } from "vue";
 import { FnCrud, FnSelect, DictStore, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
 
+defineOptions({ name: "CrudDictCredentialsDemo" });
+
 interface RowType {
   id: number;
   name: string;

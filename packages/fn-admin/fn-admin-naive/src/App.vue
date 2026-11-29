@@ -4,6 +4,8 @@ import { FnConfigProvider } from "@fast-crud/fast-crud-next";
 import AdminLayout from "./layouts/AdminLayout.vue";
 import { useNaiveTheme } from "@fast-crud/fast-crud-next/theme/naive";
 import { adminPreferences } from "@fast-crud/fn-admin-shared/preferences";
+
+defineOptions({ name: "NaiveApp" });
 </script>
 
 <template>

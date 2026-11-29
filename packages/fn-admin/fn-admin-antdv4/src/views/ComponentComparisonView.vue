@@ -2,6 +2,8 @@
 import { ref } from "vue";
 import { Button, Space, Table, Tag, message } from "ant-design-vue";
 
+defineOptions({ name: "AntdvComponentComparisonView" });
+
 interface ServiceRow {
   id: number;
   name: string;

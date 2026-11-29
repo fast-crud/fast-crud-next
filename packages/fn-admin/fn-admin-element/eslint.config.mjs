@@ -7,7 +7,7 @@ import globals from "globals";
 
 export default withVueTs(
   { scriptLangs: ["ts", "tsx"] },
-  globalIgnores(["**/dist/", "**/dist-ssr/", "**/coverage/", "**/.history/"]),
+  globalIgnores(["**/dist/", "**/dist-ssr/", "**/coverage/", "**/.history/", "**/*.test.tsx", "**/*.test.ts"]),
   { files: ["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue}"] },
   js.configs.recommended,
   vue.configs["flat/recommended"],
@@ -16,6 +16,8 @@ export default withVueTs(
     files: ["**/*.{ts,mts,cts,tsx,vue}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
+      "vue/require-default-prop": "off",
+      "@typescript-eslint/no-empty-object-type":"off",
       "@typescript-eslint/no-unused-vars": [
         "error",
         {
@@ -44,6 +46,17 @@ export default withVueTs(
   {
     files: ["**/*.{js,jsx,ts,tsx,vue}"],
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+  },
+  {
+    rules: {
+      "no-restricted-syntax": ["error", { selector: "MemberExpression[property.name='$attrs'], MemberExpression[property.value='$attrs']", message: "请使用 useAttrs() 获取透传属性。" }],
+    },
+  },
+  {
+    files: ["**/*.vue"],
+    rules: {
+      "vue/no-restricted-syntax": ["error", { selector: "Identifier[name='$attrs']", message: "请使用 useAttrs() 获取透传属性。" }],
+    },
   },
   prettier,
 );

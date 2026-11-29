@@ -29,6 +29,8 @@ import { useFormColumns } from "./use-form-columns.ts";
 import { validateFnFormField } from "./validation.ts";
 import type { FnFormContext, FnFormProps } from "./types";
 
+defineOptions({ name: "FnForm" });
+
 const props = withDefaults(
   defineProps<
     FnFormProps & {

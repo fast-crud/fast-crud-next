@@ -10,6 +10,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+
+defineOptions({ name: "ElementDashboardView" });
+
 const metrics = computed(() => [
   { label: '已注册服务', value: '12', note: '全部环境' },
   { label: '运行中', value: '8', note: '较昨日 +1' },

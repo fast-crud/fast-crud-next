@@ -4,6 +4,8 @@ import { DictStore, FnCrud, FnInput, type FnCrudState, type FnRowContext, useFnC
 import DemoSelect from "@fast-crud/fn-admin-shared/components/DemoSelect.vue";
 import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
 
+defineOptions({ name: "CrudBasisRequestMockDemo" });
+
 interface RowType {
   id: number;
   name: string;

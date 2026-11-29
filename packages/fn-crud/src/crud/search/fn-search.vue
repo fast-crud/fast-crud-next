@@ -25,6 +25,9 @@ import FnRender from "../../components/render/fn-render.ts";
 import type { FnButtonItem, FnSearchProps, FnSearchColumn, FnSearchColumnResolved, FnSearchContext } from "../../types/index.ts";
 import { useCompute } from "../use/use-compute";
 import { fnCrudSearchKey } from "../../components/provider/context.ts";
+
+defineOptions({ name: "FnSearch" });
+
 const props = defineProps<FnSearchProps>();
 const { resolveComputedValue } = useCompute();
 const injectedSearchState = inject(fnCrudSearchKey);

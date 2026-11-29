@@ -4,9 +4,9 @@
       <div v-if="open" class="fn-drawer-mask" @mousedown.self="close">
         <section class="fn-drawer" :class="`fn-drawer--${placement}`" :style="drawerStyle" role="dialog" aria-modal="true" :aria-label="title">
           <header class="fn-drawer-header">
-            <slot name="header"
-              ><h2>{{ title }}</h2></slot
-            >
+            <slot name="header">
+              <h2>{{ title }}</h2>
+            </slot>
             <button class="fn-drawer-close" type="button" aria-label="关闭" @click="close"><X width="1em" height="1em" /></button>
           </header>
           <div class="fn-drawer-body"><slot /></div>
@@ -21,6 +21,8 @@
 import { X } from "@lucide/vue";
 import { computed, inject, onBeforeUnmount, watch, type CSSProperties } from "vue";
 import { fnCrudFontSizeKey } from "../provider/context";
+
+defineOptions({ name: "FnDrawer" });
 
 const props = withDefaults(defineProps<{ open: boolean; title?: string; width?: number | string; placement?: "left" | "right" }>(), {
   title: "",

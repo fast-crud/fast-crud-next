@@ -1,6 +1,7 @@
+import { shallowRef, watch } from "vue";
 import { afterEach, expect, it, vi } from "vitest";
-import { createFnCrudPreferenceSnapshot, createFnCrudPreferenceStorage, getFnCrudPreferenceKey, mergeFnCrudPreferences } from "./use-preferences";
-import type { FnCrudPreferences } from "../../types/index";
+import { createFnCrudPreferenceSnapshot, createFnCrudPreferenceStorage, getFnCrudPreferenceKey, mergeFnCrudPreferences, useFnCrudPreferences } from "./use-preferences";
+import type { FnCrudOptions, FnCrudPreferences } from "../../types/index";
 import { useCompute } from "./use-compute";
 
 const { compute, resolveComputedValue } = useCompute();
@@ -112,4 +113,23 @@ it("uses localStorage by default and delegates full snapshots to remote get/set"
     set: async () => undefined,
   });
   expect(await offline.get("fn-crud:/path")).toEqual(snapshot);
+});
+
+it("一次恢复分页大小和密度，观察者只收到完整的偏好", async () => {
+  const props = {
+    id: "atomic-preferences",
+    columns: {},
+    request: { pageRequest: vi.fn() },
+    preferenceStorage: { get: async () => ({ columns: {}, pageSize: 25, density: "compact" }), set: vi.fn() },
+  } satisfies FnCrudOptions;
+  const preferences = useFnCrudPreferences(props, shallowRef(props.columns), { success: vi.fn(), error: vi.fn() });
+  const onChange = vi.fn();
+  const stop = watch([preferences.pageSize, preferences.density], onChange, { flush: "sync" });
+
+  try {
+    await preferences.initializePreferences();
+    expect(onChange.mock.calls.map(([values]) => values)).toEqual([[25, "compact"]]);
+  } finally {
+    stop();
+  }
 });

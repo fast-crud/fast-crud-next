@@ -3,6 +3,8 @@ import { computed, resolveDynamicComponent, type Component, type PropType } from
 import { Icon as IconifyIcon } from "@iconify/vue";
 import type { FnIconProps } from "./types";
 
+defineOptions({ name: "FnIcon" });
+
 const props = defineProps({
   icon: { type: [String, Object, Function] as PropType<FnIconProps["icon"]>, required: true },
   size: { type: [Number, String], default: "1em" },

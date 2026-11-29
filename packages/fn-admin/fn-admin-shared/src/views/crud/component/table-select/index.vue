@@ -5,6 +5,8 @@ import { useFnCrud } from "@fast-crud/fast-crud-next";
 import type { FnTablePageQuery, FnTablePageResult } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "../../../../service/crud-api";
 
+defineOptions({ name: "CrudComponentTableSelectDemo" });
+
 export interface RowType {
   id: number;
   name: string;

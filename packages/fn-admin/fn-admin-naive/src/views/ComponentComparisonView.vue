@@ -2,6 +2,8 @@
 import { h, ref } from 'vue'
 import { NButton, NDataTable, NTag, useMessage, type DataTableColumns } from 'naive-ui'
 
+defineOptions({ name: "NaiveComponentComparisonView" });
+
 interface ServiceRow { id: number; name: string; owner: string; environment: string; status: '运行中' | '待发布' | '已暂停' }
 const initialRows: ServiceRow[] = [
   { id: 1042, name: '证书自动续期', owner: '平台组', environment: '生产', status: '运行中' },
