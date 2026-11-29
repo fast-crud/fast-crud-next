@@ -17,7 +17,7 @@ export default withVueTs(
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "vue/require-default-prop": "off",
-      "@typescript-eslint/no-empty-object-type":"off",
+      "@typescript-eslint/no-empty-object-type": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",
         {
@@ -49,7 +49,10 @@ export default withVueTs(
   },
   {
     rules: {
-      "no-restricted-syntax": ["error", { selector: "MemberExpression[property.name='$attrs'], MemberExpression[property.value='$attrs']", message: "请使用 useAttrs() 获取透传属性。" }],
+      "no-restricted-syntax": [
+        "error",
+        { selector: "MemberExpression[property.name='$attrs'], MemberExpression[property.value='$attrs']", message: "请使用 useAttrs() 获取透传属性。" },
+      ],
     },
   },
   {
