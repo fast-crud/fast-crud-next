@@ -78,9 +78,18 @@ async function openSource() {
     background: rgb(24 29 36 / 94%);
   }
 
+  outline: 2px solid transparent;
+  outline-offset: -4px;
+  transition: outline-color var(--fn-focus-duration, 120ms) ease-out, background-color var(--fn-focus-duration, 120ms) ease-out;
+
+  @media (forced-colors: active) {
+    &:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
   &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -4px;
+    outline-color: currentColor;
   }
 }
 

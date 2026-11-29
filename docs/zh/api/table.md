@@ -44,7 +44,7 @@
 | `table.rowKey` | 字段名或 `(row) => string \| number` | 省略时取行的 `id`，找不到有效键时回退到行序号。跨页选择和请求删除应使用稳定的行键。 |
 | `table.minWidth` | `number \| string` | 表格最小宽度。 |
 | `table.border` | `boolean`，默认 `false` | 设为 `true` 时显示表头和数据单元格的垂直边框。 |
-| `pagination.current` | `number`，初始默认 `1` | 初始页码。搜索或排序会回到第 1 页。 |
+| `pagination.current` | `number`，默认 `1` | 当前页码。搜索或排序会回到第 1 页。总条数减少导致页码越界时，FnCrud 写回最后一页并重新请求。 |
 | `pagination.show` | 布尔值，默认 `true` | 在 `useFnCrud` 初始化的列表上控制分页区域。 |
 | `pagination.pageSize` | `number`，默认 `10` | 每页条数，用户保存的偏好优先。 |
 | `pagination.pageSizeOptions` | `string[]`，默认 `['10', '20', '50', '100']` | `FnSelect` 按配置顺序展示每页条数。当前值缺失时追加到末尾。 |
@@ -53,6 +53,8 @@
 | `pagination.simple` | 布尔值，默认 `false` | 使用简洁分页。 |
 
 用户切页或修改页大小时，分别调用 `pagination['onUpdate:current']` 和 `pagination['onUpdate:pageSize']`。用户修改密度时调用根配置的 `['onUpdate:density']`。`useFnCrud` 将变更写回 state，并调用当前列表配置的回调。当前列表没有定义回调时，调用全局回调。
+
+从外部更新页码时，设置 `state.pagination.current` 后调用 `await crudRef.value?.table.refresh()`。在 Admin 的「简洁分页」示例中，可通过操作栏的「回到第一页」体验。
 
 在 CRUD 列表中启用表头和数据单元格的竖线：
 
@@ -118,7 +120,7 @@ columns: {
 | `rowSelect.selectedRowKeys` | `Array<string \| number>`，默认 `[]` | 初始选中及当前的选中键。 |
 | `rowSelect.crossPage` | 布尔值，默认关闭 | 保留非当前页的选中键。 |
 | `rowSelect.fixed` | `'left' \| 'right' \| null`，默认 `'left'` | 设置选择列固定位置，`null` 取消固定。 |
-| `rowSelect.onChange` | 接收行键数组的回调 | 用户选择变化或清空时调用。当前实现写回字符串键。 |
+| `rowSelect.onChange` | `(keys, row?) => void` | 用户选择变化或清空时调用，第一项为字符串键数组。单选按钮选中记录时，第二项是该行。 |
 | `table.onRowClick` | 接收 `(row, index)` 的回调 | 用户单击数据行时调用。 |
 
 ```ts
@@ -136,6 +138,8 @@ rowSelect: {
 FnCrud 保存列显隐、顺序、固定和用户实际调整的宽度，以及每页条数和密度。保存的值优先于开发者配置。应给同一路由上的不同列表设置不同 `id`。
 
 FnCrud 在首次请求前一次应用保存的列设置、每页条数和密度。用户通过分页或工具栏修改设置时，FnCrud 会保存更新后的偏好，并调用对应的 `pagination["onUpdate:pageSize"]` 或 `onUpdate:density`。
+
+恢复偏好期间，列设置、列宽拖动、密度切换和每页条数选择暂时不可用。读取结束后，可通过工具栏或 `crudRef.value?.table.toggleDensity()` 切换当前密度。
 
 字段设为右固定时，填充剩余宽度的空白列位于右固定区域之前，字段可与右固定的行操作列相邻显示。
 

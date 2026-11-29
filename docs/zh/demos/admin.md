@@ -34,7 +34,7 @@
 | `/crud/feature/column-preferences` | 列配置偏好（列设置与持久化）。调整列顺序、显隐和宽度，刷新页面后查看保存结果。 |
 | `/crud/feature/single-selection` | 单选记录（`rowSelect.type`）。依次选择两行，确认当前只保留后一条记录。 |
 | `/crud/feature/row-actions` | 行操作菜单（`rowHandle.buttons`）。在「更多」中复制当前行，确认新增表单带入原行数据。 |
-| `/crud/feature/compact-pagination` | 简洁分页（`pagination.simple`）。输入页码并回车，跳到指定页。 |
+| `/crud/feature/compact-pagination` | 简洁分页（`pagination.simple`）。输入页码并回车跳转，或点击「回到第一页」从外部更新页码并刷新。 |
 | `/crud/feature/header-filters` | 组合表头筛选（`cell.filter.options`）。在区域和状态的表头应用筛选，再重置其中一列。 |
 | `/crud/form/modes` | 新增与编辑配置（`addForm`、`editForm`）。分别打开新增和编辑表单，对比标题与确认按钮。 |
 | `/crud/form/validation` | 表单校验与布局（`form.rules`、`form.span`）。清空名称或输入非邮箱值，提交后查看字段校验提示。 |
@@ -44,7 +44,7 @@
 | `/crud/component/radio` | 单选组组件，在 CRUD 表单中查看字典单选。 |
 | `/crud/component/checkbox` | 复选组组件，在 CRUD 表单中查看字典复选。 |
 | `/crud/component/switch` | 开关组件，在 CRUD 表单中查看 `FnSwitch`。 |
-| `/crud/component/table-select` | 表格选择组件，在 CRUD 表单中单击表格行选择负责人。 |
+| `/crud/component/table-select` | 在 CRUD 表单中打开负责人选择器，通过单选按钮或单击表格行暂存记录，确认后更新表单。 |
 | `/components/table-buttons` | 对照各宿主 UI 框架的原生表格和按钮表现。 |
 | `/components/feedback` | 在「消息与通知」中触发四种状态。点击「显示三条通知」，再关闭中间一条，查看下方卡片的补位动画。[Message 和 Notification](../api/components.md#message-和-notification) |
 

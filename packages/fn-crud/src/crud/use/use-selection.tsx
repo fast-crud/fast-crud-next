@@ -66,8 +66,10 @@ export function useSelection(props: FnCrudOptions, data: Ref<FnTableRow[]>) {
     return String(getFnTableRowKey(row, index, props.table?.rowKey));
   }
 
-  function updateSelection(keys: string[]): void {
-    props.rowSelect?.onChange?.([...keys]);
+  function updateSelection(keys: string[], row?: FnTableRow): void {
+    const onChange = props.rowSelect?.onChange;
+    if (row === undefined) onChange?.([...keys]);
+    else onChange?.([...keys], row);
   }
 
   function changeSelection(change: FnTableRowSelectionChange): void {
@@ -75,7 +77,7 @@ export function useSelection(props: FnCrudOptions, data: Ref<FnTableRow[]>) {
     if (change.type === "row") {
       const key = getRecordId(change.row, change.index);
       if (props.rowSelect?.type === "single") {
-        updateSelection(change.selected ? [key] : []);
+        updateSelection(change.selected ? [key] : [], change.selected ? change.row : undefined);
         return;
       }
       if (change.selected) {

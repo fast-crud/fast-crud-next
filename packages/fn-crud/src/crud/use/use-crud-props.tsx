@@ -146,6 +146,7 @@ export function useTableProps(
   onColumnResize: (size: { key: string; width: number }) => void,
   filterValues: NonNullable<FnTableProps["filterValues"]>,
   onFilterChange: NonNullable<NonNullable<FnCrudOptions["table"]>["onFilterChange"]>,
+  preferencesLoaded: Readonly<Ref<boolean>>,
 ): Ref<FnTableProps> {
   return computed(() => {
     const { size: _size, density: _density, "onUpdate:density": _onUpdateDensity, "onUpdate:size": _onUpdateSize, ...table } = (props.table || {}) as Record<string, any>;
@@ -157,6 +158,7 @@ export function useTableProps(
       sort: sort.value,
       size: size.value,
       density: density.value,
+      columnResizeDisabled: !preferencesLoaded.value,
       onSort,
       onColumnResize,
       filterValues,
@@ -199,7 +201,7 @@ export function useToolbarProps(
       "onUpdate:modelValue": (value: boolean) => void;
       "onUpdate:columns": (columns: FnColumnSettingsColumn[]) => void;
     }>;
-    onUpdateDensity: (density: "compact" | "comfort") => void;
+    onToggleDensity: () => void;
     onResetColumnSettings: () => void;
     bodyBottomSlot?: FnRenderSlot;
   },
@@ -217,7 +219,7 @@ export function useToolbarProps(
         onReset: options.onResetColumnSettings,
         slots: bodyBottom ? { ...slots, bodyBottom } : slots,
       },
-      "onUpdate:density": options.onUpdateDensity,
+      onToggleDensity: options.onToggleDensity,
     };
   });
 }
@@ -265,7 +267,12 @@ export function useTabsProps(
   });
 }
 
-export function usePaginationProps(props: FnCrudOptions, page: { current: number; pageSize: number; total: number }, onChange: (current: number, pageSize: number) => void) {
+export function usePaginationProps(
+  props: FnCrudOptions,
+  page: { current: number; pageSize: number; total: number },
+  onChange: (current: number, pageSize: number) => void,
+  preferencesLoaded?: Readonly<Ref<boolean>>,
+) {
   return computed(() => ({
     ...(({ "onUpdate:current": _onUpdateCurrent, "onUpdate:pageSize": _onUpdatePageSize, ...pagination }) => pagination)(props.pagination || {}),
     show: props.pagination?.show ?? Boolean(props.pagination),
@@ -275,6 +282,7 @@ export function usePaginationProps(props: FnCrudOptions, page: { current: number
     pageSizeOptions: Array.from(new Set([...(props.pagination?.pageSizeOptions || ["10", "20", "50", "100"]), String(page.pageSize)])),
     simple: props.pagination?.simple ?? false,
     showSizeChanger: props.pagination?.showSizeChanger ?? true,
+    sizeChangerDisabled: props.pagination?.sizeChangerDisabled || preferencesLoaded?.value === false,
     showQuickJumper: props.pagination?.showQuickJumper ?? false,
     showTotal: props.pagination?.showTotal || ((total: number) => `共 ${total} 条`),
     onChange,

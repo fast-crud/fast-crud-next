@@ -89,9 +89,18 @@ const emit = defineEmits<{ dismiss: [id: number] }>();
         color: var(--fn-color-text);
       }
 
+      outline: 2px solid transparent;
+      outline-offset: -3px;
+      transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+      @media (forced-colors: active) {
+        &:not(:focus-visible) {
+          outline: none;
+        }
+      }
+
       &:focus-visible {
-        outline: 2px solid var(--fn-color-primary);
-        outline-offset: -3px;
+        outline-color: var(--fn-color-primary);
       }
     }
   }

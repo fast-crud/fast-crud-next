@@ -13,7 +13,7 @@ import { fnCrudContext, uiContext } from "../components/provider/context.ts";
 import { FN_CRUD_BLANK_COLUMN_KEY, useFnCrud } from "./use/use-fn-crud";
 import { DictStore } from "./dict/dict";
 import { resolveComputedValue } from "./use/use-compute";
-import type { FnCrudOptions, FnFormDialogOptions } from "./types";
+import type { FnCrudOptions, FnCrudPreferences, FnFormDialogOptions, FnTablePageQuery } from "./types";
 import { useMerge } from "../components/use/use-merge";
 import * as crudPreferences from "./use/use-preferences";
 import type { FnCrudExpose } from "../types/index.ts";
@@ -197,6 +197,7 @@ it("字段类型更新表格、搜索和 Tabs，表单在下次打开时使用�
   const open = vi.fn(async (_options: FnFormDialogOptions) => undefined);
   setup.FnFormDialogRef.value = { open };
   setup.searchForm.status = "active";
+  await setup.preferences.initializePreferences();
   setup.preferences.saveColumnWidth({ key: "status", width: 140 });
 
   expect(setup.tableProps.value.columns.status.cell.component.options).toBe(dict.getOptions());
@@ -231,16 +232,59 @@ it("字段类型更新表格、搜索和 Tabs，表单在下次打开时使用�
   expect(open.mock.calls[2][0].columns.status).toBeUndefined();
 });
 
+it("外部页码更新和越界修正都使用同一份分页状态", async () => {
+  const pageRequest = vi.fn(async (_query: FnTablePageQuery) => ({ records: [], total: 12 }));
+  const state = reactive({ columns: {}, request: { pageRequest }, pagination: { current: 1, pageSize: 10 } });
+  useFnCrud({ state });
+  const setup = module.exports.default.setup(state, { emit: () => {}, expose: () => {} });
+  state.pagination.current = 3;
+  await setup.table.refresh();
+  expect(pageRequest.mock.calls.map(([query]) => query.page.offset)).toEqual([20, 10]);
+  expect(state.pagination.current).toBe(2);
+  expect(setup.paginationProps.value.current).toBe(2);
+});
+
+it("偏好恢复期间忽略写入，恢复后通过实例切换生效的密度", async () => {
+  let finishLoad!: (value: FnCrudPreferences) => void;
+  const pending = new Promise<FnCrudPreferences>((resolve) => {
+    finishLoad = resolve;
+  });
+  const set = vi.fn();
+  const state = reactive({
+    columns: { name: { key: "name", title: "名称" } },
+    request: { pageRequest: vi.fn() },
+    preferenceStorage: { get: () => pending, set },
+  });
+  useFnCrud({ state });
+  let exposed!: FnCrudExpose;
+  const setup = module.exports.default.setup(state, { emit: () => {}, expose: (value: FnCrudExpose) => (exposed = value) });
+  const load = setup.preferences.initializePreferences();
+  setup.preferences.changeDensity("compact");
+  setup.preferences.saveColumnWidth({ key: "name", width: 230 });
+  setup.preferences.setPageSize(25);
+  expect(setup.preferences.savedPreferences.value).toEqual({ columns: {} });
+  expect(setup.tableProps.value.columnResizeDisabled).toBe(true);
+  expect(setup.paginationProps.value.sizeChangerDisabled).toBe(true);
+  finishLoad({ columns: {}, density: "compact" });
+  await load;
+  exposed.table.toggleDensity();
+  await vi.waitFor(() => expect(set).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ density: "comfort" })));
+  expect(setup.density.value).toBe("comfort");
+});
+
 it("table.turnPage 使用当前搜索和排序条件并请求指定分页", async () => {
-  const pageRequest = vi.fn(async () => ({ records: [], total: 0 }));
+  const pageRequest = vi.fn(async () => ({ records: [], total: 100 }));
   const onUpdateCurrent = vi.fn();
+  const state = reactive({ columns: {}, request: { pageRequest }, pagination: { current: 1, pageSize: 10, "onUpdate:current": onUpdateCurrent } });
+  useFnCrud({ state });
   let exposed!: FnCrudExpose;
   const setup = module.exports.default.setup(
-    { columns: {}, request: { pageRequest }, pagination: { current: 1, pageSize: 10, "onUpdate:current": onUpdateCurrent } },
+    state,
     { emit: () => {}, expose: (value: FnCrudExpose) => (exposed = value) },
   );
   setup.searchForm.keyword = "cert";
   setup.table.sort.value = { prop: "id", asc: false };
+  await setup.preferences.initializePreferences();
 
   await exposed.table.turnPage({ current: 3, pageSize: 20 });
 
@@ -253,27 +297,26 @@ it("table.turnPage 使用当前搜索和排序条件并请求指定分页", asyn
   expect(Object.keys(exposed)).toEqual(["search", "form", "table"]);
 });
 
-it("表头筛选写回搜索表单并从第一页查询，重置仅清除对应字段", () => {
+it("表头筛选写回搜索表单并从第一页查询，重置仅清除对应字段", async () => {
   const pageRequest = vi.fn(async () => ({ records: [], total: 0 }));
   const onFilterChange = vi.fn();
+  const state = reactive({ columns: {}, request: { pageRequest }, pagination: { current: 3 }, table: { onFilterChange } });
+  useFnCrud({ state });
   const setup = module.exports.default.setup(
-    {
-      columns: {},
-      request: { pageRequest },
-      pagination: { current: 3 },
-      table: { onFilterChange },
-    },
+    state,
     { emit: () => {}, expose: () => {} },
   );
   setup.searchForm.name = "证书";
   const change = { key: "status", values: ["运行中", "已暂停"] };
   setup.tableProps.value.onFilterChange(change);
+  await vi.waitFor(() => expect(pageRequest).toHaveBeenCalledOnce());
 
   expect(setup.tableProps.value.filterValues).toBe(setup.searchForm);
   expect(pageRequest).toHaveBeenLastCalledWith({ page: { offset: 0, limit: 10 }, query: { name: "证书", status: change.values }, sort: undefined });
   expect(onFilterChange).toHaveBeenCalledWith(change);
 
   setup.tableProps.value.onFilterChange({ key: "status", values: [] });
+  await vi.waitFor(() => expect(pageRequest).toHaveBeenCalledTimes(2));
   expect(setup.searchForm).toEqual({ name: "证书" });
   expect(pageRequest).toHaveBeenLastCalledWith({ page: { offset: 0, limit: 10 }, query: { name: "证书" }, sort: undefined });
 });
@@ -489,7 +532,7 @@ it("FnCrud 默认使用 comfort 密度和统一字号并将工具栏放在搜索
   expect(setup.layoutProps.value[1].cols[1].style).toEqual({ flex: 1 });
 });
 
-it("FnCrud 从 crudOptions 读取统一字号和密度并传给 FnTable", () => {
+it("FnCrud 从 crudOptions 读取统一字号和密度并传给 FnTable", async () => {
   const crudState = reactive({ size: 12, density: "comfort" as "comfort" | "compact", columns: {}, request: { pageRequest: vi.fn() } }) as any;
   useFnCrud({ state: crudState as any });
   const setup = module.exports.default.setup(crudState, { emit: () => {}, expose: () => {} });
@@ -505,7 +548,8 @@ it("FnCrud 从 crudOptions 读取统一字号和密度并传给 FnTable", () => 
   expect(setup.crudStyle.value).toEqual({ "--fn-crud-font-size": "16px", "--fn-tag-font-size": "15px" });
   expect(setup.table.size.value).toBe(16);
   crudState.density = "comfort";
-  crudState.onToggleDensity?.();
+  await setup.preferences.initializePreferences();
+  setup.toolbarProps.value.onToggleDensity();
   expect(setup.table.size.value).toBe(16);
   expect(setup.table.density.value).toBe("compact");
   expect(crudState.density).toBe("compact");
@@ -588,7 +632,7 @@ it("载入用户列偏好优先覆盖开发者配置，并忽略已删除列", a
   expect(setup.table.tableProps.value.columns.movable.show).toBe(false);
 });
 
-it("FnCrud 内部保存列设置覆盖并在还原时回到开发者配置", () => {
+it("FnCrud 内部保存列设置覆盖并在还原时回到开发者配置", async () => {
   const state = reactive({
     columns: {
       name: { key: "name", title: "名称", show: true, cell: { width: 120, order: 0 } },
@@ -600,6 +644,7 @@ it("FnCrud 内部保存列设置覆盖并在还原时回到开发者配置", () 
   useFnCrud({ state });
   const setup = module.exports.default.setup(state, { emit: () => {}, expose: () => {} });
 
+  await setup.preferences.initializePreferences();
   setup.preferences.updateColumnSettings([
     { key: "status", title: "状态", show: false, fixed: "right" },
     { key: "name", title: "名称", show: false },

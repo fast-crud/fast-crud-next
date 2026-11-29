@@ -5,7 +5,7 @@
       :icon="density === 'compact' ? Rows3 : Rows2"
       :tooltip="density === 'compact' ? '当前紧凑模式，点击切换宽松' : '当前宽松模式，点击切换紧凑'"
       :disabled="disabled"
-      @click="emit('update:density', density === 'compact' ? 'comfort' : 'compact')"
+      @click="emit('toggle-density')"
     />
     <FnButtonBase type="default" :icon="Columns3" tooltip="列设置" :disabled="disabled" @click="openColumnSettings" />
     <FnButton v-for="(button, key) in buttons" :key="key" v-bind="button" />
@@ -36,7 +36,7 @@ const props = defineProps<{
     slots?: FnSlots;
   };
 }>();
-const emit = defineEmits<{ "update:density": [density: "compact" | "comfort"] }>();
+const emit = defineEmits<{ "toggle-density": [] }>();
 
 function openColumnSettings(): void {
   props.columnSettingsProps["onUpdate:modelValue"](true);

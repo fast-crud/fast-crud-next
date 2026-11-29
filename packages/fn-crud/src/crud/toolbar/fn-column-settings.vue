@@ -374,11 +374,20 @@ function clearDrag(): void {
         background: var(--fn-color-fill-secondary);
       }
     }
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+    @media (forced-colors: active) {
+      &:not(:focus-visible) {
+        outline: none;
+      }
+    }
+
     &:focus-visible {
       position: relative;
       z-index: 1;
-      outline: 2px solid var(--fn-color-primary);
-      outline-offset: -2px;
+      outline-color: var(--fn-color-primary);
     }
   }
 }
@@ -406,8 +415,17 @@ function clearDrag(): void {
   &:active {
     cursor: grabbing;
   }
+  outline: 2px solid transparent;
+  transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+  @media (forced-colors: active) {
+    &:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
   &:focus-visible {
-    outline: 2px solid var(--fn-color-primary);
+    outline-color: var(--fn-color-primary);
   }
 }
 
@@ -436,9 +454,18 @@ function clearDrag(): void {
     border-color: var(--fn-color-primary);
     color: var(--fn-color-primary);
   }
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+  @media (forced-colors: active) {
+    &:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
   &:focus-visible {
-    outline: 2px solid var(--fn-color-primary);
-    outline-offset: 2px;
+    outline-color: var(--fn-color-primary);
   }
 }
 

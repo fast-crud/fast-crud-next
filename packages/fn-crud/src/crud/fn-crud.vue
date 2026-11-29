@@ -150,7 +150,7 @@ const toolbarProps = useToolbarProps(props, {
   density,
   preferencesLoaded,
   columnSettingsProps: table.columnSettingsProps,
-  onUpdateDensity: preferences.changeDensity,
+  onToggleDensity: preferences.toggleDensity,
   onResetColumnSettings: preferences.resetColumnSettings,
   bodyBottomSlot: vueSlots.bodyBottom ? () => vueSlots.bodyBottom?.() : undefined,
 });
@@ -159,7 +159,7 @@ const headingSlot = vueSlots.header
   : undefined;
 const headingProps = useHeadingProps(props, getSelectedRowKeys, headingSlot);
 const tabsProps = useTabsProps(props, resolvedColumns, searchForm, tabsCounts, applySearch);
-const paginationProps = usePaginationProps(props, page, changePage);
+const paginationProps = usePaginationProps(props, page, changePage, preferencesLoaded);
 const tableRenderSlot = vueSlots.default ? (ctx?: Record<string, any>) => vueSlots.default?.(ctx) : undefined;
 const tableRenderProps = useTableRenderProps(props, tableProps, tableRenderSlot);
 const layoutProps = useLayoutProps(props);
@@ -209,6 +209,7 @@ const exposed: FnCrudExpose = {
     close: () => FnFormDialogRef.value?.close(),
   },
   table: {
+    toggleDensity: preferences.toggleDensity,
     getSelectedRowKeys,
     clearSelection: clearSelectedRowKeys,
     refresh,

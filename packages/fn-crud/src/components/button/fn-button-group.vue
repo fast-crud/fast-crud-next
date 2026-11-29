@@ -80,11 +80,20 @@ function select(value: string | number): void {
     &:disabled.active {
       background: var(--fn-color-fill-secondary, #f2f4f7);
     }
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+    @media (forced-colors: active) {
+      &:not(:focus-visible) {
+        outline: none;
+      }
+    }
+
     &:focus-visible {
       position: relative;
       z-index: 1;
-      outline: 2px solid var(--fn-color-primary, #1677ff);
-      outline-offset: -2px;
+      outline-color: var(--fn-color-primary, #1677ff);
     }
   }
   .fn-button-group-label {

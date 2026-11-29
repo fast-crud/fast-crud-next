@@ -28,9 +28,18 @@ const emit = defineEmits<{ "update:modelValue": [value: string] }>();
   background: var(--fn-color-bg-container, #fff);
   font: inherit;
 
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+  transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+  @media (forced-colors: active) {
+    &:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
   &:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--fn-color-primary, #315efb) 35%, transparent);
-    outline-offset: 1px;
+    outline-color: color-mix(in srgb, var(--fn-color-primary, #315efb) 35%, transparent);
   }
 }
 </style>

@@ -11,9 +11,7 @@ import { defaultCrudButtonIcons } from "./use-crud-props";
 
 export type FnCrudOptionsInput<Row = any> = FnDynamicType<FnCrudOptions<Row>>;
 
-export type FnCrudState<Row = any> = UnwrapNestedRefs<FnCrudOptionsInput<Row>> & {
-  onToggleDensity?: () => void;
-};
+export type FnCrudState<Row = any> = UnwrapNestedRefs<FnCrudOptionsInput<Row>>;
 
 export type FnCrudReactiveState<Row = any> = FnCrudState<Row>;
 
@@ -123,14 +121,11 @@ export function useFnCrud<Row = any>({ state, crudRef, i18n }: UseFnCrudOptions<
     state.pagination!.pageSize = pageSize;
     (localPageSize || commonPaginationOptions["onUpdate:pageSize"])?.(pageSize);
   };
-  state.rowSelect.onChange = (selectedRowKeys) => {
+  state.rowSelect.onChange = (selectedRowKeys, row) => {
     state.rowSelect!.selectedRowKeys = [...selectedRowKeys];
-    (localSelectionChange || commonOptions.rowSelect?.onChange)?.([...selectedRowKeys]);
-  };
-  state.onToggleDensity = () => {
-    const currentDensity = state.density || "comfort";
-    const nextDensity = currentDensity === "comfort" ? "compact" : "comfort";
-    state["onUpdate:density"]?.(nextDensity);
+    const onChange = localSelectionChange || commonOptions.rowSelect?.onChange;
+    if (row === undefined) onChange?.([...selectedRowKeys]);
+    else onChange?.([...selectedRowKeys], row);
   };
   // Resolve configuration overrides before Vue unwraps the default text refs.
   return merge(state, merge({}, defaultCrudOptions, commonOptions, toRaw(state)));

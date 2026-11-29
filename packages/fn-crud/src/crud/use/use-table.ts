@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import { useTableProps } from "./use-crud-props";
 import { useSelection } from "./use-selection";
 import { getColumnSettings, type FnCrudPreferencesController } from "./use-preferences";
@@ -11,7 +11,9 @@ export function useTable(props: FnCrudOptions, searchForm: Record<string, any>, 
   const size = computed(() => props.size ?? 13);
   const { pageSize, density } = preferences;
   const page = reactive({
-    current: props.pagination?.current || 1,
+    get current() {
+      return props.pagination?.current || 1;
+    },
     get pageSize() {
       return pageSize.value;
     },
@@ -26,7 +28,9 @@ export function useTable(props: FnCrudOptions, searchForm: Record<string, any>, 
     return { __fn_selection_column: selection.selectionColumn.value, ...columns };
   });
   const columnSettingsColumns = computed<FnColumnSettingsColumn[]>(() => getColumnSettings(tableColumns.value));
-  const tableProps = useTableProps(props, tableColumns, data, loading, sort, size, density, changeSort, preferences.saveColumnWidth, searchForm, changeFilter);
+  const tableProps = useTableProps(
+    props, tableColumns, data, loading, sort, size, density, changeSort, preferences.saveColumnWidth, searchForm, changeFilter, preferences.preferencesLoaded,
+  );
   const columnSettingsProps = computed(() => ({
     modelValue: columnSettingsOpen.value,
     columns: columnSettingsColumns.value,
@@ -39,13 +43,27 @@ export function useTable(props: FnCrudOptions, searchForm: Record<string, any>, 
     const id = ++requestId;
     loading.value = true;
     try {
+      await nextTick();
+      if (id !== requestId) return;
       const query = Object.fromEntries(Object.entries(searchForm).filter(([, value]) => value !== "" && value !== null && value !== undefined));
       const sortQuery = sort.value.prop ? sort.value : undefined;
-      const result = await props.request.pageRequest({ page: { offset: (page.current - 1) * page.pageSize, limit: page.pageSize }, query, sort: sortQuery });
-      if (id !== requestId) return;
+      const { current, pageSize } = page;
+      const result = await props.request.pageRequest({ page: { offset: (current - 1) * pageSize, limit: pageSize }, query, sort: sortQuery });
+      if (id !== requestId || page.current !== current || page.pageSize !== pageSize) return;
+      const total = result.total || 0;
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (current > lastPage) {
+        updateCurrentPage(lastPage);
+        await nextTick();
+        if (id !== requestId) return;
+        if (page.current < current || page.pageSize !== pageSize) {
+          await refresh();
+          return;
+        }
+      }
       data.value = result.records || [];
       selection.syncSelectionForRows(data.value);
-      page.total = result.total || 0;
+      page.total = total;
       tabsCounts.value = result.tabsCounts || {};
     } finally {
       if (id === requestId) loading.value = false;
@@ -54,7 +72,6 @@ export function useTable(props: FnCrudOptions, searchForm: Record<string, any>, 
 
   function updateCurrentPage(current: number): void {
     if (page.current === current) return;
-    page.current = current;
     props.pagination?.["onUpdate:current"]?.(current);
   }
 
@@ -79,6 +96,7 @@ export function useTable(props: FnCrudOptions, searchForm: Record<string, any>, 
   }
 
   async function turnPage({ current, pageSize: nextPageSize }: { current: number; pageSize: number }): Promise<void> {
+    if (!preferences.preferencesLoaded.value) return;
     const pageSizeChanged = page.pageSize !== nextPageSize;
     updateCurrentPage(current);
     if (pageSizeChanged) {
@@ -88,7 +106,6 @@ export function useTable(props: FnCrudOptions, searchForm: Record<string, any>, 
   }
 
   function changePage(current: number, pageSize: number): void {
-    if (!preferences.preferencesLoaded.value) return;
     void turnPage({ current, pageSize });
   }
 

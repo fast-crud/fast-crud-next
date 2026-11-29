@@ -38,6 +38,7 @@ useFnCrud({ state, crudRef })
 | --- | --- |
 | `table.refresh()` | `Promise<void>`。使用当前页、搜索条件和排序重新请求。 |
 | `table.turnPage({ current, pageSize })` | `Promise<void>`。指定从 1 开始的页码和每页条数，重新请求。 |
+| `table.toggleDensity()` | 切换当前生效的表格密度并保存偏好。偏好恢复后可用。 |
 | `table.getSelectedRowKeys()` | 选中行键。当前实现以字符串返回，包括跨页保留的行键。 |
 | `table.clearSelection()` | 清空列表选中项。 |
 | `table.delete(rowOrId)` | `Promise<void>`。打开确认弹窗，确认后调用删除请求并刷新。取消时也会在弹窗关闭后结束。 |

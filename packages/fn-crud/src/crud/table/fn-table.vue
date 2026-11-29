@@ -32,7 +32,7 @@
                   />
                 </span>
               </span>
-              <span v-if="column.resizable !== false" class="fn-table-resize-handle" title="调节列宽度" @pointerdown.stop="startResize($event, column)" @click.stop />
+              <span v-if="!columnResizeDisabled && column.resizable !== false" class="fn-table-resize-handle" title="调节列宽度" @pointerdown.stop="startResize($event, column)" @click.stop />
             </th>
           </tr>
         </thead>

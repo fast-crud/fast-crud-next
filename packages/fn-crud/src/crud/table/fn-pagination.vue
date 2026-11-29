@@ -35,7 +35,7 @@
       </button>
     </div>
     <div class="fn-pagination-options">
-      <FnSelect v-if="showSizeChanger" class="fn-pagination-size" aria-label="每页条数" :model-value="pageSize" :options="sizeOptions" @update:model-value="changePageSize" />
+      <FnSelect v-if="showSizeChanger" class="fn-pagination-size" aria-label="每页条数" :disabled="sizeChangerDisabled" :model-value="pageSize" :options="sizeOptions" @update:model-value="changePageSize" />
       <form v-if="showQuickJumper" class="fn-pagination-jump" @submit.prevent="submitJump">
         <span>跳至</span>
         <input v-model="jumpInput" type="number" min="1" :max="pageCount" aria-label="跳转到页码" @keyup.enter="submitJump" />
@@ -92,6 +92,7 @@ function changePage(current: number, nextPageSize: number): void {
   emit("change", nextPage, nextPageSize);
 }
 function changePageSize(value: FnOptionValue | FnOptionValue[]): void {
+  if (props.sizeChangerDisabled) return;
   if (typeof value === "number" && Number.isFinite(value) && value > 0 && value !== pageSize.value) {
     emit("change", 1, value);
   }
@@ -153,14 +154,23 @@ function submitJump(): void {
     transition:
       color 140ms ease,
       background-color 140ms ease,
-      border-color 140ms ease;
+      border-color 140ms ease,
+      outline-color var(--fn-focus-duration, 120ms) ease-out;
     &:hover:not(:disabled) {
       color: var(--fn-pagination-primary);
       background: color-mix(in srgb, var(--fn-pagination-primary) 9%, transparent);
     }
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+
+    @media (forced-colors: active) {
+      &:not(:focus-visible) {
+        outline: none;
+      }
+    }
+
     &:focus-visible {
-      outline: 2px solid color-mix(in srgb, var(--fn-pagination-primary) 45%, transparent);
-      outline-offset: 1px;
+      outline-color: color-mix(in srgb, var(--fn-pagination-primary) 45%, transparent);
     }
     &:disabled {
       color: var(--fn-color-text-quaternary);

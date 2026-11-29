@@ -453,12 +453,18 @@ watch(
   font: inherit;
   cursor: text;
   transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
+    border-color var(--fn-focus-duration, 120ms) ease-out,
+    box-shadow var(--fn-focus-duration, 120ms) ease-out;
 
   &:focus-within {
     border-color: var(--fn-color-primary, #1677ff);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fn-color-primary, #1677ff) 20%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fn-color-primary, #1677ff) 10%, transparent);
+  }
+
+  @media (forced-colors: active) {
+    &:focus-within {
+      outline: 2px solid Highlight;
+    }
   }
 
   &.is-disabled {

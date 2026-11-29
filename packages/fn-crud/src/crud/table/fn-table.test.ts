@@ -257,5 +257,5 @@ it("不可调整宽度列使用自动宽度且不渲染拖动手柄", () => {
 
   expect(setup.columnStyle(column, column.key).width).toBe("auto");
   expect(setup.columnClasses(column)).toContain("fn-table-column-unresizable");
-  expect(readFileSync(filename, "utf8")).toContain('v-if="column.resizable !== false"');
+  expect(readFileSync(filename, "utf8")).toContain('v-if="!columnResizeDisabled && column.resizable !== false"');
 });

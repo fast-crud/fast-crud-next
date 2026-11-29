@@ -41,9 +41,18 @@ function change(event: Event): void {
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+  @media (forced-colors: active) {
+    &:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
   &:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--fn-color-primary, #1677ff) 50%, transparent);
-    outline-offset: 2px;
+    outline-color: color-mix(in srgb, var(--fn-color-primary, #1677ff) 50%, transparent);
   }
   &:disabled {
     cursor: not-allowed;

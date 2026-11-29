@@ -1,6 +1,6 @@
 <script setup lang="tsx">
-import { reactive } from "vue";
-import { FnCrud, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { reactive, ref } from "vue";
+import { FnCrud, type FnCrudExpose, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "../../../../service/crud-api";
 
 defineOptions({ name: "CrudFeatureCompactPaginationDemo" });
@@ -12,11 +12,23 @@ interface RowType {
 }
 
 const api = createCrudApi<RowType>("FnAdminDemoCompactPagination");
+const crudRef = ref<FnCrudExpose<RowType>>();
 
 const state = reactive<FnCrudState<RowType>>({
   id: "shared-demo-compact-pagination",
   heading: { title: "简洁分页", description: "点击分页箭头逐页查看，或输入页码并按回车直接跳转。" },
-  pagination: { simple: true, pageSize: 5, showQuickJumper: true },
+  pagination: { current: 1, simple: true, pageSize: 5, showQuickJumper: true },
+  actionbar: {
+    buttons: {
+      firstPage: {
+        text: "回到第一页",
+        click: async () => {
+          state.pagination!.current = 1;
+          await crudRef.value?.table.refresh();
+        },
+      },
+    },
+  },
   columns: {
     name: { key: "name", title: "审计事件", type: "text", search: { component: { placeholder: "请输入审计事件" }, width: 180 }, cell: { width: 220 } },
     actor: { key: "actor", title: "操作人", cell: { width: 150 } },
@@ -24,11 +36,11 @@ const state = reactive<FnCrudState<RowType>>({
   request: api,
 });
 
-useFnCrud({ state });
+useFnCrud({ state, crudRef });
 </script>
 
 <template>
   <div class="crud-page showcase-page">
-    <FnCrud v-bind="state" />
+    <FnCrud ref="crudRef" v-bind="state" />
   </div>
 </template>

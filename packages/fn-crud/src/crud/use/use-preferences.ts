@@ -171,6 +171,7 @@ export function useFnCrudPreferences(props: FnCrudOptions, baseColumns: Readonly
   }
 
   function updateColumnSettings(columns: FnColumnSettingsColumn[]): void {
+    if (!preferencesLoaded.value) return;
     const defaults = defaultOrderByKey.value;
     const next = { ...savedPreferences.value.columns };
 
@@ -197,24 +198,31 @@ export function useFnCrudPreferences(props: FnCrudOptions, baseColumns: Readonly
   }
 
   function saveColumnWidth({ key, width }: { key: string; width: number }): void {
-    if (!baseColumns.value[key] || !isPreferenceColumn(key)) return;
+    if (!preferencesLoaded.value || !baseColumns.value[key] || !isPreferenceColumn(key)) return;
     const { columns } = savedPreferences.value;
     savedPreferences.value = { ...savedPreferences.value, columns: { ...columns, [key]: { ...columns[key], width } } };
     savePreferences();
   }
 
   function resetColumnSettings(): void {
+    if (!preferencesLoaded.value) return;
     savedPreferences.value = { ...savedPreferences.value, columns: {} };
     savePreferences();
   }
 
   function changeDensity(value: "compact" | "comfort"): void {
+    if (!preferencesLoaded.value) return;
     savedPreferences.value = { ...savedPreferences.value, density: value };
     props["onUpdate:density"]?.(value);
     savePreferences();
   }
 
+  function toggleDensity(): void {
+    changeDensity(density.value === "compact" ? "comfort" : "compact");
+  }
+
   function setPageSize(value: number): void {
+    if (!preferencesLoaded.value) return;
     savedPreferences.value = { ...savedPreferences.value, pageSize: value };
     props.pagination?.["onUpdate:pageSize"]?.(value);
     savePreferences();
@@ -229,6 +237,7 @@ export function useFnCrudPreferences(props: FnCrudOptions, baseColumns: Readonly
     initializePreferences,
     updateColumnSettings,
     changeDensity,
+    toggleDensity,
     setPageSize,
     saveColumnWidth,
     resetColumnSettings,

@@ -49,10 +49,15 @@ const emit = defineEmits<{
   change: [value: string | number | undefined, row: FnTableRow | undefined];
 }>();
 const open = ref(false);
-const selected = ref<FnTableRow>();
+const resolvedRow = ref<FnTableRow>();
+const confirmedRow = ref<FnTableRow>();
 const draft = ref<FnTableRow>();
-const pageRows = new Map<string, FnTableRow>();
+const currentPage = ref<number>();
 const hasValue = computed(() => props.modelValue !== undefined && props.modelValue !== null && props.modelValue !== "");
+const selected = computed(() => {
+  if (!hasValue.value) return undefined;
+  return [confirmedRow.value, resolvedRow.value].find((row) => row && String(getKey(row)) === String(props.modelValue));
+});
 function selectRow(row: FnTableRow): void {
   if (getKey(row) !== undefined) {
     draft.value = row;
@@ -83,19 +88,19 @@ watch(
   () => props.modelValue,
   async (value) => {
     const id = ++loadId;
+    resolvedRow.value = selected.value;
+    confirmedRow.value = undefined;
     if (!hasValue.value) {
-      selected.value = undefined;
       return;
     }
-    if (selected.value && String(getKey(selected.value)) === String(value)) return;
-    selected.value = undefined;
+    if (resolvedRow.value) return;
     try {
-      if (!props.dict.getNodesByValues) {
+      if (value === undefined || !props.dict.getNodesByValues) {
         return;
       }
       const rows = await props.dict.getNodesByValues([value]);
       if (id === loadId) {
-        selected.value = rows.find((row) => String(getKey(row)) === String(value));
+        resolvedRow.value = rows.find((row) => String(getKey(row)) === String(value));
         if (open.value && !draft.value) {
           draft.value = selected.value;
         }
@@ -115,8 +120,8 @@ const tableOptions = computed<FnCrudOptions<FnTableRow>>(() => ({
     type: "single",
     crossPage: false,
     selectedRowKeys: draft.value ? [getKey(draft.value)].filter((key): key is string | number => key !== undefined) : [],
-    onChange: (keys) => {
-      draft.value = pageRows.get(String(keys[0]));
+    onChange: (_keys, row) => {
+      draft.value = row;
     },
   },
   rowHandle: { show: false },
@@ -126,16 +131,18 @@ const tableOptions = computed<FnCrudOptions<FnTableRow>>(() => ({
     onRowClick: selectRow,
   },
   columns: props.crudOptions.columns,
+  pagination: merge({}, props.crudOptions.pagination, {
+    show: props.crudOptions.pagination?.show ?? Boolean(props.crudOptions.pagination),
+    current: currentPage.value ?? props.crudOptions.pagination?.current ?? 1,
+    "onUpdate:current": (current: number) => {
+      currentPage.value = current;
+      props.crudOptions.pagination?.["onUpdate:current"]?.(current);
+    },
+  }),
   request: {
     pageRequest: async (query: FnTablePageQuery): Promise<FnTablePageResult<FnTableRow>> => {
       try {
-        const result = await props.crudOptions.request.pageRequest(query);
-        pageRows.clear();
-        for (const row of result.records || []) {
-          const key = getKey(row);
-          if (key !== undefined) pageRows.set(String(key), row);
-        }
-        return result;
+        return await props.crudOptions.request.pageRequest(query);
       } catch {
         notification.error({ message: "列表加载失败，请重新查询" });
         return { records: [], total: 0 };
@@ -149,6 +156,7 @@ function openDialog(): void {
     return;
   }
   draft.value = selected.value;
+  currentPage.value = undefined;
   open.value = true;
 }
 function handleKeydown(event: KeyboardEvent): void {
@@ -166,13 +174,13 @@ function confirm(): void {
   if (key === undefined) {
     return;
   }
-  selected.value = draft.value;
+  resolvedRow.value = selected.value;
+  confirmedRow.value = draft.value;
   emit("update:modelValue", key);
   emit("change", key, draft.value);
   open.value = false;
 }
 function clear(): void {
-  selected.value = undefined;
   emit("update:modelValue", undefined);
   emit("change", undefined, undefined);
 }
@@ -196,10 +204,19 @@ onBeforeUnmount(() => {
     border-radius: var(--fn-border-radius, 6px);
     background: var(--fn-color-bg-container);
     cursor: pointer;
-  }
-  .fn-table-select-control:focus-visible {
-    outline: 2px solid var(--fn-color-primary);
+    outline: 2px solid transparent;
     outline-offset: 2px;
+    transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+    @media (forced-colors: active) {
+      &:not(:focus-visible) {
+        outline: none;
+      }
+    }
+
+    &:focus-visible {
+      outline-color: var(--fn-color-primary);
+    }
   }
   .fn-table-select-control.is-disabled {
     opacity: 0.55;

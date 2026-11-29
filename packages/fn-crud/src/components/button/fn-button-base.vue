@@ -96,10 +96,19 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
       color 140ms ease,
       background-color 140ms ease,
       border-color 140ms ease,
-      box-shadow 140ms ease;
+      box-shadow 140ms ease,
+      outline-color var(--fn-focus-duration, 120ms) ease-out;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+
+    @media (forced-colors: active) {
+      &:not(:focus-visible) {
+        outline: none;
+      }
+    }
+
     &:focus-visible {
-      outline: 2px solid color-mix(in srgb, var(--fn-button-primary) 45%, transparent);
-      outline-offset: 2px;
+      outline-color: color-mix(in srgb, var(--fn-button-primary) 45%, transparent);
     }
     &:disabled {
       opacity: 0.48;

@@ -4,6 +4,8 @@
 
 基础组件从 `@fast-crud/fast-crud-next` 导入，可以独立使用，也可以用作 CRUD 字段的组件。
 
+控件的焦点提示默认用 120 毫秒淡入和淡出。开启系统的「减少动态效果」后，焦点提示会即时切换。可在 Admin 组件对比页按 Tab 和 Shift+Tab 查看效果。
+
 | 组件 | 值与事件 | 常用属性 |
 | --- | --- | --- |
 | `FnInput` | `v-model` 绑定字符串或数字，`blur` 收到失焦事件，后置按钮点击时发出 `after-button-click` 并提供鼠标事件。 | `type` 默认 `text`。设置 `type="number"` 后更新值为数字，清空时为 `undefined`。设置 `clear` 后，有值且未禁用、非只读时显示清除按钮，文本清空为 `''`。`multiline` 渲染文本域，支持 `clear`。可通过原生 `aria-label` 提供控件名称。`prefix` 和 `suffix` 显示前后缀文本。`afterButton` 设置后置按钮，接受 `text`、`ariaLabel`、`disabled` 和 `loading`。 |

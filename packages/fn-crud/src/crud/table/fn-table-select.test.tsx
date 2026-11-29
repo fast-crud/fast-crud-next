@@ -7,10 +7,13 @@ import { DictStore } from "../dict/dict";
 import FnTableSelect from "./fn-table-select.vue";
 
 let clickRow = false;
+let selectWithRadio = false;
 vi.mock("../fn-crud.vue", () => ({
-  default: (props: { table?: { onRowClick?: (row: Record<string, any>, index: number) => void } }) => {
+  default: (props: { table?: { onRowClick?: (row: Record<string, any>, index: number) => void }; rowSelect?: { onChange?: (keys: string[], row: Record<string, any>) => void } }) => {
     if (clickRow) {
-      props.table?.onRowClick?.({ id: 1, name: "负责人甲" }, 0);
+      const row = { id: 1, name: "负责人甲" };
+      if (selectWithRadio) props.rowSelect?.onChange?.(["1"], row);
+      else props.table?.onRowClick?.(row, 0);
     }
     return null;
   },
@@ -66,4 +69,13 @@ it("单击表格行时暂存该行并更新选择摘要", async () => {
   clickRow = false;
 
   expect(html).toContain("已选择：负责人甲");
+});
+
+it("单选按钮直接提供被点击的记录", async () => {
+  clickRow = selectWithRadio = true;
+  try {
+    expect(await renderDialog()).toContain("已选择：负责人甲");
+  } finally {
+    clickRow = selectWithRadio = false;
+  }
 });

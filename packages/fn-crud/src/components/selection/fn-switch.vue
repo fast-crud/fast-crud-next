@@ -58,9 +58,17 @@ function toggle(event: MouseEvent): void {
     }
   }
 
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+
+  @media (forced-colors: active) {
+    &:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
   &:focus-visible {
-    outline: 2px solid var(--fn-color-primary, #1677ff);
-    outline-offset: 2px;
+    outline-color: var(--fn-color-primary, #1677ff);
   }
 
   &:disabled {
@@ -69,7 +77,9 @@ function toggle(event: MouseEvent): void {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: background-color 150ms ease;
+    transition:
+      background-color 150ms ease,
+      outline-color var(--fn-focus-duration, 120ms) ease-out;
 
     &::before {
       transition: inset-inline-start 150ms ease;

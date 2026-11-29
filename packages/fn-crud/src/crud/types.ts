@@ -189,6 +189,7 @@ export interface FnActionbarProps {
 }
 
 export interface FnPaginationProps {
+  sizeChangerDisabled?: boolean;
   show?: boolean;
   current?: number;
   pageSize?: number;
@@ -211,7 +212,7 @@ export interface FnRowSelectOptions {
   type?: "single" | "multiple";
   fixed?: "left" | "right" | null;
   selectedRowKeys?: Array<string | number>;
-  onChange?: (keys: Array<string | number>) => void;
+  onChange?: (keys: Array<string | number>, row?: FnTableRow) => void;
   crossPage?: boolean;
 }
 
@@ -221,6 +222,7 @@ export interface FnTableFilterChange {
 }
 
 export interface FnTableProps {
+  columnResizeDisabled?: boolean;
   filterValues?: Readonly<Record<string, unknown>>;
   columns?: Record<string, FnCrudColumn<FnTableRow>>;
   data: FnTableRow[];
@@ -237,7 +239,7 @@ export interface FnTableProps {
   slots?: FnSlots;
 }
 
-export interface FnCrudTableOptions extends Omit<FnTableProps, "columns" | "data" | "sort" | "filterValues" | "size" | "density"> {
+export interface FnCrudTableOptions extends Omit<FnTableProps, "columns" | "data" | "sort" | "filterValues" | "size" | "density" | "columnResizeDisabled"> {
   onFilterChange?: (change: FnTableFilterChange) => void;
 }
 
@@ -265,7 +267,6 @@ export interface FnToolbarOptions {
 }
 export interface FnCrudSetting {}
 export interface FnCrudOptions<Row = any> {
-  onToggleDensity?: () => void;
   id?: string;
   size?: number;
   density?: "compact" | "comfort";
@@ -321,6 +322,7 @@ export interface FnCrudExpose<Row = any> {
     close: () => void;
   };
   table: {
+    toggleDensity: () => void;
     /** Returns all selected keys, including keys retained across pages. */
     getSelectedRowKeys: () => Array<string | number>;
     clearSelection: () => void;

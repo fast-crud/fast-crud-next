@@ -1,6 +1,7 @@
 import { createSSRApp, h } from "vue";
-import { renderToString } from "vue/server-renderer";
+import { renderToString, type SSRContext } from "vue/server-renderer";
 import { expect, it } from "vitest";
+import FnConfigProvider from "../provider/fn-config-provider.vue";
 import FnSelect from "./fn-select.vue";
 import { countVisibleTags } from "./select-tag-layout";
 
@@ -9,6 +10,63 @@ const options = [
   { value: false, label: "否" },
   { value: "active", label: "启用" },
 ];
+
+it.each([true, false])("为下拉 Teleport 选择挂载容器（有 Provider：%s）", async (withProvider) => {
+  interface TestNode {
+    text?: string;
+    className?: string;
+    parent?: TestNode;
+    children: TestNode[];
+  }
+
+  const createNode = (text?: string): TestNode => ({ text, children: [] });
+  const root = createNode();
+  const body = createNode();
+  function remove(node: TestNode) {
+    const siblings = node.parent?.children;
+    if (siblings) siblings.splice(siblings.indexOf(node), 1);
+    node.parent = undefined;
+  }
+  const renderer = createRenderer<TestNode, TestNode>({
+    createElement: () => createNode(),
+    createComment: createNode,
+    createText: createNode,
+    insert(node, parent, anchor) {
+      remove(node);
+      node.parent = parent;
+      parent.children.splice(anchor ? parent.children.indexOf(anchor) : parent.children.length, 0, node);
+    },
+    remove,
+    parentNode: (node) => node.parent ?? null,
+    nextSibling: (node) => node.parent?.children[node.parent.children.indexOf(node) + 1] ?? null,
+    setText: (node, value) => (node.text = value),
+    setElementText: (node, value) => (node.text = value),
+    patchProp(node, key, _oldValue, value) {
+      if (key === "class") node.className = value;
+    },
+    querySelector: (selector) => (selector === "body" ? body : null),
+  });
+  const select = () => h(FnSelect, { options });
+  const app = renderer.createApp(() =>
+    withProvider
+      ? h(FnConfigProvider, null, () => h(FnConfigProvider, null, () => h(Teleport, { to: "body" }, [select()])))
+      : select(),
+  );
+  app.mount(root);
+
+  try {
+    await nextTick();
+    expect(body.children.filter((node) => node.text === "")).toHaveLength(2);
+    if (withProvider) {
+      const outer = root.children[0];
+      const inner = outer.children.find((node) => node.className?.includes("fn-config-provider"));
+      const overlayHost = inner?.children.find((node) => node.className === "fn-config-provider-overlays");
+      expect(overlayHost?.children.filter((node) => node.text === "")).toHaveLength(2);
+    }
+  } finally {
+    app.unmount();
+  }
+});
 
 it("多选显示数组中的所有选中项，包括数字和布尔值", async () => {
   const app = createSSRApp(() => h(FnSelect, { multiple: true, modelValue: [0, false], options }));

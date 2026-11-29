@@ -16,6 +16,13 @@
   --fn-color-error: #ff4d4f;
   --fn-border-radius: 6px;
   --fn-control-height: 32px;
+  --fn-focus-duration: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fn-focus-duration: 0ms;
+  }
 }
 
 .dark {

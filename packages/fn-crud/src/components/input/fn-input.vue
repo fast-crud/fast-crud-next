@@ -127,12 +127,18 @@ function handleAfterButtonClick(event: MouseEvent): void {
     border-radius: var(--fn-border-radius, 5px);
     background: var(--fn-color-bg-container, #fff);
     transition:
-      border-color 140ms ease,
-      box-shadow 140ms ease;
+      border-color var(--fn-focus-duration, 120ms) ease-out,
+      box-shadow var(--fn-focus-duration, 120ms) ease-out;
 
     &:focus-within {
       border-color: var(--fn-color-primary, #1677ff);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--fn-color-primary, #1677ff) 18%, transparent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--fn-color-primary, #1677ff) 10%, transparent);
+    }
+
+    @media (forced-colors: active) {
+      &:focus-within {
+        outline: 2px solid Highlight;
+      }
     }
   }
 
@@ -169,11 +175,20 @@ function handleAfterButtonClick(event: MouseEvent): void {
       background: color-mix(in srgb, var(--fn-color-primary, #1677ff) 8%, var(--fn-color-bg-container, #fff));
     }
 
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+    @media (forced-colors: active) {
+      &:not(:focus-visible) {
+        outline: none;
+      }
+    }
+
     &:focus-visible {
       position: relative;
       z-index: 1;
-      outline: 2px solid var(--fn-color-primary, #1677ff);
-      outline-offset: -2px;
+      outline-color: var(--fn-color-primary, #1677ff);
     }
 
     &:disabled {
@@ -211,9 +226,18 @@ function handleAfterButtonClick(event: MouseEvent): void {
       color: var(--fn-color-text, #172033);
       background: var(--fn-color-fill-secondary, #edf0f4);
     }
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+    transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+    @media (forced-colors: active) {
+      &:not(:focus-visible) {
+        outline: none;
+      }
+    }
+
     &:focus-visible {
-      outline: 2px solid var(--fn-color-primary, #1677ff);
-      outline-offset: 1px;
+      outline-color: var(--fn-color-primary, #1677ff);
     }
   }
 
@@ -241,6 +265,9 @@ function handleAfterButtonClick(event: MouseEvent): void {
   color: var(--fn-color-text, #344054);
   background: var(--fn-color-bg-container, #fff);
   font: inherit;
+  transition:
+    border-color var(--fn-focus-duration, 120ms) ease-out,
+    box-shadow var(--fn-focus-duration, 120ms) ease-out;
 
   &--has-clear {
     padding-right: 36px;
@@ -270,7 +297,13 @@ function handleAfterButtonClick(event: MouseEvent): void {
 
   &:focus {
     border-color: var(--fn-color-primary, #1677ff);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fn-color-primary, #1677ff) 18%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--fn-color-primary, #1677ff) 10%, transparent);
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline: 2px solid Highlight;
+    }
   }
 
   &:disabled {
