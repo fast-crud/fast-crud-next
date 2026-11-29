@@ -92,7 +92,7 @@ columns: {
 
 ## 表格选择器弹窗
 
-`FnTableSelect` 在字段中打开可搜索的表格，默认单选。设置 `multiple: true` 后可多选并跨页保留已选行。单选时 `v-model` 为字符串、数字或 `undefined`，多选时为字符串或数字数组，清空多选值会更新为空数组。`change` 事件的第二个参数在单选时为行记录，多选时为行记录数组。
+`FnTableSelect` 在字段中打开可搜索的表格，默认单选并显示分页。分页条数可通过 `crudOptions.pagination` 设置，`show: false` 可隐藏。设置 `multiple: true` 后可多选并跨页保留已选行。单选时 `v-model` 为字符串、数字或 `undefined`，多选时为字符串或数字数组，清空多选值会更新为空数组。`change` 事件的第二个参数在单选时为行记录，多选时为行记录数组。
 
 通过 `dialog` 传入弹窗配置。`dialog` 支持 `FnModal` 的公开属性，配置值会覆盖默认标题和内置按钮配置，未配置的弹窗属性继续使用 `FnModal` 默认值。
 

@@ -201,7 +201,7 @@ const tableOptions = computed<FnCrudOptions<FnTableRow>>(() => ({
   },
   columns: props.crudOptions.columns,
   pagination: merge({}, props.crudOptions.pagination, {
-    show: props.crudOptions.pagination?.show ?? Boolean(props.crudOptions.pagination),
+    show: props.crudOptions.pagination?.show ?? true,
     current: currentPage.value ?? props.crudOptions.pagination?.current ?? 1,
     "onUpdate:current": (current: number) => {
       currentPage.value = current;
@@ -330,12 +330,21 @@ onBeforeUnmount(() => {
   }
 }
 .fn-table-select-dialog {
+  --fn-color-bg-container: var(--fn-color-bg-elevated);
+
   .fn-table-select-content {
     display: flex;
     height: min(460px, 55vh);
     min-height: 0;
+    overflow: hidden;
+    background: var(--fn-color-bg-elevated);
+
     .fn-crud {
+      min-height: 0;
       padding: 0;
+    }
+    .fn-crud-footer {
+      flex-shrink: 0;
     }
     .fn-table {
       margin: 0;

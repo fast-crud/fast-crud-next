@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { markRaw, reactive } from "vue";
-import { DictStore, FnCrud, FnTableSelect, type FnCrudState } from "@fast-crud/fast-crud-next";
+import { DictStore, FnCrud, FnDictTag, FnTableSelect, type FnCrudState } from "@fast-crud/fast-crud-next";
 import { useFnCrud } from "@fast-crud/fast-crud-next";
 import type { FnTablePageQuery, FnTablePageResult } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "../../../../service/crud-api";
@@ -26,14 +26,20 @@ const getOwnersByValues = (ids: (string | number)[]) => request.custom<Owner[]>(
 const ownerDict = new DictStore({
   value: "id",
   label: "name",
+  getDataFunc: async () => {
+    const result = await ownerPageRequest({ page: { offset: 0, limit: 8 }, query: {} });
+    return result.records;
+  },
   getNodesByValues: (values) => getOwnersByValues(values.map(String)),
 });
+const ownerOptions = ownerDict.getOptions();
+const ownerCell = { name: markRaw(FnDictTag), options: ownerOptions, autoColor: true };
 const ownerCrudOptions = {
   columns: {
     name: { key: "name", title: "负责人", cell: { width: 220 } },
     id: { key: "id", title: "编号", cell: { width: 100 } },
   },
-  pagination: { pageSize: 4, pageSizeOptions: ["4"] },
+  pagination: { show: true, pageSize: 4, pageSizeOptions: ["4"] },
   request: { pageRequest: ownerPageRequest },
 };
 const state = reactive<FnCrudState<RowType>>({
@@ -46,6 +52,7 @@ const state = reactive<FnCrudState<RowType>>({
       search: { component: { placeholder: "请输入负责人编号" } },
       key: "ownerId",
       title: "负责人",
+      cell: { component: ownerCell },
       form: {
         component: {
           name: markRaw(FnTableSelect),
@@ -60,6 +67,7 @@ const state = reactive<FnCrudState<RowType>>({
       search: { component: { placeholder: "请输入复核人编号" } },
       key: "reviewerId",
       title: "复核人",
+      cell: { component: ownerCell },
       form: {
         component: {
           name: markRaw(FnTableSelect),
@@ -72,7 +80,7 @@ const state = reactive<FnCrudState<RowType>>({
     reviewerIds: {
       key: "reviewerIds",
       title: "复核人（多选）",
-      cell: { render: ({ row }) => row.reviewerIds.map((id) => `负责人 ${id}`).join("、") },
+      cell: { component: ownerCell },
       form: {
         component: {
           name: markRaw(FnTableSelect),

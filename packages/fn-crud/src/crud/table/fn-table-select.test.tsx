@@ -104,6 +104,9 @@ it("默认显示分页并保留表格选择器中的分页配置", async () => {
   await renderDialog({ pagination: { pageSize: 4 } });
   expect(renderedPagination?.show).toBe(true);
   expect(renderedPagination?.pageSize).toBe(4);
+
+  await renderDialog({ pagination: { show: false } });
+  expect(renderedPagination?.show).toBe(false);
 });
 
 it("多选模式使用可跨页保留的多选行选择并显示选择数量", async () => {
