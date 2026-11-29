@@ -8,13 +8,17 @@ import FnTableSelect from "./fn-table-select.vue";
 
 let clickRow = false;
 let selectWithRadio = false;
+let triggerMultipleSelection = false;
+let renderedRowSelect: { type?: string; crossPage?: boolean } | undefined;
 vi.mock("../fn-crud.vue", () => ({
   default: (props: { table?: { onRowClick?: (row: Record<string, any>, index: number) => void }; rowSelect?: { onChange?: (keys: string[], row: Record<string, any>) => void } }) => {
+    renderedRowSelect = props.rowSelect;
     if (clickRow) {
       const row = { id: 1, name: "负责人甲" };
       if (selectWithRadio) props.rowSelect?.onChange?.(["1"], row);
       else props.table?.onRowClick?.(row, 0);
     }
+    if (triggerMultipleSelection) props.rowSelect?.onChange?.(["1", "2"]);
     return null;
   },
 }));
@@ -27,10 +31,11 @@ vi.mock("../../components/overlay/fn-modal.vue", async (importOriginal) => {
   return { default: OpenModal };
 });
 
-async function renderDialog(dialog?: FnTableSelectProps["dialog"]) {
+async function renderDialog(options: { dialog?: FnTableSelectProps["dialog"]; multiple?: boolean } = {}) {
   const app = createSSRApp(FnTableSelect, {
     title: "选择记录",
-    dialog,
+    dialog: options.dialog,
+    multiple: options.multiple,
     dict: new DictStore({ label: "name" }),
     crudOptions: {
       columns: {},
@@ -49,11 +54,11 @@ it("未指定弹窗宽度时使用 FnModal 的默认宽度", async () => {
 });
 
 it("将自定义宽度、标题和按钮文案传给弹窗，保留按钮的默认配置", async () => {
-  const html = await renderDialog({
+  const html = await renderDialog({ dialog: {
     width: "70vw",
     title: "选择发布单",
     buttons: { confirm: { text: "选中此项" } },
-  });
+  } });
 
   expect(html).toContain('style="width:70vw;"');
   expect(html).toContain("选择发布单");
@@ -77,5 +82,17 @@ it("单选按钮直接提供被点击的记录", async () => {
     expect(await renderDialog()).toContain("已选择：负责人甲");
   } finally {
     clickRow = selectWithRadio = false;
+  }
+});
+
+it("多选模式使用可跨页保留的多选行选择并显示选择数量", async () => {
+  triggerMultipleSelection = true;
+  try {
+    const html = await renderDialog({ multiple: true });
+    expect(renderedRowSelect?.type).toBe("multiple");
+    expect(renderedRowSelect?.crossPage).toBe(true);
+    expect(html).toContain("已选择 2 条记录");
+  } finally {
+    triggerMultipleSelection = false;
   }
 });
