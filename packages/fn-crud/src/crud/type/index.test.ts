@@ -10,6 +10,7 @@ import FnRadioGroup from "../../components/selection/fn-radio-group.vue";
 import FnCheckboxGroup from "../../components/selection/fn-checkbox-group.vue";
 import FnSelect from "../../components/selection/fn-select.vue";
 import FnDictTag from "../../components/tag/fn-dict-tag.vue";
+import FnInputNumber from "../../components/input/fn-input-number.vue";
 
 it.each([
   ["dict-radio", FnRadioGroup, false],
@@ -61,7 +62,7 @@ it("全局与本地同名字段合并后保留 computed 类型", () => {
     });
     useFnCrud({ state });
     const columns = useResolvedColumns(state);
-    expect(columns.value.name.form).toMatchObject({ component: { type: "number" } });
+    expect(columns.value.name.form).toMatchObject({ component: { name: FnInputNumber } });
     numeric.value = false;
     expect(columns.value.name.form).toMatchObject({ component: { type: "password" } });
     expect(columns.value.name.cell).toEqual({ width: 95 });

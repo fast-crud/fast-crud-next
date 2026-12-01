@@ -29,3 +29,11 @@ const request: FnCrudState<User>['request'] = {
 在 `state.pagination` 中配置 `pageSizeOptions` 可指定下拉顺序。例如设为 `['10', '20', '50']`，并将 `pageSize` 设为 `20`，打开下拉时 `20 条/页` 会在第二项显示为已选中。选择其他条数会回到第一页。
 
 在 Admin 的 `/crud/feature/compact-pagination` 可试用这个下拉框。默认选项之外的当前条数会追加到末尾。
+
+FnCrud 默认显示「跳至」页码输入。需要隐藏时设置 `showQuickJumper: false`，例如简洁分页：
+
+```ts
+pagination: { simple: true, showQuickJumper: false }
+```
+
+可在 Admin 的 `/crud/feature/compact-pagination` 查看效果。

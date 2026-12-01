@@ -4,21 +4,36 @@ import { createRequire } from "node:module";
 import { parse, compileScript } from "@vue/compiler-sfc";
 import ts from "typescript";
 import { describe, it, expect, vi } from "vitest";
-import { createSSRApp, reactive } from "vue";
-import { renderToString } from "vue/server-renderer";
+import { createSSRApp, h, reactive, Teleport } from "vue";
+import { renderToString, type SSRContext } from "vue/server-renderer";
 import { useMerge } from "../use/use-merge";
+import FnConfigProvider from "../provider/fn-config-provider.vue";
 
 const filename = fileURLToPath(new URL("./fn-modal.vue", import.meta.url));
 
 it("从弹窗标题关联对话框，并为图标操作提供名称", async () => {
   const { default: FnModal } = await import("./fn-modal.vue");
-  const html = await renderToString(createSSRApp(FnModal, { open: true, title: "编辑订单" }));
-  const titleId = html.match(/role="dialog"[^>]*aria-labelledby="([^"]+)"/)?.[1];
+  const context: SSRContext = {};
+  await renderToString(createSSRApp(FnModal, { open: true, title: "编辑订单" }), context);
+  const modalHtml = context.teleports?.body ?? "";
+  const titleId = modalHtml.match(/role="dialog"[^>]*aria-labelledby="([^"]+)"/)?.[1];
 
   expect(titleId).toBeTruthy();
-  expect(html.replace(/<!--.*?-->/g, "")).toContain(`id="${titleId}" class="fn-modal-title">编辑订单`);
-  expect(html).toContain('aria-label="关闭"');
-  expect(html).toContain('aria-label="最大化"');
+  expect(modalHtml.replace(/<!--.*?-->/g, "")).toContain(`id="${titleId}" class="fn-modal-title">编辑订单`);
+  expect(modalHtml).toContain('aria-label="关闭"');
+  expect(modalHtml).toContain('aria-label="最大化"');
+});
+
+it("把弹窗挂载到最近的 Provider，父级 Teleport 不会丢失 Provider 上下文", async () => {
+  const { default: FnModal } = await import("./fn-modal.vue");
+  const context: SSRContext = {};
+  const app = createSSRApp(() => h(FnConfigProvider, null, () => h(FnConfigProvider, null, () => h(Teleport, { to: "body" }, [h(FnModal, { open: true })]))));
+  const html = await renderToString(app, context);
+  const targets = [...html.matchAll(/<div[^>]*class="fn-config-provider-overlays"[^>]*>/g)].map((match) => match[0].match(/id="([^"]+)"/)?.[1]);
+
+  expect(targets).toHaveLength(2);
+  expect(Object.keys(context.teleports ?? {}).sort()).toEqual(["body", '[id="' + targets[1] + '"]'].sort());
+  expect(context.teleports?.[`[id="${targets[1]}"]`]).toContain('class="fn-modal-mask"');
 });
 const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
 const script = compileScript(descriptor, { id: "fn-modal-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
@@ -144,6 +159,25 @@ describe("FnModal 过渡", () => {
     expect(descriptor.styles[0]?.content).toContain("background-color: transparent");
     expect(descriptor.styles[0]?.content).toContain("scale: 0.96");
     expect(script.content).not.toContain('emit("closed");');
+  });
+});
+
+describe("FnModal 视口布局", () => {
+  it("上下留白等量收缩，空间充足时仅底部继续增长", () => {
+    const style = descriptor.styles[0]?.content ?? "";
+    expect(style).toMatch(/\.fn-modal-mask\s*\{[^}]*flex-direction: column;[^}]*padding: 24px;/);
+    expect(style).toMatch(/&:not\(\.fn-modal-mask-maximized\)\s*\{\s*&::before,\s*&::after\s*\{[^}]*flex: 0 1 calc\(120px - 24px\);/);
+    expect(style).toMatch(/&::after\s*\{\s*flex-grow: 1;/);
+    expect(descriptor.template?.content).toContain("'fn-modal-mask-maximized': fullscreenState");
+  });
+
+  it("限制弹窗整体高度，正文可滚动且标题栏和页脚保留空间", () => {
+    const style = descriptor.styles[0]?.content ?? "";
+    expect(style).toMatch(/\.fn-modal\s*\{[^}]*flex: none;[^}]*max-height: 100%;/);
+    expect(style).toMatch(/\.fn-modal-body\s*\{[^}]*min-height: 0;[^}]*overflow: auto;/);
+    for (const section of ["titlebar", "footer"]) {
+      expect(style).toMatch(new RegExp(`\\.fn-modal-${section}\\s*\\{[^}]*flex-shrink: 0;`));
+    }
   });
 });
 

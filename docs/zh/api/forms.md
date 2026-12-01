@@ -58,7 +58,7 @@ footer: ctx => (
 ),
 ```
 
-打开 [Admin 示例](../demos/admin.md)的 `/crud/form/slots` 可查看表单区域与对应的名称。动态字段和校验见[表单用法](../recipes/forms.md)。
+打开 [Admin 示例](../demos/admin.md)的 `/crud/form/slots` 可查看带主题色背景的插槽标记。示例通过 `form.dialog.class` 将标记样式限定在弹窗根节点内，使弹窗经 Teleport 挂载后仍能匹配这些样式。动态字段和校验见[表单用法](../recipes/forms.md)。
 
 ## 独立使用
 

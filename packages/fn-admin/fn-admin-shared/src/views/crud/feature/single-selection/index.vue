@@ -19,6 +19,7 @@ const state = reactive<FnCrudState<RowType>>({
   actionbar: { show: false, buttons: {} },
   rowSelect: { type: "single" },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: { key: "name", title: "发布单", type: "text", search: { component: { placeholder: "请输入发布单" }, width: 180 }, cell: { width: 220 } },
     version: { key: "version", title: "版本", cell: { width: 140 } },
   },

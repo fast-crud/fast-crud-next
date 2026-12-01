@@ -30,10 +30,19 @@ describe("Fn theme adapters", () => {
 
     expect(createFnThemeStyle(tokens)).toMatchObject({
       "--fn-border-radius": "0px",
+      "--fn-checkbox-border-radius": "0px",
       "--fn-feedback-border-radius": "10px",
       "--fn-feedback-close-border-radius": "0px",
       "--fn-color-info": "#3366aa",
     });
+  });
+
+  it("maps host checkbox radii to a dedicated Fn token", () => {
+    const antdv = mapAntdvThemeToFnTokens({ borderRadiusSM: 4 });
+    expect(createFnThemeStyle(antdv)).toMatchObject({ "--fn-checkbox-border-radius": "4px" });
+
+    const naive = mapNaiveThemeToFnTokens({ common: { borderRadiusSmall: "2px" } });
+    expect(createFnThemeStyle(naive)).toMatchObject({ "--fn-checkbox-border-radius": "2px" });
   });
 
   it("uses dedicated tooltip colors from the host themes", () => {

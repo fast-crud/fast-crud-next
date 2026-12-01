@@ -13,6 +13,7 @@ export { default as FnFormDialog } from "./crud/form/fn-form-dialog.vue";
 export { default as FnModalProvider } from "./components/overlay/fn-modal-provider.vue";
 export { default as FnConfigProvider } from "./components/provider/fn-config-provider.vue";
 export { default as FnButton } from "./components/button/fn-button.vue";
+export { default as FnCopyable } from "./components/copyable/fn-copyable.vue";
 export { default as FnButtonBase } from "./components/button/fn-button-base.vue";
 export { default as FnButtonGroup } from "./components/button/fn-button-group.vue";
 export { default as FnCheckbox } from "./components/selection/fn-checkbox.vue";
@@ -30,6 +31,7 @@ export type { FnFloatingPlacement } from "./components/overlay/floating-position
 export { default as FnColumnSettings } from "./crud/toolbar/fn-column-settings.vue";
 export { default as FnDropdownButton } from "./components/button/fn-dropdown-button.vue";
 export { default as FnInput } from "./components/input/fn-input.vue";
+export { default as FnInputNumber } from "./components/input/fn-input-number.vue";
 export { default as FnIcon } from "./components/icon/fn-icon.vue";
 export { default as FnTag } from "./components/tag/fn-tag.vue";
 export { default as FnDictTag } from "./components/tag/fn-dict-tag.vue";

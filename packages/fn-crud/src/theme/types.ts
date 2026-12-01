@@ -18,6 +18,7 @@ export type FnThemeTokenName =
   | "colorWarning"
   | "tagFontSize"
   | "tagBorderRadius"
+  | "checkboxBorderRadius"
   | "colorInfo"
   | "colorSuccessBg"
   | "colorSuccessBorder"

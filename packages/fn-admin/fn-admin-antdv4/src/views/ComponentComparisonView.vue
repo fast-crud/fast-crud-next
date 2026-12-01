@@ -21,7 +21,7 @@ const initialRows: ServiceRow[] = [
 ];
 const rows = ref<ServiceRow[]>(initialRows.map((row) => ({ ...row })));
 const columns = [
-  { title: "编号", dataIndex: "id", key: "id", width: 100 },
+  { title: "ID", dataIndex: "id", key: "id", width: 100 },
   { title: "服务名称", dataIndex: "name", key: "name" },
   { title: "负责人", dataIndex: "owner", key: "owner", width: 140 },
   { title: "环境", dataIndex: "environment", key: "environment", width: 120 },

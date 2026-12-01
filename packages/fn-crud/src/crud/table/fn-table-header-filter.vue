@@ -64,7 +64,7 @@ function submit(selected: FnOptionValue[], close: () => void): void {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--fn-border-radius);
   background: transparent;
   color: var(--fn-color-text-quaternary);
   cursor: pointer;

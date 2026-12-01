@@ -16,8 +16,8 @@ const crudRef = ref<FnCrudExpose<RowType>>();
 
 const state = reactive<FnCrudState<RowType>>({
   id: "shared-demo-compact-pagination",
-  heading: { title: "简洁分页", description: "点击分页箭头逐页查看，或输入页码并按回车直接跳转。" },
-  pagination: { current: 1, simple: true, pageSize: 5, showQuickJumper: true },
+  heading: { title: "简洁分页", description: "点击分页箭头逐页查看，或通过操作栏回到第一页。" },
+  pagination: { current: 1, simple: true, pageSize: 5, showQuickJumper: false },
   actionbar: {
     buttons: {
       firstPage: {
@@ -30,6 +30,7 @@ const state = reactive<FnCrudState<RowType>>({
     },
   },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: { key: "name", title: "审计事件", type: "text", search: { component: { placeholder: "请输入审计事件" }, width: 180 }, cell: { width: 220 } },
     actor: { key: "actor", title: "操作人", cell: { width: 150 } },
   },

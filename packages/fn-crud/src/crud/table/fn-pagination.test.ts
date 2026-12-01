@@ -6,6 +6,7 @@ import ts from "typescript";
 import { expect, it } from "vitest";
 import { createSSRApp } from "vue";
 import { renderToString } from "vue/server-renderer";
+import FnInputNumber from "../../components/input/fn-input-number.vue";
 import FnSelect from "../../components/selection/fn-select.vue";
 import FnPagination from "./fn-pagination.vue";
 
@@ -14,7 +15,11 @@ const { descriptor } = parse(readFileSync(filename, "utf8"), { filename });
 const script = compileScript(descriptor, { id: "fn-pagination-test", fs: { fileExists: existsSync, readFile: (path) => readFileSync(path, "utf8") } });
 const compiled = ts.transpileModule(script.content, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
 const require = createRequire(import.meta.url);
-const loadModule = (id: string) => (id === "../../components/selection/fn-select.vue" ? { default: FnSelect } : require(id));
+const loadModule = (id: string) => {
+  if (id === "../../components/input/fn-input-number.vue") return { default: FnInputNumber };
+  if (id === "../../components/selection/fn-select.vue") return { default: FnSelect };
+  return require(id);
+};
 const module = { exports: {} as any };
 new Function("require", "module", "exports", compiled.outputText)(loadModule, module, module.exports);
 
@@ -22,6 +27,13 @@ it("使用 FnSelect 显示当前每页条数", async () => {
   const html = await renderToString(createSSRApp(FnPagination, { pageSize: 20, total: 51 }));
 
   expect(html).toMatch(/<input(?=[^>]*role="combobox")(?=[^>]*aria-label="每页条数")(?=[^>]*value="20 条\/页")[^>]*>/);
+});
+
+it("使用 FnInput 渲染跳页输入并提供多位页码宽度", async () => {
+  const html = await renderToString(createSSRApp(FnPagination, { total: 100, showQuickJumper: true }));
+
+  expect(html).toMatch(/class="fn-input-wrapper"[^>]*style="width:\s*5em;?"/);
+  expect(html).toMatch(/<input(?=[^>]*class="fn-input")(?=[^>]*type="number")(?=[^>]*aria-label="跳转到页码")[^>]*>/);
 });
 
 it("计算页码范围并派发页码变更", () => {

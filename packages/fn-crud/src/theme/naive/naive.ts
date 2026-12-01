@@ -15,6 +15,7 @@ interface NaiveCommonTokens {
   tableColorHover?: string;
   borderColor?: string;
   borderRadius?: string;
+  borderRadiusSmall?: string;
   heightMedium?: string;
   errorColor?: string;
   successColor?: string;
@@ -73,6 +74,7 @@ export function mapNaiveThemeToFnTokens(theme: NaiveThemeTokens): FnThemeTokens 
     [common.infoColor, "colorInfo"],
     [common.fontSizeSmall, "tagFontSize"],
     [common.borderRadius, "borderRadius"],
+    [common.borderRadiusSmall, "checkboxBorderRadius"],
     [common.heightMedium, "controlHeight"],
   ];
 

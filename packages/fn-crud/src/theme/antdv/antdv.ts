@@ -29,6 +29,7 @@ const truthyMappings = [
 
 // Presence checks preserve explicit zero values for radii and semantic tokens.
 const definedMappings = [
+  ["borderRadiusSM", "checkboxBorderRadius"],
   ["borderRadiusSM", "tagBorderRadius"],
   ["borderRadiusSM", "feedbackCloseBorderRadius"],
   ["borderRadiusLG", "feedbackBorderRadius"],

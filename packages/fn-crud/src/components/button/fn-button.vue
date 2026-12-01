@@ -1,6 +1,6 @@
 <template>
   <FnDropdownButton v-if="props.show !== false && buttonType === 'dropdown'" v-bind="dropdownProps" @select="emit('select', $event)" />
-  <FnButtonBase v-else-if="props.show !== false" v-bind="buttonProps" @click="handleClick" />
+  <FnButtonBase v-else-if="props.show !== false" v-bind="{ ...$attrs, ...buttonProps }" @click="handleClick" />
 </template>
 
 <script setup lang="ts">

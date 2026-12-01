@@ -3,7 +3,7 @@
     <FnButtonBase ref="buttonComponentRef" v-bind="buttonProps" :aria-expanded="menuOpen" aria-haspopup="menu" @click="toggleMenu">
       <ChevronDown width="1em" height="1em" />
     </FnButtonBase>
-    <Teleport to="body">
+    <Teleport :to="overlayTarget" defer>
       <div v-if="menuOpen" class="fn-button-menu-mask" aria-hidden="true" @click="closeMenu"></div>
       <Transition name="fn-button-menu">
         <div v-if="menuOpen" ref="menuRef" class="fn-button-menu" :style="[menuStyle, crudFontSizeStyle]" role="menu">
@@ -30,12 +30,13 @@ import { ChevronDown } from "@lucide/vue";
 import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, ref, toValue, watch, type CSSProperties } from "vue";
 import FnButtonBase from "./fn-button-base.vue";
 import type { FnButtonItem, FnDropdownButtonProps } from "./types";
-import { fnCrudFontSizeKey } from "../provider/context";
+import { fnCrudFontSizeKey, fnOverlayTargetKey } from "../provider/context";
 
 defineOptions({ name: "FnDropdownButton", inheritAttrs: false });
 const props = withDefaults(defineProps<FnDropdownButtonProps<void>>(), { type: "primary", shape: "default", loading: false, disabled: false, danger: false });
 const emit = defineEmits<{ select: [key: string] }>();
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
+const overlayTarget = inject(fnOverlayTargetKey, "body");
 const crudFontSizeStyle = computed<CSSProperties | undefined>(() =>
   crudFontSize
     ? ({
@@ -131,9 +132,9 @@ function handleMenuClick(item: FnButtonItem<void>): void {
   max-height: calc(100vh - 16px);
   overflow-y: auto;
   padding: 4px;
-  border: 1px solid #e1e6ed;
-  border-radius: 7px;
-  background: #fff;
+  border: 1px solid var(--fn-color-border-secondary);
+  border-radius: var(--fn-border-radius);
+  background: var(--fn-color-bg-elevated);
   box-shadow: 0 8px 24px rgba(16, 24, 40, 0.14);
   font-size: var(--fn-crud-font-size, inherit);
 }
@@ -143,44 +144,32 @@ function handleMenuClick(item: FnButtonItem<void>): void {
   inset: 0;
   background: transparent;
 }
-.fn-button-menu-item {
-  display: flex;
-  width: 100%;
-  min-height: var(--fn-button-menu-item-height, 32px);
-  align-items: center;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 4px;
-  color: #344054;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  font: inherit;
-  &:hover:not(:disabled) {
-    background: #f2f4f7;
-  }
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-  &.danger {
-    color: #c82333;
-  }
-}
-body.dark .fn-button-menu {
-  border-color: #414a58;
-  background: #232a34;
-}
-body.dark .fn-button-menu-item {
-  color: #d8dee8;
-  &:hover:not(:disabled) {
-    background: #303946;
-  }
-  &.danger {
-    color: #ff7b87;
-  }
-}
 .fn-button-menu {
+  .fn-button-menu-item {
+    display: flex;
+    width: 100%;
+    min-height: var(--fn-button-menu-item-height, 32px);
+    align-items: center;
+    padding: 0 9px;
+    border: 0;
+    border-radius: var(--fn-border-radius);
+    color: var(--fn-color-text);
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    &:hover:not(:disabled) {
+      background: var(--fn-color-fill-secondary);
+    }
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    &.danger {
+      color: var(--fn-color-error);
+    }
+  }
+
   &-enter-active,
   &-leave-active {
     transition:

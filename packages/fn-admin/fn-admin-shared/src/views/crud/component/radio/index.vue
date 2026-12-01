@@ -40,6 +40,7 @@ const state = reactive<FnCrudState<RowType>>({
   heading: { title: "单选组", description: "在新增或编辑表单中使用字典单选组。" },
   rowHandle: { width: 150 },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: { title: "名称", type: "text", cell: { width: 180 }, form: { value: "单选示例" }, search: {} },
     scope: { key: "scope", title: "环境单选", type: "dict-radio", dict: scopeDict, cell: { width: 220 }, form: { value: "测试" }, search: {} },
     enabled: { key: "enabled", title: "布尔单选", type: "dict-radio", dict: boolDict, cell: { width: 140 }, form: { value: true }, search: {} },

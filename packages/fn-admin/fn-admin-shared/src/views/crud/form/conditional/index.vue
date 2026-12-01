@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { markRaw, reactive } from "vue";
-import { FnCrud, FnInput, compute, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { FnCrud, FnInput, FnInputNumber, compute, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import DemoSelect from "@fast-crud/fn-admin-shared/components/DemoSelect.vue";
 import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
 
@@ -21,7 +21,7 @@ const state = reactive({
   id: "shared-conditional-form-rotation",
   heading: { title: "条件表单示例", description: "打开任意行的「编辑」，切换轮换方式，观察宽限天数字段的显隐。" },
   columns: {
-    id: { key: "id", title: "编号", cell: { width: 78 } },
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 78 } },
     name: {
       key: "name",
       title: "策略名称",
@@ -50,7 +50,7 @@ const state = reactive({
     graceDays: {
       key: "graceDays",
       title: "宽限天数",
-      form: { show: compute(({ form }) => form?.strategy !== "人工审批"), value: 14, component: { name: markRaw(FnInput) as any, vModel: "modelValue", type: "number", min: 1 } },
+      form: { show: compute(({ form }) => form?.strategy !== "人工审批"), value: 14, component: { name: markRaw(FnInputNumber) as any, vModel: "modelValue", min: 1 } },
       cell: { order: 4, width: 100 },
     },
     target: { key: "target", title: "目标系统", form: { rules: [{ required: true, message: "请输入目标系统" }] }, cell: { order: 5 } },

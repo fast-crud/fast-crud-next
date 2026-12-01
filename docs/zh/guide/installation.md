@@ -28,7 +28,7 @@ installFnCrud({
 
 ## 默认滚动条
 
-`FnConfigProvider` 内的原生滚动容器默认使用与 `FnTable` 相同的细滚动条。滑块和悬停颜色分别跟随 `--fn-color-text-tertiary` 和 `--fn-color-primary`，容器自己的滚动条样式优先生效。
+`FnConfigProvider` 内的原生滚动容器和浮层滚动区默认使用与 `FnTable` 相同的细滚动条。FnModal、FnDrawer、下拉菜单及 Tooltip/Popover 会挂载到最近的 provider 内以继承主题，独立使用时回退到 `body`。滑块和悬停颜色分别跟随 `--fn-color-text-tertiary` 和 `--fn-color-primary`，容器自己的滚动条样式优先生效。
 
 ```vue
 <script setup lang="tsx">

@@ -1,6 +1,8 @@
 <template>
-  <div class="fn-table-select">
+  <div :id="multiple ? undefined : id" class="fn-table-select">
+    <FnSelect v-if="multiple" v-bind="multipleSelectProps" />
     <div
+      v-else
       class="fn-table-select-control"
       :class="{ 'is-disabled': disabled }"
       :role="disabled ? undefined : 'button'"
@@ -19,14 +21,12 @@
         <Search v-else width="1em" height="1em" />
       </span>
     </div>
-    <Teleport to="body">
-      <FnModal v-bind="dialogProps" v-model:open="open" class="fn-table-select-dialog" @confirm="confirm">
-        <div class="fn-table-select-content"><FnCrud v-bind="tableOptions" /></div>
-        <template #footerLeft>
-          <span class="fn-table-select-summary">{{ draftSummary }}</span>
-        </template>
-      </FnModal>
-    </Teleport>
+    <FnModal v-bind="dialogProps" v-model:open="open" class="fn-table-select-dialog" @confirm="confirm">
+      <div class="fn-table-select-content"><FnCrud v-bind="tableOptions" /></div>
+      <template #footerLeft>
+        <span class="fn-table-select-summary">{{ draftSummary }}</span>
+      </template>
+    </FnModal>
   </div>
 </template>
 
@@ -35,13 +35,15 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { Search, X } from "@lucide/vue";
 import FnCrud from "../fn-crud.vue";
 import FnModal from "../../components/overlay/fn-modal.vue";
+import FnSelect from "../../components/selection/fn-select.vue";
+import type { FnOptionValue } from "../../components/selection/types";
 import { useFnUiServices } from "../../components/use/use-fn-ui-services";
 import { useMerge } from "../../components/use/use-merge";
 import type { FnCrudOptions, FnModalProps, FnTablePageQuery, FnTablePageResult, FnTableRow, FnTableSelectProps } from "../../types/index.ts";
 
 defineOptions({ name: "FnTableSelect" });
 
-const props = withDefaults(defineProps<FnTableSelectProps>(), { title: "选择记录", placeholder: "请选择", multiple: false, disabled: false, allowClear: true });
+const props = withDefaults(defineProps<FnTableSelectProps & { id?: string }>(), { title: "选择记录", placeholder: "请选择", multiple: false, disabled: false, allowClear: true });
 const { notification } = useFnUiServices();
 const { merge } = useMerge();
 type TableSelectValue = string | number;
@@ -63,6 +65,22 @@ const modelKeys = computed(() => {
 const hasValue = computed(() => modelKeys.value.length > 0);
 const selectedRows = computed(() => modelKeys.value.map(findKnownRow).filter((row): row is FnTableRow => row !== undefined));
 const displayLabel = computed(() => modelKeys.value.map((key) => getLabelForKey(key, [...confirmedRows.value, ...resolvedRows.value, ...draftRows.value])).join("、"));
+const multipleSelectProps = computed(() => ({
+  id: props.id,
+  modelValue: modelKeys.value,
+  options: modelKeys.value.map((value) => {
+    const row = findKnownRow(value);
+    return { value, label: row ? getLabel(row) : String(value) };
+  }),
+  multiple: true,
+  wrap: false,
+  clearable: props.allowClear,
+  disabled: props.disabled,
+  placeholder: props.placeholder,
+  openDialog,
+  dialogOpen: open.value,
+  "onUpdate:modelValue": removeSelectedValues,
+}));
 const draftSummary = computed(() => {
   if (draftKeys.value.length === 0) {
     return props.multiple ? "请选择记录" : "请选择一条记录";
@@ -91,22 +109,21 @@ function getLabelForKey(key: TableSelectValue, rows: FnTableRow[]): string {
   const row = findRow(key, rows);
   return row ? getLabel(row) : String(key);
 }
-function selectRow(row: FnTableRow): void {
-  const key = getKey(row);
-  if (key !== undefined) {
-    draftKeys.value = [key];
-    draftRows.value = [row];
-  }
-}
 function handleRowClick(row: FnTableRow): void {
+  const key = getKey(row);
+  if (key === undefined) return;
+  const remainingKeys = draftKeys.value.filter((selectedKey) => String(selectedKey) !== String(key));
+  const selected = remainingKeys.length !== draftKeys.value.length;
   if (!props.multiple) {
-    selectRow(row);
+    draftKeys.value = selected ? [] : [key];
+    draftRows.value = selected ? [] : [row];
     return;
   }
-  const key = getKey(row);
-  if (key !== undefined && !draftRows.value.some((selectedRow) => String(getKey(selectedRow)) === String(key))) {
+  if (!selected) {
     draftRows.value = [...draftRows.value, row];
+    remainingKeys.push(key);
   }
+  draftSelectionRequest = updateDraftSelection(remainingKeys);
 }
 function getKey(row: FnTableRow): string | number | undefined {
   const value = row[props.dict.value || "id"];
@@ -219,8 +236,9 @@ const tableOptions = computed<FnCrudOptions<FnTableRow>>(() => ({
     },
   },
 }));
+const canConfirm = computed(() => draftKeys.value.length > 0 || (props.allowClear && hasValue.value));
 const dialogProps = computed<FnModalProps>(() =>
-  merge({}, { title: props.title, buttons: { reset: { show: false }, confirm: { disabled: draftKeys.value.length === 0 } } }, props.dialog),
+  merge({}, { title: props.title, buttons: { reset: { show: false }, confirm: { disabled: !canConfirm.value } } }, props.dialog),
 );
 function openDialog(): void {
   if (props.disabled) {
@@ -244,7 +262,7 @@ function handleKeydown(event: KeyboardEvent): void {
   openDialog();
 }
 async function confirm(): Promise<void> {
-  if (draftKeys.value.length === 0 || props.disabled) {
+  if (!canConfirm.value || props.disabled) {
     return;
   }
   await draftSelectionRequest;
@@ -256,6 +274,13 @@ async function confirm(): Promise<void> {
   emit("update:modelValue", value);
   emit("change", value, props.multiple ? rows : rows[0]);
   open.value = false;
+}
+function removeSelectedValues(values: FnOptionValue | FnOptionValue[]): void {
+  if (!Array.isArray(values) || props.disabled) return;
+  const keys = modelKeys.value.filter((key) => values.includes(key));
+  const rows = keys.map(findKnownRow).filter((row): row is FnTableRow => row !== undefined);
+  emit("update:modelValue", keys);
+  emit("change", keys, rows);
 }
 function clear(): void {
   draftLoadId++;
@@ -284,7 +309,7 @@ onBeforeUnmount(() => {
     gap: 8px;
     padding: 0 10px;
     border: 1px solid var(--fn-color-border);
-    border-radius: var(--fn-border-radius, 6px);
+    border-radius: var(--fn-border-radius);
     background: var(--fn-color-bg-container);
     cursor: pointer;
     outline: 2px solid transparent;

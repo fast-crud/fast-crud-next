@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { computed, createSSRApp, nextTick, reactive, type VNode } from "vue";
 import { renderToString } from "vue/server-renderer";
-import { FnPopover, FnSelect, resolveComputedValue, type FnCrudOptions, type FnTableColumn } from "@fast-crud/fast-crud-next";
+import { FnInputNumber, FnPopover, FnSelect, resolveComputedValue, type FnCrudOptions, type FnTableColumn } from "@fast-crud/fast-crud-next";
 import ComputeView from "./index.vue";
 
 let options: Pick<FnCrudOptions, "columns" | "actionbar" | "size" | "onUpdate:size">;
@@ -61,7 +61,8 @@ it("操作栏数字输入动态更新 CRUD 字号", async () => {
   const sizeInput = getSizeInput();
   const updateSize = sizeInput?.props?.["onUpdate:modelValue"];
 
-  expect(sizeInput?.props).toMatchObject({ "model-value": 14, type: "number", min: "10", max: "24", step: "1" });
+  expect(sizeInput?.type).toBe(FnInputNumber);
+  expect(sizeInput?.props).toMatchObject({ "model-value": 14, min: "10", max: "24", step: "1" });
   expect(options.size).toBe(14);
   expect(updateSize).toEqual(expect.any(Function));
 

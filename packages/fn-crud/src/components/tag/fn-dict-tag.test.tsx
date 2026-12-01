@@ -59,6 +59,7 @@ it("默认按选项标签和颜色渲染 FnTag，保留未知值", async () => {
   expect(html).toContain("--fn-color-warning");
   expect(html).toContain(">停用<");
   expect(html).toContain(">other<");
+  expect(html).toContain("fn-dict-tag-list");
 });
 
 it("文本模式使用指定分隔符并正确处理布尔值", async () => {

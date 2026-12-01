@@ -22,6 +22,7 @@ const state = reactive<FnCrudState<RowType>>({
   heading: { title: "左右固定列", description: "横向滚动表格，确认「任务名称」固定在左侧，「状态」固定在右侧。" },
   table: { minWidth: 1300 },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80, fixed: "left" } },
     name: { key: "name", title: "任务名称", type: "text", search: { component: { placeholder: "请输入任务名称" }, width: 180 }, cell: { fixed: "left", width: 160 } },
     region: { key: "region", title: "区域", cell: { width: 200 } },
     owner: { key: "owner", title: "负责人", cell: { width: 220 } },

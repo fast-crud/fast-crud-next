@@ -48,6 +48,12 @@ it("只在 clear 启用且控件有值时显示清除按钮", async () => {
   }
 });
 
+it("清除按钮使用 Transition 包裹显隐", () => {
+  const source = readFileSync(new URL("./fn-input.vue", import.meta.url), "utf8");
+
+  expect(source).toContain('<Transition name="fn-input-clear">');
+});
+
 it("渲染前缀、后缀和后置按钮", async () => {
   const html = await renderToString(
     createSSRApp(() =>

@@ -1,59 +1,61 @@
 <template>
-  <Transition name="fn-modal" appear @after-leave="emit('closed')">
-    <div v-if="props.open" class="fn-modal-mask" @mousedown.self="close">
-      <div
-        ref="modalElementRef"
-        :class="['fn-modal', { 'fn-modal-maximized': fullscreenState }]"
-        :style="modalStyle"
-        role="dialog"
-        aria-modal="true"
-        :aria-labelledby="title || slots?.title ? titleId : undefined"
-        v-bind="attrs"
-      >
-        <div ref="headerRef" class="fn-modal-titlebar">
-          <div class="fn-modal-title-group">
-            <FnRender v-if="slots?.headerLeft" :render="slots.headerLeft" :get-context="getSlotContext" />
-            <div :id="titleId" class="fn-modal-title">
-              <FnRender v-if="slots?.title" :render="slots.title" :get-context="getSlotContext" />
-              <template v-else>{{ title }}</template>
+  <Teleport :to="overlayTarget" defer>
+    <Transition name="fn-modal" appear @after-leave="emit('closed')">
+      <div v-if="props.open" class="fn-modal-mask" :class="{ 'fn-modal-mask-maximized': fullscreenState }" @mousedown.self="close">
+        <div
+          ref="modalElementRef"
+          :class="['fn-modal', { 'fn-modal-maximized': fullscreenState }]"
+          :style="modalStyle"
+          role="dialog"
+          aria-modal="true"
+          :aria-labelledby="title || slots?.title ? titleId : undefined"
+          v-bind="attrs"
+        >
+          <div ref="headerRef" class="fn-modal-titlebar">
+            <div class="fn-modal-title-group">
+              <FnRender v-if="slots?.headerLeft" :render="slots.headerLeft" :get-context="getSlotContext" />
+              <div :id="titleId" class="fn-modal-title">
+                <FnRender v-if="slots?.title" :render="slots.title" :get-context="getSlotContext" />
+                <template v-else>{{ title }}</template>
+              </div>
+              <FnRender v-if="slots?.headerRight" :render="slots.headerRight" :get-context="getSlotContext" />
             </div>
-            <FnRender v-if="slots?.headerRight" :render="slots.headerRight" :get-context="getSlotContext" />
-          </div>
 
-          <div class="fn-modal-titlebar-actions">
-            <FnRender v-if="slots?.headerActionLeft" :render="slots.headerActionLeft" :get-context="getSlotContext" />
-            <button type="button" :title="maximizeText" :aria-label="maximizeText" @click.stop="toggleMaximized">
-              <Minimize2 v-if="fullscreenState" width="1em" height="1em" />
-              <Maximize2 v-else width="1em" height="1em" />
-            </button>
-            <button type="button" :title="closeText" :aria-label="closeText" @click.stop="close">
-              <X width="1em" height="1em" />
-            </button>
-            <FnRender v-if="slots?.headerActionRight" :render="slots.headerActionRight" :get-context="getSlotContext" />
-          </div>
-        </div>
-        <div class="fn-modal-body">
-          <FnRender v-if="slots?.bodyTop" :render="slots.bodyTop" :get-context="getSlotContext" />
-          <div class="fn-modal-body-content">
-            <FnRender v-if="slots?.bodyLeft" :render="slots.bodyLeft" :get-context="getSlotContext" />
-            <div class="fn-modal-body-main">
-              <FnRender v-if="props.open && slots?.default" :render="slots.default" :get-context="getSlotContext" />
+            <div class="fn-modal-titlebar-actions">
+              <FnRender v-if="slots?.headerActionLeft" :render="slots.headerActionLeft" :get-context="getSlotContext" />
+              <button class="fn-modal-titlebar-button" type="button" :title="maximizeText" :aria-label="maximizeText" @click.stop="toggleMaximized">
+                <Minimize2 v-if="fullscreenState" width="1em" height="1em" />
+                <Maximize2 v-else width="1em" height="1em" />
+              </button>
+              <button class="fn-modal-titlebar-button" type="button" :title="closeText" :aria-label="closeText" @click.stop="close">
+                <X width="1em" height="1em" />
+              </button>
+              <FnRender v-if="slots?.headerActionRight" :render="slots.headerActionRight" :get-context="getSlotContext" />
             </div>
-            <FnRender v-if="slots?.bodyRight" :render="slots.bodyRight" :get-context="getSlotContext" />
           </div>
-          <FnRender v-if="slots?.bodyBottom" :render="slots.bodyBottom" :get-context="getSlotContext" />
-        </div>
-        <div v-if="footer !== null && footer !== false" class="fn-modal-footer">
-          <FnRender v-if="slots?.footerLeft" :render="slots.footerLeft" :get-context="getSlotContext" />
-          <FnRender v-if="slots?.footer" :render="slots.footer" :get-context="getSlotContext" />
-          <template v-else>
-            <template v-for="(button, key) in buttonProps" :key="key"><FnButton v-if="button.show !== false" v-bind="button" /></template>
-          </template>
-          <FnRender v-if="slots?.footerRight" :render="slots.footerRight" :get-context="getSlotContext" />
+          <div class="fn-modal-body">
+            <FnRender v-if="slots?.bodyTop" :render="slots.bodyTop" :get-context="getSlotContext" />
+            <div class="fn-modal-body-content">
+              <FnRender v-if="slots?.bodyLeft" :render="slots.bodyLeft" :get-context="getSlotContext" />
+              <div class="fn-modal-body-main">
+                <FnRender v-if="props.open && slots?.default" :render="slots.default" :get-context="getSlotContext" />
+              </div>
+              <FnRender v-if="slots?.bodyRight" :render="slots.bodyRight" :get-context="getSlotContext" />
+            </div>
+            <FnRender v-if="slots?.bodyBottom" :render="slots.bodyBottom" :get-context="getSlotContext" />
+          </div>
+          <div v-if="footer !== null && footer !== false" class="fn-modal-footer">
+            <FnRender v-if="slots?.footerLeft" :render="slots.footerLeft" :get-context="getSlotContext" />
+            <FnRender v-if="slots?.footer" :render="slots.footer" :get-context="getSlotContext" />
+            <template v-else>
+              <template v-for="(button, key) in buttonProps" :key="key"><FnButton v-if="button.show !== false" v-bind="button" /></template>
+            </template>
+            <FnRender v-if="slots?.footerRight" :render="slots.footerRight" :get-context="getSlotContext" />
+          </div>
         </div>
       </div>
-    </div>
-  </Transition>
+    </Transition>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -64,7 +66,7 @@ import FnRender from "../render/fn-render.ts";
 import type { FnModalProps } from "./types";
 import type { FnSlots } from "../render/types";
 import { useMerge } from "../use/use-merge";
-import { fnCrudFontSizeKey } from "../provider/context";
+import { fnCrudFontSizeKey, fnOverlayTargetKey } from "../provider/context";
 
 defineOptions({ name: "FnModal", inheritAttrs: false });
 
@@ -92,6 +94,7 @@ const emit = defineEmits<{
 }>();
 const fullscreenState = ref(false);
 const titleId = useId();
+const overlayTarget = inject(fnOverlayTargetKey, "body");
 const closeText = "关闭";
 const maximizeText = computed(() => (fullscreenState.value ? "还原窗口" : "最大化"));
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
@@ -242,10 +245,23 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
   z-index: 1000;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   padding: 24px;
   background: rgba(0, 0, 0, 0.45);
+
+  // 空间不足时上下留白等量收缩，多余空间留在弹窗下方。
+  &:not(.fn-modal-mask-maximized) {
+    &::before,
+    &::after {
+      content: "";
+      flex: 0 1 calc(120px - 24px);
+    }
+
+    &::after {
+      flex-grow: 1;
+    }
+  }
 }
 
 .fn-modal-enter-active,
@@ -280,15 +296,16 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
 }
 
 .fn-modal {
+  box-sizing: border-box;
   font-size: var(--fn-crud-font-size, 14px);
+  flex: none;
   max-width: 100%;
   max-height: 100%;
   overflow: hidden;
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--fn-border-radius);
+  color: var(--fn-color-text);
+  background: var(--fn-color-bg-elevated);
   padding: 14px 20px;
-  margin: auto;
-  margin-top: 120px;
   display: flex;
   flex-direction: column;
   box-shadow:
@@ -296,19 +313,21 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
     0 3px 6px -4px rgba(0, 0, 0, 0.12);
 
   .fn-modal-body {
-    max-height: calc(100vh - 180px);
+    min-height: 0;
     overflow: auto;
     padding: 24px;
-    flex: 1;
-    color: #344054;
+    flex: auto;
     display: flex;
     flex-direction: column;
+
+    > * {
+      flex-shrink: 0;
+    }
   }
   .fn-modal-body-content {
     display: flex;
     align-items: stretch;
-    flex: 1;
-    min-height: 0;
+    flex-grow: 1;
   }
   .fn-modal-body-main {
     flex: 1;
@@ -316,6 +335,7 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
   }
   .fn-modal-titlebar {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     cursor: move;
@@ -342,7 +362,7 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
     gap: 4px;
     // margin-right: 24px;
 
-    button {
+    .fn-modal-titlebar-button {
       display: inline-flex;
       width: 28px;
       height: 28px;
@@ -350,55 +370,29 @@ defineExpose({ fullscreen: fullscreenState, open: openModal, close, setFullscree
       justify-content: center;
       padding: 0;
       border: 0;
-      color: rgba(0, 0, 0, 0.45);
+      border-radius: var(--fn-border-radius);
+      color: var(--fn-color-text-tertiary);
       background: transparent;
       cursor: pointer;
-    }
-
-    button:hover {
-      color: rgba(0, 0, 0, 0.88);
-      background: rgba(0, 0, 0, 0.06);
+      &:hover {
+        color: var(--fn-color-text);
+        background: var(--fn-color-fill-secondary);
+      }
     }
   }
 
   .fn-modal-footer {
     display: flex;
+    flex-shrink: 0;
     justify-content: flex-end;
     gap: 8px;
     line-height: 30px;
-  }
-  .dark & {
-    color: #d8dee8;
-    background: #1f2329;
-
-    .fn-modal-body {
-      color: #d8dee8;
-    }
-
-    .fn-modal-titlebar-actions button {
-      color: rgba(255, 255, 255, 0.55);
-    }
-
-    .fn-modal-titlebar-actions button:hover {
-      color: rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .fn-modal-footer {
-      border-color: #383e47;
-    }
   }
 }
 
 .fn-modal-maximized {
   width: 100% !important;
   height: 100%;
-  max-height: 100%;
   border-radius: 0;
-  margin: 0px;
-
-  .fn-modal-body {
-    max-height: calc(100vh - 128px);
-  }
 }
 </style>

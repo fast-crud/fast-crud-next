@@ -19,6 +19,7 @@ const state = reactive<FnCrudState<RowType>>({
   rowHandle: { width: 150 },
   form: { dialog: { title: "值班联系人", width: 520 } },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: {
       key: "name",
       title: "值班联系人",

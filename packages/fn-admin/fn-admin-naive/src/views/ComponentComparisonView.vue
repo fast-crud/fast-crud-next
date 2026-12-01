@@ -21,7 +21,7 @@ const initialRows: ServiceRow[] = [
 const rows = ref<ServiceRow[]>(initialRows.map((row) => ({ ...row })));
 const message = useMessage();
 const columns: DataTableColumns<ServiceRow> = [
-  { title: "编号", key: "id", width: 100 },
+  { title: "ID", key: "id", width: 100 },
   { title: "服务名称", key: "name", minWidth: 190 },
   { title: "负责人", key: "owner", width: 140 },
   { title: "环境", key: "environment", width: 120 },

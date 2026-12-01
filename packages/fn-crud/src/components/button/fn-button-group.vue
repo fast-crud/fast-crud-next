@@ -47,7 +47,7 @@ function select(value: string | number): void {
   display: inline-flex;
   overflow: hidden;
   border: 1px solid var(--fn-color-border, #d7dee8);
-  border-radius: 6px;
+  border-radius: var(--fn-border-radius);
   vertical-align: middle;
   button {
     display: inline-flex;
@@ -82,7 +82,15 @@ function select(value: string | number): void {
     }
     outline: 2px solid transparent;
     outline-offset: -2px;
-    transition: outline-color var(--fn-focus-duration, 120ms) ease-out;
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease,
+      outline-color var(--fn-focus-duration, 120ms) ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
 
     @media (forced-colors: active) {
       &:not(:focus-visible) {

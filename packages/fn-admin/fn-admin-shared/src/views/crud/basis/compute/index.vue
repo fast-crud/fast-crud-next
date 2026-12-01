@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { computed, markRaw, reactive, ref } from "vue";
-import { FnButtonBase, FnCrud, FnInput, FnPopover, FnSelect, FnSwitch, FnTooltip, compute, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { FnButtonBase, FnCrud, FnInput, FnInputNumber, FnPopover, FnSelect, FnSwitch, FnTooltip, compute, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
 
 defineOptions({ name: "CrudBasisComputeDemo" });
@@ -20,7 +20,7 @@ const tier = ref("标准");
 const disabledRef = ref(false);
 const inputComponent = markRaw(FnInput);
 const priceSwitch = markRaw(FnSwitch);
-const numberInput = { name: inputComponent, vModel: "modelValue", type: "number" };
+const numberInput = { name: markRaw(FnInputNumber), vModel: "modelValue" };
 const tierOptions = [
   { label: "标准", value: "标准" },
   { label: "高级", value: "高级" },
@@ -33,7 +33,7 @@ const crudState = reactive<FnCrudState<RowType>>({
   table: { rowKey: "id", minWidth: 920 },
   rowHandle: { width: 140 },
   columns: {
-    id: { key: "id", title: "订单号", cell: { width: 85 } },
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 85 } },
     product: {
       key: "product",
       title: "套餐",
@@ -144,7 +144,7 @@ function updateCrudSize(size: string | number | undefined): void {
         </FnPopover>
         <label class="compute-page-size-setting">
           CRUD 字号
-          <FnInput :model-value="crudState.size" type="number" min="10" max="24" step="1" aria-label="CRUD 区域字号" @update:model-value="updateCrudSize" />
+          <FnInputNumber :model-value="crudState.size" min="10" max="24" step="1" aria-label="CRUD 区域字号" @update:model-value="updateCrudSize" />
         </label>
       </template>
     </FnCrud>

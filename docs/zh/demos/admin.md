@@ -6,11 +6,11 @@
 
 在仓库根目录执行 `pnpm install`，再按需启动以下应用。每个命令占用一个终端。
 
-| 应用 | 命令 | 本地入口 |
-| --- | --- | --- |
-| Ant Design Vue | `pnpm --filter @fast-crud/fn-admin-antdv4 dev --port 5173` | `http://localhost:5173` |
-| Element Plus | `pnpm --filter @fast-crud/fn-admin-element dev --port 5174` | `http://localhost:5174` |
-| Naive UI | `pnpm --filter @fast-crud/fn-admin-naive dev --port 5175` | `http://localhost:5175` |
+| 应用           | 命令                                                        | 本地入口                |
+| -------------- | ----------------------------------------------------------- | ----------------------- |
+| Ant Design Vue | `pnpm --filter @fast-crud/fn-admin-antdv4 dev --port 5173`  | `http://localhost:5173` |
+| Element Plus   | `pnpm --filter @fast-crud/fn-admin-element dev --port 5174` | `http://localhost:5174` |
+| Naive UI       | `pnpm --filter @fast-crud/fn-admin-naive dev --port 5175`   | `http://localhost:5175` |
 
 ## 从哪里看起
 
@@ -18,40 +18,41 @@
 
 展开「CRUD 示例」和「组件」分类后，可以在左侧菜单内访问表单组件与组件对比页面。滚动时侧栏顶部的品牌栏和底部信息保持可见，右侧内容保持在原位。菜单和表格同在 `FnConfigProvider` 下，共用[默认滚动条样式](../guide/installation.md#默认滚动条)。
 
-| 路由 | 打开后可以做什么 |
-| --- | --- |
-| `/crud/basis/basic` | 查看启用 `table.border: true` 的表头和数据单元格竖线，搜索服务名称，调整列宽或顺序，刷新后确认[列偏好](../api/table.md#列设置如何生效)。 |
-| `/crud/basis/request-mock` | 用 Axios Mock 试[搜索分页](../recipes/paging.md)和[增删改](../recipes/mutations.md)，通过表头筛选服务状态，悬停或聚焦服务名称可查看[单元格提示](../api/columns.md#单元格提示)。 |
-| `/crud/basis/compute` | 在操作栏修改 CRUD 字号，切换自定义单价并观察输入状态和总价。[验证步骤](#动态计算示例怎么验证) |
-| `/crud/form/conditional` | 在编辑弹窗切换轮换方式，检查[字段显隐和校验](../recipes/forms.md)。 |
-| `/crud/form/slots` | 输入流程名称，查看标题区域更新，再用自定义页脚提交。[插槽上下文](../api/forms.md#自定义弹窗插槽) |
-| `/crud/dict/credentials` | 用字典筛选环境和状态，切换状态字段的[类型](../guide/column-types.md)。 |
-| `/crud/feature/selection` | 在两页各选择一条记录，验证跨页选择和批量操作。点击「隐藏选择列」或「显示选择列」可切换选择列显隐。参阅[跨页选择](../recipes/selection.md)。 |
-| `/crud/feature/large-table` | 查看 1000 行 × 100 列的模拟数据（含固定行号列）。默认每页 20 条，可切换到每页 1000 条，并横向滚动查看最后一列。 |
-| `/crud/basis/sorting` | 表头排序（`cell.sortable`）。点击耗时列，切换升序、降序和取消排序。 |
-| `/crud/basis/quick-search` | 快捷搜索（`search.buttons`）。点击「仅看待处理」，再清空搜索条件。 |
-| `/crud/feature/fixed-columns` | 左右固定列（`cell.fixed`）。横向滚动，确认名称和状态保留在表格两侧。 |
-| `/crud/feature/column-preferences` | 列配置偏好（列设置与持久化）。调整列顺序、显隐和宽度，刷新页面后查看保存结果。 |
-| `/crud/feature/single-selection` | 单选记录（`rowSelect.type`）。依次选择两行，确认当前只保留后一条记录。 |
-| `/crud/feature/row-actions` | 行操作菜单（`rowHandle.buttons`）。在「更多」中复制当前行，确认新增表单带入原行数据。 |
-| `/crud/feature/compact-pagination` | 简洁分页（`pagination.simple`）。输入页码并回车跳转，或点击「回到第一页」从外部更新页码并刷新。 |
-| `/crud/feature/header-filters` | 组合表头筛选（`cell.filter.options`）。在区域和状态的表头应用筛选，再重置其中一列。 |
-| `/crud/form/modes` | 新增与编辑配置（`addForm`、`editForm`）。分别打开新增和编辑表单，对比标题与确认按钮。 |
-| `/crud/form/validation` | 表单校验与布局（`form.rules`、`form.span`）。清空名称或输入非邮箱值，提交后查看字段校验提示。 |
-| `/crud/component/text` | 文本输入组件，在 CRUD 表单中查看文本字段。 |
-| `/crud/component/button` | 按钮组件，在 CRUD 操作栏和页面中查看按钮操作。 |
-| `/crud/component/select` | 下拉选择组件，在 CRUD 表单中查看字典下拉。 |
-| `/crud/component/radio` | 单选组组件，在 CRUD 表单中查看字典单选。 |
-| `/crud/component/checkbox` | 复选组组件，在 CRUD 表单中查看字典复选。 |
-| `/crud/component/switch` | 开关组件，在 CRUD 表单中查看 `FnSwitch`。 |
-| `/crud/component/table-select` | 在 CRUD 表单中演示负责人单选和复核人跨页多选。|
-| `/components/table-buttons` | 对照各宿主 UI 框架的原生表格和按钮表现。 |
-| `/components/feedback` | 在「消息与通知」中触发四种状态。点击「显示三条通知」，再关闭中间一条，查看下方卡片的补位动画。[Message 和 Notification](../api/components.md#message-和-notification) |
+| 路由                               | 打开后可以做什么                                                                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/crud/basis/basic`                | 查看启用 `table.border: true` 的表头和数据单元格竖线，搜索服务名称，调整列宽或顺序，刷新后确认[列偏好](../api/table.md#列设置如何生效)。                                        |
+| `/crud/basis/request-mock`         | 用 Axios Mock 试[搜索分页](../recipes/paging.md)和[增删改](../recipes/mutations.md)，通过表头筛选服务状态，悬停或聚焦服务名称可查看[单元格提示](../api/columns.md#单元格提示)。 |
+| `/crud/basis/compute`              | 在操作栏修改 CRUD 字号，切换自定义单价并观察输入状态和总价。[验证步骤](#动态计算示例怎么验证)                                                                                   |
+| `/crud/form/conditional`           | 在编辑弹窗切换轮换方式，检查[字段显隐和校验](../recipes/forms.md)。                                                                                                             |
+| `/crud/form/slots`                 | 输入流程名称，查看标题区域更新，再用自定义页脚提交。[插槽上下文](../api/forms.md#自定义弹窗插槽)                                                                                |
+| `/crud/dict/credentials`           | 用字典筛选环境和状态，切换状态字段的[类型](../guide/column-types.md)。                                                                                                          |
+| `/crud/feature/selection`          | 在两页各选择一条记录，验证跨页选择和批量操作。点击「隐藏选择列」或「显示选择列」可切换选择列显隐。参阅[跨页选择](../recipes/selection.md)。                                     |
+| `/crud/feature/large-table`        | 查看 1000 行 × 100 列的模拟数据（含固定 ID 列）。默认每页 20 条，可切换到每页 1000 条，并横向滚动查看最后一列。                                                                 |
+| `/crud/basis/sorting`              | 表头排序（`cell.sortable`）。点击耗时列，切换升序、降序和取消排序。                                                                                                             |
+| `/crud/basis/quick-search`         | 快捷搜索（`search.buttons`）。点击「仅看待处理」，再清空搜索条件。                                                                                                              |
+| `/crud/feature/fixed-columns`      | 左右固定列（`cell.fixed`）。横向滚动，确认名称和状态保留在表格两侧。                                                                                                            |
+| `/crud/feature/column-preferences` | 列配置偏好（列设置与持久化）。调整列顺序、显隐和宽度，刷新页面后查看保存结果。                                                                                                  |
+| `/crud/feature/single-selection`   | 单选记录（`rowSelect.type`）。依次选择两行，确认当前只保留后一条记录。                                                                                                          |
+| `/crud/feature/row-actions`        | 行操作菜单（`rowHandle.buttons`）。在「更多」中复制当前行，确认新增表单带入原行数据。                                                                                           |
+| `/crud/feature/compact-pagination` | 简洁分页（`pagination.simple`）。分页器不显示跳页输入，点击「回到第一页」体验从外部更新页码并刷新。                                                                                 |
+| `/crud/feature/header-filters`     | 组合表头筛选（`cell.filter.options`）。在区域和状态的表头应用筛选，再重置其中一列。                                                                                             |
+| `/crud/form/modes`                 | 新增与编辑配置（`addForm`、`editForm`）。分别打开新增和编辑表单，对比标题与确认按钮。                                                                                           |
+| `/crud/form/validation`            | 表单校验与布局（`form.rules`、`form.span`）。清空名称或输入非邮箱值，提交后查看字段校验提示。                                                                                   |
+| `/crud/component/text`             | 在普通文本和数字列中点击复制，并体验文本类型预设、前后缀输入、后置按钮和多行文本字段。                                                                                                  |
+| `/crud/component/button`           | 按钮组件，在 CRUD 操作栏和页面中查看按钮操作。                                                                                                                                  |
+| `/crud/component/select`           | 展开搜索栏的「多选下拉」查看随主题变化的滚动条，或在 CRUD 表单中查看字典下拉。                                                                                                  |
+| `/crud/component/radio`            | 单选组组件，在 CRUD 表单中查看字典单选。                                                                                                                                        |
+| `/crud/component/checkbox`         | 复选组组件，在 CRUD 表单中查看字典复选。                                                                                                                                        |
+| `/crud/component/switch`           | 在表格单元格、搜索栏和新增或编辑表单中切换 `FnSwitch`，查看滑块旁「开 / 关」文字随滑块移动。                                                                                     |
+| `/crud/component/table-select`     | 在 CRUD 表单中演示负责人单选和复核人跨页多选。                                                                                                                                     |
+| `/components/table-buttons`        | 对照各宿主 UI 框架的原生表格和按钮表现。                                                                                                                                        |
+| `/components/feedback`             | 在「消息与通知」中触发四种状态。点击「显示三条通知」，再关闭中间一条，查看下方卡片的补位动画。[Message 和 Notification](../api/components.md#message-和-notification)           |
 
 普通 CRUD 示例初始化为 55 条记录，便于验证分页、筛选和跨页操作。
 
 ### 示例页面约定
 
+- CRUD 示例默认将记录 ID 显示在第一列数据列。启用行选择时，选择控件位于 ID 左侧。新增和编辑表单通过 `columns.id.form.show: false` 隐藏 ID 输入项。
 - 在标题下方使用 `heading.description` 写明示例的具体操作和预期结果。
 - 默认显示至少一个可用的查询条件。优先在相关字段的 `search` 中配置，并让分页请求和 Mock 使用该条件筛选数据。点击查询和重置应能分别看到匹配结果和完整列表。
 - 每个查询控件都必须设置非空的 `search.component.placeholder`，写明要输入或选择的内容，例如「请输入行号」或「请选择环境」。
@@ -105,3 +106,9 @@ Ant Design Vue Admin 的词表位于 `packages/fn-admin/fn-admin-antdv4/src/loca
 Ant Design Vue Admin 将 FnCrud 的内置词表注册到 `fnCrud` 命名空间，并通过 `installFnCrud({ i18n: adminI18n })` 共用该实例。参阅[全局安装与语言](../guide/installation.md#与-vue-i18n-共用实例)。
 
 新增菜单项时，在两种语言的 `menu.ts` 中添加同名词条，然后在 `router/config.ts` 中用 `titleKey` 引用，例如 `titleKey: "basic"`。顶栏语言按钮会同时更新菜单、面包屑和布局文案。
+
+## Ant Design Vue Admin 主题色
+
+Ant Design Vue Admin 顶栏的调色板按钮会打开右侧抽屉，用户可通过色块切换蓝、绿、青、紫、洋红和橙色。选择会保存在当前浏览器，并同步应用到 Ant Design Vue 组件、页面品牌标识和 FnCrud 主题 token。明暗模式可独立切换。
+
+顶栏操作使用 `FnButton` 的 `type="text"` 样式。只传 `icon` 即可显示纯图标，可通过 `tooltip` 提供操作名称。顶栏用宿主的中性填充色作为悬停背景。

@@ -33,6 +33,7 @@ const state = reactive<FnCrudState<RowType>>({
   heading: { title: "复选组", description: "在新增或编辑表单中使用字典复选组。" },
   rowHandle: { width: 150 },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: { key: "name", title: "名称", type: "text", cell: { width: 180 }, form: { value: "复选示例" }, search: {} },
     tags: { key: "tags", title: "标签多选", type: "dict-checkbox", dict: tagsDict, cell: { width: 240 }, form: { value: [] }, search: {} },
     scopeMultiple: { key: "scopeMultiple", title: "权限多选", type: "dict-checkbox", dict: permissionDict, cell: { width: 220 }, form: { value: [] }, search: {} },

@@ -63,6 +63,7 @@ export class FnCrudContext {
 export const uiContext = new UiContext();
 export const fnCrudContext = new FnCrudContext();
 export const fnUiServicesKey: InjectionKey<FnUiServices> = Symbol("FnUiServices");
+export const fnOverlayTargetKey: InjectionKey<string> = Symbol("FnOverlayTarget");
 
 export const fnCrudSearchKey: InjectionKey<FnCrudSearchState> = Symbol("FnCrudSearch");
 export const fnCrudFontSizeKey: InjectionKey<ComputedRef<number>> = Symbol("FnCrudFontSize");

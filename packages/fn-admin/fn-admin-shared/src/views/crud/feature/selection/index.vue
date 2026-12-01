@@ -23,7 +23,7 @@ const state = reactive({
   heading: { title: "跨页选择示例", description: "在两页各勾选一条记录，确认选中数累加，再点击「批量发布」或从「批量操作」中选择「批量删除」。" },
   rowSelect: { show: showRowSelection, crossPage: true, selectedRowKeys: [] },
   columns: {
-    id: { key: "id", title: "变更单", cell: { width: 90 } },
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 90 } },
     title: {
       key: "title",
       title: "变更内容",

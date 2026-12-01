@@ -21,7 +21,7 @@ const state = reactive<FnCrudState<RowType>>({
   table: { rowKey: "id" },
   pagination: { pageSize: 200, pageSizeOptions: ["20", "50", "100", "200"] },
   columns: {
-    id: { key: "id", title: "行号", type: "text", search: { component: { placeholder: "请输入行号" }, width: 160 }, cell: { width: 88, fixed: "left" } },
+    id: { key: "id", title: "ID", form: { show: false }, type: "text", search: { component: { placeholder: "请输入行号" }, width: 160 }, cell: { order: 0, width: 88, fixed: "left" } },
     ...Object.fromEntries(columnKeys.map((key, index) => [key, { key, title: `数据列 ${index + 1}`, cell: { width: 112 } }])),
   },
   request: { pageRequest },

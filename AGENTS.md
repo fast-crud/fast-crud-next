@@ -23,7 +23,9 @@
 
 - 仓库内所有自定义组件都必须继承当前宿主 UI 主题，包括 Fn 基础组件、CRUD 组件、Admin 页面组件及挂载到其他 DOM 节点的浮层。主色、语义状态色、文字、背景、边框、圆角等视觉属性应使用宿主主题 token，随主题配置和明暗模式切换实时更新。
 - FnCrud 组件优先复用现有 `--fn-*` 变量。需要新的主题值时，在独立主题适配器映射宿主 token，并为未接入适配器的应用提供 Fn 默认主题值。Admin 自定义组件可直接使用宿主提供的主题 token。组件样式中的主题相关值统一由这些 token 提供。
+- FnCrud 普通矩形组件的圆角使用 `var(--fn-border-radius)`，或使用已映射到宿主组件 token 的专用 `--fn-*` 变量。组件样式中不得直接硬编码固定像素圆角。专用圆角 token 的默认值需定义在 `theme/tokens.css`，并由各宿主主题适配器映射到对应 token。圆形、胶囊形及全屏或拼接边缘等由形状决定的圆角可以固定。
 - 消息、通知、弹窗、下拉菜单等浮层须确保渲染节点能取得当前主题。新增或修改组件样式时，验证涉及的宿主 UI 在亮色、暗色及自定义主题下的表现。
+- FnCrud 浮层组件优先通过最近的 `FnConfigProvider` 提供的挂载容器 Teleport，以继承主题 token 和滚动条样式；没有 Provider 时回退到 `body`。`FnModal` 自行管理挂载，调用方不要仅为定位弹窗而额外包一层 Teleport。新增或调整浮层时，测试最近 Provider、无 Provider 和浮层组件处于其他 Teleport 内的行为。
 - `packages/fn-crud/src` 的样式使用本地 Fn 组件类和主题变量，禁止使用 `.ant-*`、`.n-*`、`.el-*` 等第三方 UI 组件类选择器覆盖样式。
 
 ## 工具使用边界
@@ -32,7 +34,6 @@
 - 不得为了查看或修改仓库文件而控制用户的桌面、编辑器或其他 GUI 应用。
 - 如果当前会话没有可用的终端或文件读写工具，应直接告知用户无法访问仓库文件，并停止相关修改操作。
 - 除非用户明确要求使用桌面工具，否则不得调用桌面控制、编辑器操作或浏览器自动化工具来替代文件读写。
-
 
 ## 实现约定
 
@@ -44,12 +45,13 @@
 - 配置示例优先保留静态对象结构；动态值优先使用叶子节点属性上的 `ref`、`computed` 或 `compute(...)`，不要仅为动态单个属性包装整块 `form`、`cell` 或 `component`。只有对象结构本身确实随上下文变化时才整体使用 `compute(...)`。
 - 单个查询字段的专属配置直接写在 `columns[key].search` 中，例如在 `columns.product.search.component` 中设置查询组件及其 `placeholder`。避免在 `search.columns[key]` 中另写同一字段的配置。
 - 所有返回 VNode 的 render 方法使用 TSX/JSX 语法编写，不使用 `h()` 拼接 render 树。
-- 优先复用现有 Fn 组件和原生 HTML 控件，不为基础交互引入 UI 框架。
+- 开发交互和输入控件时优先复用现有 Fn 组件；有适用的 Fn 组件时不要直接使用原生 HTML 控件或重复实现样式。没有适用组件时才使用原生 HTML 控件，并遵循宿主主题 token。
 - 读取或写入对象嵌套路径时优先使用 `lodash-es/get` 和 `lodash-es/set`，不要手写 `split('.')` 配合循环或 `reduce` 遍历路径；普通记录键、配置键和数组索引访问不属于路径操作，不需要强行替换。
 - 组件库已有图标使用 `@lucide/vue`。
 - FnCrud 和 Admin 的常规操作图标统一使用 `1em × 1em`，随所在控件的字号缩放。优先复用 `FnIcon` 的默认尺寸，直接使用 Lucide 图标时设置 `width="1em"` 和 `height="1em"`。消息和通知的状态图标可使用相对字号放大，复选框的对钩和半选横线按方框尺寸等比缩放。
 - 对宽度、间距等内容或容器自适应布局，优先使用 CSS 内在尺寸（max-content、fit-content、field-sizing: content 等）实现。除非 CSS 无法表达目标行为，否则不得在脚本中测量内容或计算后写入样式尺寸。
 - 所有 Vue 组件样式统一使用 `<style lang="less">`，并用 Less 大括号嵌套结构编写；默认不使用 `scoped`。选择器应尽量嵌套在组件名对应的根 class 下，避免无根 class 的全局规则；Teleport/Portal、Transition 状态等根节点外渲染的内容，可使用有明确组件前缀的独立根 class。确需使用 `scoped` 时应说明原因；可复用组件需要保留日间和夜间主题表现。
+- 开发或修改 Fn 基础组件时，检查可见交互状态的切换与显隐，并为适合动画的状态提供轻量、明确属性的过渡效果；同时遵循 `prefers-reduced-motion`，避免 `transition: all`。数据刷新等需要即时反馈的状态不强行添加动画。
 - CRUD state 使用单一数据源。通过 `reactive<FnCrudState>()` 创建 state，调用 `useFnCrud({ state })` 初始化，并将同一份 state 通过 `v-bind` 传给 FnCrud。可按需传入 `crudRef`。
 - `useFnCrud` 将合并后的配置写入并返回同一份响应式 state。FnCrud 在内部为各内置子组件分别计算 props，再通过 `v-bind` 传给对应子组件。除控制显隐所需的 `v-if` 等条件外，子组件配置应集中在对应的 `xxxProps` 中。
 - 配置合并是 FnCrud 的核心逻辑，不限于表单：涉及配置对象合并时优先使用 `useMerge().merge` 做深度合并，避免浅展开丢失嵌套配置；它会保留数组覆盖、Ref 和叶子 `compute(...)` 等动态值语义。`useFnCrud` 按默认值、全局 `commonOptions`、局部 state 的优先级合并配置；FnCrud 的各 `xxxProps` 再组合所属配置与内置回调、运行时状态和插槽，并将完整 props 集中传给对应子组件。新增或调整配置时应明确来源优先级及回调保留规则，避免调用方拆开向组件传递多份配置。
@@ -65,6 +67,8 @@
 - 行为变更应添加聚焦测试；测试文件放在被测实现附近。
 - 开发新功能后，必须在 `docs/` 对应模块补充该功能的集成方式、配置项和使用示例；README 只保留入口和简要说明。
 - 每个组件支持的默认插槽和具名插槽都必须有可运行的 CRUD 示例；示例要像 Fast Crud 插槽示例一样标出每个插入位置，并演示该插槽可用的上下文。新增或调整插槽时同步更新示例页和对应文档。
+- 组件库和 Admin 的组件示例默认放在 FnCrud 字段中，通过 `columns[key].cell`、`columns[key].form`、`columns[key].search` 等实际入口展示组件支持的用法；避免在 FnCrud 外添加独立演示控件，只有字段配置无法表达时才使用独立展示。
+- CRUD 字段示例能通过 `component.name`、组件属性和 `component.vModel` 表达时，优先使用 `component` 配置。需要自定义渲染结构时再使用 `render`。
 
 ## 文档同步
 

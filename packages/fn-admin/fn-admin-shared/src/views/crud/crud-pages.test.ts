@@ -37,6 +37,15 @@ it.each(demoApis)("renders FnCrud directly inside the page container for %s", as
   expect(childTags).toContain("FnCrud");
 });
 
+it.each(Object.keys(demoSources))("%s 将 ID 显示为第一列数据列并在表单中隐藏", async (filename) => {
+  const source = await demoSources[filename]();
+  const columnBlocks = source.split(/^  columns: \{\r?\n/m).slice(1);
+  expect(columnBlocks.length).toBeGreaterThan(0);
+  for (const columns of columnBlocks) {
+    expect(columns).toMatch(/^    id: \{ key: "id", title: "ID", form: \{ show: false \}, .*cell: \{ order: 0,/);
+  }
+});
+
 it.each(Object.keys(demoSources))("%s 使用单个 script setup 并可编译", async (filename) => {
   const { descriptor, errors } = parse(await demoSources[filename](), { filename });
   expect(errors).toEqual([]);

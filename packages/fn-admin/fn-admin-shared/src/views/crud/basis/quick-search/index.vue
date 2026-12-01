@@ -30,6 +30,7 @@ const state = reactive<FnCrudState<RowType>>({
     },
   },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: { key: "name", title: "工单", cell: { width: 220 } },
     status: { key: "status", title: "状态", type: "text", search: { component: { placeholder: "请输入状态" }, width: 180 } },
   },

@@ -50,7 +50,7 @@ const tagStyle = computed(() => {
   // margin-inline-end: 8px;
   padding-inline: 7px;
   border: 1px solid var(--fn-tag-border, var(--fn-color-border, #d9d9d9));
-  border-radius: var(--fn-tag-border-radius, 4px);
+  border-radius: var(--fn-tag-border-radius, var(--fn-border-radius));
   background: var(--fn-tag-bg, var(--fn-color-fill-alter, #fafafa));
   color: var(--fn-tag-text, var(--fn-color-text, rgba(0, 0, 0, 0.88)));
   font-size: var(--fn-tag-font-size, 12px);

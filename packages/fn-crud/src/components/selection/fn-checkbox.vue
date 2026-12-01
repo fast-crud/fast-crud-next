@@ -44,7 +44,7 @@ function change(event: Event): void {
   margin: 0;
   appearance: none;
   border: 1px solid var(--fn-color-border, #c5ceda);
-  border-radius: 4px;
+  border-radius: var(--fn-checkbox-border-radius, var(--fn-border-radius));
   background: var(--fn-color-bg-container, #fff);
   cursor: pointer;
   vertical-align: middle;

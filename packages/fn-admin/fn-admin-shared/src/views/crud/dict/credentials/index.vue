@@ -46,7 +46,7 @@ const state = reactive({
     },
   },
   columns: {
-    id: { key: "id", title: "编号", cell: { width: 84 } },
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 84 } },
     name: {
       key: "name",
       title: "凭证名称",

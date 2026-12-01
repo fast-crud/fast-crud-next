@@ -7,9 +7,9 @@ import { DictStore } from "../dict/dict";
 import FnTableSelect from "./fn-table-select.vue";
 
 let clickRow = false;
+let repeatRowClick = false;
 let selectWithRadio = false;
 let triggerMultipleSelection = false;
-let triggeredMultipleKeys: string[] = [];
 let renderedRowSelect: { type?: string; crossPage?: boolean } | undefined;
 let renderedPagination: { show?: boolean; pageSize?: number } | undefined;
 vi.mock("../fn-crud.vue", () => ({
@@ -23,12 +23,16 @@ vi.mock("../fn-crud.vue", () => ({
     if (clickRow) {
       const row = { id: 1, name: "负责人甲" };
       if (selectWithRadio) props.rowSelect?.onChange?.(["1"], row);
-      else props.table?.onRowClick?.(row, 0);
+      else {
+        props.table?.onRowClick?.(row, 0);
+        if (repeatRowClick) props.table?.onRowClick?.(row, 0);
+      }
     }
     if (triggerMultipleSelection) {
-      props.table?.onRowClick?.({ id: 1, name: "负责人甲" }, 0);
-      triggeredMultipleKeys = ["1", "2"];
-      props.rowSelect?.onChange?.(triggeredMultipleKeys);
+      props.rowSelect?.onChange?.(["2"]);
+      const row = { id: 1, name: "负责人甲" };
+      props.table?.onRowClick?.(row, 0);
+      if (repeatRowClick) props.table?.onRowClick?.(row, 0);
     }
     return null;
   },
@@ -97,6 +101,17 @@ it("单选按钮直接提供被点击的记录", async () => {
   }
 });
 
+it.each([false, true])("点击行可选中，再点同一行可取消（多选：%s）", async (multiple) => {
+  clickRow = true;
+  try {
+    expect(await renderDialog({ multiple })).toContain(multiple ? "已选择 1 条记录：负责人甲" : "已选择：负责人甲");
+    repeatRowClick = true;
+    expect(await renderDialog({ multiple })).toContain(multiple ? "请选择记录" : "请选择一条记录");
+  } finally {
+    clickRow = repeatRowClick = false;
+  }
+});
+
 it("默认显示分页并保留表格选择器中的分页配置", async () => {
   await renderDialog();
   expect(renderedPagination?.show).toBe(true);
@@ -115,18 +130,21 @@ it("多选模式使用可跨页保留的多选行选择并显示选择数量", a
     const html = await renderDialog({ multiple: true });
     expect(renderedRowSelect?.type).toBe("multiple");
     expect(renderedRowSelect?.crossPage).toBe(true);
-    expect(triggeredMultipleKeys).toEqual(["1", "2"]);
-    expect(html).toContain("已选择 2 条记录：负责人甲、2");
+    expect(html).toContain("已选择 2 条记录：2、负责人甲");
+    repeatRowClick = true;
+    expect(await renderDialog({ multiple: true })).toContain("已选择 1 条记录：2");
   } finally {
-    triggerMultipleSelection = false;
+    triggerMultipleSelection = repeatRowClick = false;
   }
 });
 
 it("FnForm 字段配置的 multiple 会传入 FnTableSelect", async () => {
   const { default: FnForm } = await import("../../components/form/fn-form.vue");
   const app = createSSRApp(FnForm, {
+    initialForm: { reviewerId: [1, 2] },
     columns: {
       reviewerId: {
+        title: "复核人（多选）",
         component: {
           name: FnTableSelect,
           dict: new DictStore({ label: "name" }),
@@ -144,8 +162,13 @@ it("FnForm 字段配置的 multiple 会传入 FnTableSelect", async () => {
   app.provide(fnUiServicesKey, uiContext.getServices());
 
   const context: SSRContext = {};
-  await renderToString(app, context);
+  const html = await renderToString(app, context);
 
+  expect(html).toContain("fn-select--multiple");
+  expect(html).toContain("fn-select--single-line");
+  expect(html).toMatch(/<button[^>]*class="fn-select-input fn-select-dialog-trigger"[^>]*aria-haspopup="dialog"/);
+  expect(html).toContain('aria-label="移除 1"');
+  expect(html).toContain('aria-label="移除 2"');
   expect(renderedRowSelect?.type).toBe("multiple");
   expect(context.teleports?.body).toContain("选择复核人（多选）");
 });

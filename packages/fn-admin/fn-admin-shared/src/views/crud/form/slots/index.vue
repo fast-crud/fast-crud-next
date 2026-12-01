@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { markRaw, reactive } from "vue";
-import { FnButton, FnCrud, FnInput, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { FnCrud, FnInput, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "@fast-crud/fn-admin-shared/service/crud-api";
 
 defineOptions({ name: "CrudFormSlotsDemo" });
@@ -21,7 +21,7 @@ const crudState = reactive<FnCrudState<RowType>>({
   id: "shared-form-slots-workflows",
   heading: { title: "CRUD 插槽示例", description: "打开新增表单并输入流程名称，查看标题区如何更新，再通过自定义页脚提交。" },
   columns: {
-    id: { key: "id", title: "编号", cell: { width: 90 } },
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 90 } },
     name: {
       key: "name",
       title: "流程名称",
@@ -37,6 +37,7 @@ const crudState = reactive<FnCrudState<RowType>>({
   rowHandle: { width: 150 },
   form: {
     dialog: {
+      class: "crud-form-slots-dialog",
       width: 1200,
       title: "发布流程",
       slots: {
@@ -54,13 +55,6 @@ const crudState = reactive<FnCrudState<RowType>>({
         bodyRight: () => <div class="slot-band">bodyRight 表单右侧</div>,
         bodyBottom: () => <div class="slot-band">bodyBottom 表单下方</div>,
         footerLeft: () => slotLabel("footerLeft 页脚左侧"),
-        footer: (context) => (
-          <div class="slot-footer">
-            {slotLabel("footer 自定义页脚")}
-            <FnButton text="取消" type="default" click={context?.close} />
-            <FnButton text="提交" type="primary" click={context?.submit} />
-          </div>
-        ),
         footerRight: () => slotLabel("footerRight 页脚右侧"),
       },
     },
@@ -72,13 +66,13 @@ useFnCrud({ state: crudState });
 </script>
 
 <template>
-  <div class="crud-page slots-page">
+  <div class="crud-page">
     <FnCrud v-bind="crudState" />
   </div>
 </template>
 
 <style lang="less">
-.slots-page {
+.crud-form-slots-dialog {
   .form-slot-header-right {
     display: flex;
     align-items: center;
@@ -90,31 +84,25 @@ useFnCrud({ state: crudState });
     align-items: center;
     min-height: 24px;
     padding: 0 8px;
-    border: 1px solid #ffccc7;
-    border-radius: 4px;
-    color: #cf1322;
-    background: #fff2f0;
+    border: 1px solid color-mix(in srgb, var(--fn-color-primary) 35%, var(--fn-color-border));
+    border-radius: var(--fn-border-radius);
+    color: var(--fn-color-text);
+    background: color-mix(in srgb, var(--fn-color-primary) 12%, var(--fn-color-bg-elevated));
     white-space: nowrap;
   }
 
   .slot-band {
     padding: 10px 12px;
-    border: 1px solid #ffe58f;
-    border-radius: 6px;
-    color: #694b00;
-    background: #fffbe6;
-  }
-
-  .slot-footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    border: 1px solid color-mix(in srgb, var(--fn-color-primary) 50%, var(--fn-color-border));
+    border-radius: var(--fn-border-radius);
+    color: var(--fn-color-text);
+    background: color-mix(in srgb, var(--fn-color-primary) 20%, var(--fn-color-bg-elevated));
   }
 
   .form-slot-preview {
     max-width: 240px;
     overflow: hidden;
-    color: var(--fn-color-text-secondary, #667085);
+    color: var(--fn-color-text-secondary);
     text-overflow: ellipsis;
     white-space: nowrap;
   }

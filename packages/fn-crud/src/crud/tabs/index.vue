@@ -88,19 +88,31 @@ watch(
     font-size: inherit;
     white-space: nowrap;
     cursor: pointer;
+    transition: color 140ms ease;
+
+    &::after {
+      position: absolute;
+      right: 0;
+      bottom: -1px;
+      left: 0;
+      height: 2px;
+      background: var(--fn-color-primary);
+      content: "";
+      opacity: 0;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition:
+        opacity 140ms ease,
+        transform 180ms ease-out;
+    }
 
     &.active {
       color: var(--fn-color-text);
       font-weight: 600;
 
       &::after {
-        position: absolute;
-        right: 0;
-        bottom: -1px;
-        left: 0;
-        height: 2px;
-        background: var(--fn-color-primary);
-        content: "";
+        opacity: 1;
+        transform: scaleX(1);
       }
     }
   }
@@ -118,6 +130,13 @@ watch(
 
     .fn-tabs-item.active .fn-tabs-count {
       color: var(--fn-color-text-secondary);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fn-tabs-item,
+    .fn-tabs-item::after {
+      transition: none;
     }
   }
 }

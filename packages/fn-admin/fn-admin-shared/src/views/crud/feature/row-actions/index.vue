@@ -22,6 +22,7 @@ const state = reactive<FnCrudState<RowType>>({
     buttons: {
       more: {
         text: "更多",
+        type: "link",
         buttonType: "dropdown",
         items: [
           {
@@ -36,6 +37,7 @@ const state = reactive<FnCrudState<RowType>>({
     },
   },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: {
       key: "name",
       title: "通知规则",

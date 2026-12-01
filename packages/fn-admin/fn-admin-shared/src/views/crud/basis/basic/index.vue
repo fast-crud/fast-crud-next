@@ -22,7 +22,7 @@ const crudState = reactive<FnCrudState<RowType>>({
   rowHandle: { width: 150 },
   rowSelect: { crossPage: true },
   columns: {
-    id: { key: "id", title: "编号", cell: { width: 80 } },
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: {
       key: "name",
       title: "服务名称",

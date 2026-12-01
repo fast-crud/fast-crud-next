@@ -82,7 +82,7 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
     gap: 7px;
     padding: 0 12px;
     border: 1px solid transparent;
-    border-radius: var(--fn-border-radius, 6px);
+    border-radius: var(--fn-border-radius);
     color: var(--fn-color-text, #344054);
     background: transparent;
     isolation: isolate;
@@ -157,7 +157,7 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
     &:hover:not(:disabled) {
       border-color: var(--fn-button-primary);
       color: var(--fn-button-primary);
-      background: color-mix(in srgb, var(--fn-button-primary) 5%, white);
+      background: color-mix(in srgb, var(--fn-button-primary) 5%, var(--fn-color-bg-container));
     }
   }
   .fn-button-dashed {
@@ -214,7 +214,7 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
     }
   }
   .fn-button-default.fn-button-danger {
-    border-color: color-mix(in srgb, var(--fn-color-error, #dc3545) 35%, white);
+    border-color: color-mix(in srgb, var(--fn-color-error, #dc3545) 35%, var(--fn-color-border));
     color: var(--fn-color-error, #dc3545);
     background: transparent;
   }
@@ -233,34 +233,6 @@ function handleRippleTransitionEnd(event: TransitionEvent, id: number): void {
     .fn-button-ripple {
       transition: none;
       opacity: 0;
-    }
-  }
-  .dark & {
-    .fn-button {
-      // color: #d8dee8;
-    }
-    .fn-button-default {
-      border-color: #424b59;
-      background: #232a34;
-      &:hover:not(:disabled) {
-        color: var(--fn-button-primary);
-      }
-    }
-    .fn-button-dashed {
-      border-color: #505a68;
-    }
-    .fn-button-text,
-    .fn-button-link {
-      color: color-mix(in srgb, var(--fn-button-primary) 76%, white);
-    }
-    .fn-button-danger {
-      border-color: #c83b4a;
-      color: #fff;
-      background: #c83b4a;
-    }
-    .fn-button-default.fn-button-danger {
-      color: #ff7b87;
-      background: transparent;
     }
   }
 }

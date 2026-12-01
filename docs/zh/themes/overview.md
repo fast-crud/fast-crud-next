@@ -13,6 +13,7 @@ FnCrud 使用 `--fn-*` CSS 变量。应用可直接覆写 token，也可以选�
   --fn-color-primary: #146d62;
   --fn-color-text: #18332f;
   --fn-color-bg-container: #ffffff;
+  --fn-color-bg-elevated: #f7fbfa;
   --fn-color-border: #cddbd8;
 }
 
@@ -20,9 +21,14 @@ FnCrud 使用 `--fn-*` CSS 变量。应用可直接覆写 token，也可以选�
   --fn-color-primary: #56c5b6;
   --fn-color-text: #e1eeeb;
   --fn-color-bg-container: #172825;
+  --fn-color-bg-elevated: #203531;
   --fn-color-border: #405952;
 }
 ```
+
+FnCrud 的普通矩形控件使用 `--fn-border-radius`，各宿主适配器会映射宿主的通用圆角，也可以在应用中直接覆盖该变量。`FnCheckbox` 使用宿主复选框圆角（Ant Design Vue 的 `borderRadiusSM`、Element Plus 的 checkbox radius、Naive UI 的 `borderRadiusSmall`），通过 `--fn-checkbox-border-radius` 单独适配。`FnTag` 优先使用专用的 `--fn-tag-border-radius`，未提供时回退到通用圆角。圆形、胶囊形和全屏边缘等特殊形状仍按组件结构呈现。
+
+确认对话框和下拉菜单使用 `--fn-color-bg-elevated` 作为面板背景。`link` 模式的危险按钮使用 `--fn-color-error` 作为文字颜色，默认背景透明。FnModal、FnDrawer、下拉菜单及 Tooltip/Popover 在配置提供器内跟随最近 Provider 的主题变量，独立使用时挂载到 `body`。
 
 | 宿主 | 导入与调用 | 初始化位置 |
 | --- | --- | --- |

@@ -283,7 +283,7 @@ export function usePaginationProps(
     simple: props.pagination?.simple ?? false,
     showSizeChanger: props.pagination?.showSizeChanger ?? true,
     sizeChangerDisabled: props.pagination?.sizeChangerDisabled || preferencesLoaded?.value === false,
-    showQuickJumper: props.pagination?.showQuickJumper ?? false,
+    showQuickJumper: props.pagination?.showQuickJumper ?? true,
     showTotal: props.pagination?.showTotal || ((total: number) => `共 ${total} 条`),
     onChange,
   }));

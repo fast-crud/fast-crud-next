@@ -21,6 +21,7 @@ const state = reactive<FnCrudState<RowType>>({
   addForm: { dialog: { title: "安排维护窗口", buttons: { confirm: { text: "创建窗口" } } } },
   editForm: { dialog: { title: "修改维护窗口", buttons: { confirm: { text: "保存修改" } } } },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: {
       key: "name",
       title: "维护窗口",

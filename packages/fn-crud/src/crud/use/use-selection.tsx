@@ -44,6 +44,7 @@ export function createRowSelectionColumn(options: {
             modelValue={options.selectedRowKeys[0]}
             value={options.getRecordId(row, index)}
             label={`选择第 ${index + 1} 条记录`}
+            onClick={(event: MouseEvent) => event.stopPropagation()}
             onChange={() => options.changeSelection({ type: "row", row, index, selected: true })}
           />
         ) : (
@@ -51,6 +52,7 @@ export function createRowSelectionColumn(options: {
             class="fn-table-checkbox"
             text={`选择第 ${index + 1} 条记录`}
             modelValue={options.selectedRowKeys.includes(options.getRecordId(row, index))}
+            onClick={(event: MouseEvent) => event.stopPropagation()}
             onChange={(selected) => options.changeSelection({ type: "row", row, index, selected })}
           />
         ),

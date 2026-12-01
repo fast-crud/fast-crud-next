@@ -19,6 +19,7 @@
   --fn-color-info: var(--el-color-info);
   --fn-tag-font-size: var(--el-font-size-extra-small);
   --fn-border-radius: var(--el-border-radius-base);
+  --fn-checkbox-border-radius: var(--el-checkbox-border-radius, var(--el-border-radius-small));
   --fn-notification-border-radius: var(--el-notification-radius, 8px);
   --fn-control-height: var(--el-component-size);
   --fn-button-shadow: none;

@@ -2,6 +2,8 @@
 
 ## 表格和分页
 
+表格滚动区域与普通单元格共用主题的容器背景色。暂无数据或数据行未占满可用高度时，下方留白也使用该背景色。
+
 表格行悬停时，普通列和固定列统一使用主题的浅填充色。
 
 在 `columns.<字段>.cell` 中设置 `sortable: true` 后，点击该列的表头可在升序、降序和取消排序之间切换。未排序时箭头为灰色，排序后箭头使用主题主色，表头和整列单元格同时高亮。可在[分页、搜索与排序示例](../recipes/paging.md)中查看。
@@ -22,9 +24,8 @@
   <template #actionRight>
     <label>
       CRUD 字号
-      <FnInput
+      <FnInputNumber
         :model-value="crudState.size"
-        type="number"
         min="10"
         max="24"
         step="1"
@@ -35,7 +36,7 @@
 </FnCrud>
 ```
 
-`updateCrudSize` 仅将有效数字写回 `crudState.size`。示例中的 `FnInput` 从 `@fast-crud/fast-crud-next` 导入。
+`updateCrudSize` 仅将有效数字写回 `crudState.size`。示例中的 `FnInputNumber` 从 `@fast-crud/fast-crud-next` 导入。
 
 在 [Admin 动态计算示例](../demos/admin.md#动态计算示例怎么验证)的操作栏可直接体验。
 
@@ -49,7 +50,7 @@
 | `pagination.pageSize` | `number`，默认 `10` | 每页条数，用户保存的偏好优先。 |
 | `pagination.pageSizeOptions` | `string[]`，默认 `['10', '20', '50', '100']` | `FnSelect` 按配置顺序展示每页条数。当前值缺失时追加到末尾。 |
 | `pagination.showSizeChanger` | 布尔值，默认 `true` | 显示更改每页条数的入口。 |
-| `pagination.showQuickJumper` | 布尔值，默认 `false` | 显示跳页输入。 |
+| `pagination.showQuickJumper` | 布尔值，默认 `true` | 显示跳页输入。简洁分页示例中显式关闭。 |
 | `pagination.simple` | 布尔值，默认 `false` | 使用简洁分页。 |
 
 用户切页或修改页大小时，分别调用 `pagination['onUpdate:current']` 和 `pagination['onUpdate:pageSize']`。用户修改密度时调用根配置的 `['onUpdate:density']`。`useFnCrud` 将变更写回 state，并调用当前列表配置的回调。当前列表没有定义回调时，调用全局回调。
@@ -96,6 +97,8 @@ columns: {
 
 通过 `dialog` 传入弹窗配置。`dialog` 支持 `FnModal` 的公开属性，配置值会覆盖默认标题和内置按钮配置，未配置的弹窗属性继续使用 `FnModal` 默认值。
 
+多选字段使用 `FnSelect` 的单行标签布局。超出宽度的已选项折叠为 `+N`，点击标签的移除按钮会直接更新表单值，点击字段打开表格弹窗。
+
 ~~~ts
 reviewerId: {
   key: 'reviewerId',
@@ -112,7 +115,7 @@ reviewerId: {
 }
 ~~~
 
-该字段配置放在 `columns.reviewerId` 中。Admin 的 `/crud/component/table-select` 中，负责人字段为单选，复核人字段为跨页多选。
+该字段配置放在 `columns.reviewerId` 中。Admin 的 `/crud/component/table-select` 中，负责人字段为单选，复核人字段为跨页多选。两种模式都支持点击行选中，再次点击同一行取消选中。启用 `allowClear` 时，可以取消原有的全部选择并确认清空。
 
 常用配置包括 `width`（数字按像素处理，也支持 CSS 字符串）、`draggable`、`footer`、`title` 和 `buttons`。`dialog.buttons` 会与内置按钮深度合并，`reset` 默认隐藏，`confirm` 默认在没有暂存记录时禁用。
 

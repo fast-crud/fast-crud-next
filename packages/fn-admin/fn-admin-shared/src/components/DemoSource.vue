@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import { useClipboard } from "@vueuse/core";
 import { computed, ref } from "vue";
 import { FnButton, FnModal } from "@fast-crud/fast-crud-next";
 import { adminPreferences, adminText } from "../preferences";
@@ -17,6 +18,14 @@ const source = ref<string>();
 const highlightedSource = ref<string>();
 const loading = ref(false);
 const failed = ref(false);
+const copyFailed = ref(false);
+const clipboardSource = computed(() => source.value ?? "");
+const { copy, copied, isSupported } = useClipboard({ source: clipboardSource });
+const copyButtonText = computed(() => {
+  if (copyFailed.value) return adminText("复制失败", "Copy failed");
+  if (copied.value) return adminText("已复制", "Copied");
+  return adminText("复制源码", "Copy source");
+});
 
 async function openSource() {
   const load = loadSource.value;
@@ -35,6 +44,16 @@ async function openSource() {
     loading.value = false;
   }
 }
+
+async function copySource() {
+  if (source.value === undefined || !isSupported.value) return;
+  copyFailed.value = false;
+  try {
+    await copy();
+  } catch {
+    copyFailed.value = true;
+  }
+}
 </script>
 
 <template>
@@ -50,6 +69,13 @@ async function openSource() {
         <pre v-else tabindex="0"><code>{{ source }}</code></pre>
       </div>
       <template #footer="{ close }">
+        <FnButton
+          v-if="source !== undefined"
+          :text="copyButtonText"
+          :disabled="!isSupported"
+          :tooltip="isSupported ? undefined : adminText('当前环境不支持剪贴板', 'Clipboard is unavailable in this environment')"
+          :click="() => void copySource()"
+        />
         <FnButton :text="adminText('关闭', 'Close')" :click="close" />
       </template>
     </FnModal>

@@ -1,5 +1,6 @@
 import { markRaw, type Component } from "vue";
 import FnInput from "../../components/input/fn-input.vue";
+import FnInputNumber from "../../components/input/fn-input-number.vue";
 import FnSelect from "../../components/selection/fn-select.vue";
 import FnRadioGroup from "../../components/selection/fn-radio-group.vue";
 import FnCheckboxGroup from "../../components/selection/fn-checkbox-group.vue";
@@ -10,7 +11,7 @@ const input = markRaw(FnInput);
 const dictTag = markRaw(FnDictTag);
 const textInput = { name: input };
 const passwordInput = { name: input, type: "password" };
-const numberInput = { name: input, type: "number" };
+const numberInput = { name: markRaw(FnInputNumber) };
 const selectInput = { name: markRaw(FnSelect) };
 
 function dictChoices(name: Component, multiple = false) {

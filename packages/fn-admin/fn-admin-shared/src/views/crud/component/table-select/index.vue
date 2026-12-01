@@ -35,20 +35,20 @@ const ownerOptions = ownerDict.getOptions();
 const ownerCell = { name: markRaw(FnDictTag), options: ownerOptions, autoColor: true };
 const ownerCrudOptions = {
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 100 } },
     name: { key: "name", title: "负责人", cell: { width: 220 } },
-    id: { key: "id", title: "编号", cell: { width: 100 } },
   },
   pagination: { show: true, pageSize: 4, pageSizeOptions: ["4"] },
   request: { pageRequest: ownerPageRequest },
 };
 const state = reactive<FnCrudState<RowType>>({
   id: "shared-component-table-select",
-  heading: { title: "表格选择", description: "负责人字段演示单选，复核人字段演示跨页多选。" },
+  heading: { title: "表格选择", description: "负责人支持单选，复核人支持跨页多选。点击弹窗里的行可选中或取消选中。" },
   rowHandle: { width: 150 },
   columns: {
-    name: { key: "name", title: "名称", type: "text", form: { rules: [{ required: true, message: "请输入名称" }] }, search: { component: { placeholder: "请输入名称" } } },
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
+    name: { key: "name", title: "名称", type: "text", form: { rules: [{ required: true, message: "请输入名称" }] }, search: { show:true}  },
     ownerId: {
-      search: { component: { placeholder: "请输入负责人编号" } },
       key: "ownerId",
       title: "负责人",
       cell: { component: ownerCell },
@@ -57,7 +57,7 @@ const state = reactive<FnCrudState<RowType>>({
           name: markRaw(FnTableSelect),
           dict: ownerDict,
           crudOptions: ownerCrudOptions,
-          dialog: { width: "72vw", title: "选择负责人" },
+          dialog: { width: "800px", title: "选择负责人" },
         },
         rules: [{ required: true, message: "请选择负责人" }],
       },
@@ -66,7 +66,7 @@ const state = reactive<FnCrudState<RowType>>({
       search: { component: { placeholder: "请输入复核人编号" } },
       key: "reviewerId",
       title: "复核人（多选）",
-      cell: { component: ownerCell },
+      cell: { component: ownerCell ,width: 300},
       form: {
         component: {
           name: markRaw(FnTableSelect),
@@ -74,7 +74,7 @@ const state = reactive<FnCrudState<RowType>>({
           crudOptions: ownerCrudOptions,
           multiple: true,
           placeholder: "请选择复核人（多选）",
-          dialog: { width: "560px", title: "选择复核人（多选）" },
+          dialog: { width: "800px", title: "选择复核人（多选）" },
         },
       },
     },

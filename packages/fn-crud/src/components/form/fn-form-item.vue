@@ -5,7 +5,15 @@
       <div class="fn-form-item-field">
         <slot />
       </div>
-      <div class="fn-form-item-message" :class="{ 'fn-form-item-error-message': error, 'fn-form-item-help': !error && help }" :role="error ? 'alert' : undefined">
+      <div
+        class="fn-form-item-message"
+        :class="{
+          'fn-form-item-message--visible': error || help,
+          'fn-form-item-error-message': error,
+          'fn-form-item-help': !error && help,
+        }"
+        :role="error ? 'alert' : undefined"
+      >
         {{ error || help }}
       </div>
     </div>
@@ -57,6 +65,16 @@ provide(fnFormItemValidateKey, () => props.validate?.());
     min-height: 16px;
     font-size: var(--fn-crud-font-size, 12px);
     line-height: 16px;
+    opacity: 0;
+    translate: 0 -3px;
+    transition:
+      opacity 160ms ease,
+      translate 160ms ease;
+
+    &--visible {
+      opacity: 1;
+      translate: 0;
+    }
   }
 
   .fn-form-item-help {
@@ -65,6 +83,12 @@ provide(fnFormItemValidateKey, () => props.validate?.());
 
   .fn-form-item-error-message {
     color: #dc3545;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fn-form-item-message {
+      transition: none;
+    }
   }
 
   &.fn-form-item-error .fn-input {

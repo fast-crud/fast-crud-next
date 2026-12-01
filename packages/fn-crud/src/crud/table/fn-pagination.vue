@@ -38,7 +38,7 @@
       <FnSelect v-if="showSizeChanger" class="fn-pagination-size" aria-label="每页条数" :disabled="sizeChangerDisabled" :model-value="pageSize" :options="sizeOptions" @update:model-value="changePageSize" />
       <form v-if="showQuickJumper" class="fn-pagination-jump" @submit.prevent="submitJump">
         <span>跳至</span>
-        <input v-model="jumpInput" type="number" min="1" :max="pageCount" aria-label="跳转到页码" @keyup.enter="submitJump" />
+        <FnInputNumber v-model="jumpInput" min="1" :max="pageCount" aria-label="跳转到页码" style="width: 5em" @keyup.enter="submitJump" />
         <span>页</span>
       </form>
     </div>
@@ -49,6 +49,7 @@
 import { computed, ref } from "vue";
 import { ChevronLeft, ChevronRight } from "@lucide/vue";
 import type { CSSProperties } from "vue";
+import FnInputNumber from "../../components/input/fn-input-number.vue";
 import FnSelect from "../../components/selection/fn-select.vue";
 import type { FnOptionValue } from "../../components/selection/types";
 import type { FnPaginationProps } from "../../types/index.ts";
@@ -85,7 +86,7 @@ const pageItems = computed<Array<number | "ellipsis">>(() => {
   return [1, "ellipsis", activePage.value - 1, activePage.value, activePage.value + 1, "ellipsis", pageCount.value];
 });
 const paginationStyle = computed<CSSProperties>(() => (props.primaryColor ? ({ "--fn-pagination-primary": props.primaryColor } as CSSProperties) : {}));
-const jumpInput = ref("");
+const jumpInput = ref<number | undefined>();
 
 function changePage(current: number, nextPageSize: number): void {
   const nextPage = Math.min(Math.max(1, current), Math.max(1, Math.ceil(total.value / nextPageSize)));
@@ -104,7 +105,7 @@ function jumpToPage(value: number): void {
 }
 function submitJump(): void {
   jumpToPage(Number(jumpInput.value));
-  jumpInput.value = "";
+  jumpInput.value = undefined;
 }
 </script>
 
@@ -147,7 +148,7 @@ function submitJump(): void {
     justify-content: center;
     padding: 0;
     border: 1px solid transparent;
-    border-radius: var(--fn-border-radius, 6px);
+    border-radius: var(--fn-border-radius);
     color: inherit;
     background: transparent;
     cursor: pointer;
@@ -207,18 +208,6 @@ function submitJump(): void {
   .fn-pagination-jump {
     gap: 5px;
     white-space: nowrap;
-    input {
-      width: 42px;
-      height: 30px;
-      box-sizing: border-box;
-      padding: 0 5px;
-      border: 1px solid var(--fn-color-border);
-      border-radius: var(--fn-border-radius);
-      color: inherit;
-      background: transparent;
-      text-align: center;
-      font: inherit;
-    }
   }
   .dark & {
     .fn-pagination-arrow:disabled {

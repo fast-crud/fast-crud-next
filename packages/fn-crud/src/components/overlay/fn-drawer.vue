@@ -1,5 +1,5 @@
 <template>
-  <Teleport to="body">
+  <Teleport :to="overlayTarget" defer>
     <Transition name="fn-drawer">
       <div v-if="open" class="fn-drawer-mask" @mousedown.self="close">
         <section class="fn-drawer" :class="`fn-drawer--${placement}`" :style="drawerStyle" role="dialog" aria-modal="true" :aria-label="title">
@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { X } from "@lucide/vue";
 import { computed, inject, onBeforeUnmount, watch, type CSSProperties } from "vue";
-import { fnCrudFontSizeKey } from "../provider/context";
+import { fnCrudFontSizeKey, fnOverlayTargetKey } from "../provider/context";
 
 defineOptions({ name: "FnDrawer" });
 
@@ -31,6 +31,7 @@ const props = withDefaults(defineProps<{ open: boolean; title?: string; width?: 
 });
 const emit = defineEmits<{ "update:open": [value: boolean]; close: [] }>();
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
+const overlayTarget = inject(fnOverlayTargetKey, "body");
 const drawerStyle = computed<CSSProperties>(
   () =>
     ({
@@ -125,7 +126,7 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--fn-border-radius);
     color: var(--fn-color-text-secondary);
     background: transparent;
     cursor: pointer;

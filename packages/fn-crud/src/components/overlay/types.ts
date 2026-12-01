@@ -28,6 +28,7 @@ export interface FnModalInstance {
 
 export interface FnDialogProps<Form = Record<string, any>> {
   title: string;
+  class?: string;
   body?: () => VNodeChild;
   width?: number | string;
   draggable?: boolean;

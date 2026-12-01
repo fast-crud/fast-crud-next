@@ -2,7 +2,7 @@
   <span ref="anchor" class="fn-floating-anchor" @pointerenter="showTooltip" @pointerleave="hideTooltip" @focusin="showTooltip" @focusout="hideTooltip" @click="togglePopover">
     <slot :attrs="triggerAttrs" />
   </span>
-  <Teleport to="body">
+  <Teleport :to="overlayTarget" defer>
     <Transition name="fn-floating-panel">
       <div
         v-if="open"
@@ -27,7 +27,7 @@
 <script setup lang="tsx">
 import { computed, inject, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch, type CSSProperties } from "vue";
 import { getFloatingPosition, type FnFloatingPlacement } from "./floating-position";
-import { fnCrudFontSizeKey } from "../provider/context";
+import { fnCrudFontSizeKey, fnOverlayTargetKey } from "../provider/context";
 
 defineOptions({ name: "FnFloatingPanel" });
 
@@ -38,6 +38,7 @@ const props = defineProps<{
   disabled?: boolean;
 }>();
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
+const overlayTarget = inject(fnOverlayTargetKey, "body");
 const crudFontSizeStyle = computed<CSSProperties | undefined>(() =>
   crudFontSize
     ? ({
@@ -180,7 +181,7 @@ watch(
   overflow: auto;
   overflow-wrap: anywhere;
   border: 1px solid var(--fn-color-border-secondary);
-  border-radius: var(--fn-border-radius, 6px);
+  border-radius: var(--fn-border-radius);
   background: var(--fn-color-bg-elevated);
   box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
   color: var(--fn-color-text);

@@ -40,6 +40,7 @@ const state = reactive<FnCrudState<RowType>>({
   heading: { title: "下拉选择", description: "多选下拉展示八种自动配色，同时保留字典图标示例。" },
   rowHandle: { width: 150 },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: { key: "name", title: "单选下拉", type: "dict-select", dict: scopeDict, cell: { width: 140 }, form: { value: "测试" } },
     scopeMultiple: {
       key: "scopeMultiple",

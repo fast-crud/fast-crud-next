@@ -16,7 +16,7 @@ const loadDependency = (name: string) => {
     return { ...require(name), inject: (key: string, defaultValue: unknown) => (key === "crud-font-size" ? { value: 12 } : defaultValue) };
   }
   if (name === "@lucide/vue" || name === "./fn-button-base.vue") return {};
-  if (name === "../provider/context") return { fnCrudFontSizeKey: "crud-font-size" };
+  if (name === "../provider/context") return { fnCrudFontSizeKey: "crud-font-size", fnOverlayTargetKey: "overlay-target" };
   return require(name);
 };
 new Function("require", "module", "exports", compiled.outputText)(loadDependency, module, module.exports);
@@ -25,6 +25,10 @@ describe("FnDropdownButton", () => {
   it("不依赖 CRUD context 或表格尺寸注入", () => {
     expect(script.content).not.toContain("fnTableSizeKey");
     expect(script.content).not.toContain("context.value");
+  });
+
+  it("把菜单和遮罩 Teleport 到最近的 Provider 容器", () => {
+    expect(descriptor.template?.content).toMatch(/<Teleport :to="overlayTarget"\s+defer>/);
   });
 
   it("点击菜单按钮时切换菜单", async () => {

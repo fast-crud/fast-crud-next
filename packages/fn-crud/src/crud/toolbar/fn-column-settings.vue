@@ -268,7 +268,7 @@ function clearDrag(): void {
 .fn-column-settings-list {
   overflow: hidden;
   border: 1px solid var(--fn-color-border-secondary);
-  border-radius: 8px;
+  border-radius: var(--fn-border-radius);
   background: var(--fn-color-bg-container);
 }
 
@@ -344,7 +344,7 @@ function clearDrag(): void {
   display: inline-flex;
   overflow: hidden;
   border: 1px solid var(--fn-color-border);
-  border-radius: 7px;
+  border-radius: var(--fn-border-radius);
   button {
     display: inline-flex;
     width: 25px;
@@ -400,7 +400,7 @@ function clearDrag(): void {
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--fn-border-radius);
   color: var(--fn-color-text-tertiary);
   background: transparent;
   cursor: grab;
@@ -444,7 +444,7 @@ function clearDrag(): void {
   justify-content: center;
   gap: 8px;
   border: 1px solid var(--fn-color-border);
-  border-radius: 7px;
+  border-radius: var(--fn-border-radius);
   color: var(--fn-color-text);
   background: var(--fn-color-bg-container);
   cursor: pointer;

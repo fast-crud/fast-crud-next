@@ -45,7 +45,7 @@ function resetRows(): void {
         <div class="toolbar-actions"><ElButton @click="resetRows">刷新</ElButton><ElButton type="primary" @click="addRow">新增服务</ElButton></div>
       </div>
       <ElTable :data="rows" row-key="id" size="default" style="width: 100%">
-        <ElTableColumn prop="id" label="编号" width="100" />
+        <ElTableColumn prop="id" label="ID" width="100" />
         <ElTableColumn prop="name" label="服务名称" min-width="190" />
         <ElTableColumn prop="owner" label="负责人" width="140" />
         <ElTableColumn prop="environment" label="环境" width="120" />

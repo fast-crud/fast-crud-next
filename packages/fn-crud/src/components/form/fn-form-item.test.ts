@@ -47,13 +47,17 @@ describe("FnFormItem 提示区域", () => {
     const withError = await renderItem({ help: "辅助说明", error: "校验失败" });
     const empty = await renderItem({});
 
-    expect(withHelper).toContain('class="fn-form-item-help fn-form-item-message"');
+    expect(withHelper).toContain("fn-form-item-help");
+    expect(withHelper).toContain("fn-form-item-message");
+    expect(withHelper).toContain("fn-form-item-message--visible");
     expect(withHelper).toContain("辅助说明");
-    expect(withError).toContain('class="fn-form-item-error-message fn-form-item-message"');
+    expect(withError).toContain("fn-form-item-error-message");
+    expect(withError).toContain("fn-form-item-message");
     expect(withError).toContain('role="alert"');
     expect(withError).toContain("校验失败");
     expect(withError).not.toContain("辅助说明");
     expect(empty).toContain('class="fn-form-item-message"');
+    expect(empty).not.toContain("fn-form-item-message--visible");
   });
 
   it("控件插槽与提示信息分行渲染", async () => {
@@ -61,7 +65,8 @@ describe("FnFormItem 提示区域", () => {
 
     expect(html).toContain('<div class="fn-form-item-field">');
     expect(html).toContain("<textarea></textarea>");
-    expect(html).toContain('class="fn-form-item-help fn-form-item-message"');
+    expect(html).toContain("fn-form-item-help");
+    expect(html).toContain("fn-form-item-message");
     expect(html.indexOf("</textarea>")).toBeLessThan(html.indexOf("辅助说明"));
   });
 });

@@ -29,7 +29,7 @@ const state = reactive({
   id: "request-mock-services",
   heading: { title: "Mock 请求示例", description: "输入服务名称后查询，或点击「新增」提交记录，观察列表刷新。" },
   columns: {
-    id: { key: "id", title: "编号", cell: { width: 84 } },
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 84 } },
     name: {
       key: "name",
       title: "服务名称",

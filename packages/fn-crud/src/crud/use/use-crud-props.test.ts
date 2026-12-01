@@ -298,6 +298,16 @@ it("当前 pageSize 不在选项中时追加到末尾", () => {
   expect(pagination.pageSizeOptions).toEqual(["10", "20", "50", "100", "5"]);
 });
 
+it("默认显示跳页输入并允许分页配置关闭", () => {
+  const page = { current: 1, pageSize: 10, total: 20 };
+  const onChange = vi.fn();
+  const defaultPagination = usePaginationProps({ columns: {}, request: { pageRequest: vi.fn() }, pagination: {} }, page, onChange).value;
+  const hiddenJumper = usePaginationProps({ columns: {}, request: { pageRequest: vi.fn() }, pagination: { showQuickJumper: false } }, page, onChange).value;
+
+  expect(defaultPagination.showQuickJumper).toBe(true);
+  expect(hiddenJumper.showQuickJumper).toBe(false);
+});
+
 it("切换每页条数后保留配置的选项顺序", () => {
   const props: FnCrudOptions = { columns: {}, request: { pageRequest: vi.fn() }, pagination: { pageSizeOptions: ["50", "10", "20"] } };
   const page = reactive({ current: 1, pageSize: 10, total: 100 });

@@ -75,10 +75,9 @@ function change(event: Event): void {
     border-radius: 50%;
     background: var(--fn-color-bg-container, #fff);
     pointer-events: none;
-  }
-
-  &.is-checked .fn-radio-icon {
-    border-color: var(--fn-color-primary, #1677ff);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
 
     &::after {
       position: absolute;
@@ -86,12 +85,32 @@ function change(event: Event): void {
       border-radius: 50%;
       background: var(--fn-color-primary, #1677ff);
       content: "";
+      opacity: 0;
+      scale: 0;
+      transition:
+        opacity 120ms ease,
+        scale 180ms cubic-bezier(0.12, 0.4, 0.29, 1.46);
+    }
+  }
+
+  &.is-checked .fn-radio-icon {
+    border-color: var(--fn-color-primary, #1677ff);
+    &::after {
+      opacity: 1;
+      scale: 1;
     }
   }
 
   &.is-disabled .fn-radio-icon {
     background: var(--fn-color-fill-secondary, #f2f4f7);
     opacity: 0.7;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fn-radio-icon,
+    .fn-radio-icon::after {
+      transition: none;
+    }
   }
 }
 </style>

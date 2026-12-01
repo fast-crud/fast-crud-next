@@ -32,7 +32,13 @@
                   />
                 </span>
               </span>
-              <span v-if="!columnResizeDisabled && column.resizable !== false" class="fn-table-resize-handle" title="调节列宽度" @pointerdown.stop="startResize($event, column)" @click.stop />
+              <span
+                v-if="!columnResizeDisabled && column.resizable !== false"
+                class="fn-table-resize-handle"
+                title="调节列宽度"
+                @pointerdown.stop="startResize($event, column)"
+                @click.stop
+              />
             </th>
           </tr>
         </thead>
@@ -326,6 +332,7 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
     flex: 1;
     box-sizing: border-box;
     overflow: auto;
+    background: var(--fn-color-bg-container);
     border-top: 1px solid var(--fn-color-border-secondary);
     border-bottom: 1px solid var(--fn-color-border-secondary);
     margin: 0;
@@ -456,7 +463,11 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
       bottom: 6px;
       width: 8px;
       border-right: 1px solid transparent;
+      opacity: 0;
       cursor: col-resize;
+      transition:
+        opacity 120ms ease,
+        border-color 120ms ease;
     }
 
     // .fn-table-resize-handle::after {
@@ -471,6 +482,7 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
     // }
 
     th:hover .fn-table-resize-handle {
+      opacity: 1;
       border-right-color: var(--fn-color-border);
     }
 
@@ -480,6 +492,7 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
       }
 
       th:hover .fn-table-resize-handle {
+        opacity: 1;
         border-right: 0;
       }
     }
@@ -492,6 +505,12 @@ function getRowKey(row: FnTableRowRecord, index: number): string | number {
       background: var(--fn-color-bg-container);
       overflow: hidden;
       vertical-align: middle;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fn-table-resize-handle {
+      transition: none;
     }
   }
 

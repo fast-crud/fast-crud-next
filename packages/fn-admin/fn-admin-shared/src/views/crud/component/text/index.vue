@@ -1,6 +1,6 @@
 <script setup lang="tsx">
 import { markRaw, reactive } from "vue";
-import { FnCrud, FnInput, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
+import { FnCopyable, FnCrud, FnInputNumber, type FnCrudState, useFnCrud } from "@fast-crud/fast-crud-next";
 import { createCrudApi } from "../../../../service/crud-api";
 
 defineOptions({ name: "CrudComponentTextDemo" });
@@ -18,14 +18,15 @@ const request = createCrudApi<RowType>("FnAdminDemoComponentText");
 
 const state = reactive<FnCrudState<RowType>>({
   id: "shared-component-text",
-  heading: { title: "文本输入", description: "在新增或编辑表单中使用文本输入组件。" },
+  heading: { title: "文本输入", description: "在新增或编辑表单中使用文本、数字及组合输入控件。" },
   rowHandle: { width: 150 },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: {
       key: "name",
       title: "普通文本",
       type: "text",
-      cell: { width: 180 },
+      cell: { width: 180, component: { name: markRaw(FnCopyable), vModel: "text" } },
       form: { rules: [{ required: true, message: "请输入名称" }] },
       search: { component: { placeholder: "搜索普通文本" } },
     },
@@ -33,30 +34,27 @@ const state = reactive<FnCrudState<RowType>>({
       key: "numberText",
       title: "数字输入",
       type: "text",
-      cell: { width: 140 },
-      form: { component: { name: markRaw(FnInput), type: "number" }, value: 10 },
+      cell: { width: 140, component: { name: markRaw(FnCopyable), vModel: "text" } },
+      form: { component: { name: markRaw(FnInputNumber) }, value: 10 },
       search: { component: { placeholder: "搜索数字输入" } },
     },
     priceText: {
-      key: "priceText",
       title: "前后缀输入",
       type: "text",
       cell: { width: 160 },
-      form: { component: { name: markRaw(FnInput), prefix: "¥", suffix: "RMB" }, value: "100" },
+      form: { component: { prefix: "¥", suffix: "RMB" }, value: "100" },
     },
     searchText: {
-      key: "searchText",
       title: "后置按钮",
       type: "text",
       cell: { width: 220 },
-      form: { component: { name: markRaw(FnInput), placeholder: "输入服务名称", afterButton: { text: "搜索" } }, value: "" },
+      form: { component: { placeholder: "输入服务名称", afterButton: { text: "搜索" } }, value: "" },
     },
     longText: {
-      key: "longText",
       title: "多行文本",
       type: "textarea",
       cell: { width: 260, ellipsis: true, tooltip: true },
-      form: { component: { name: markRaw(FnInput), multiline: true }, value: "请输入多行内容" },
+      form: { value: "请输入多行内容" },
     },
   },
   request,

@@ -32,9 +32,11 @@
       @input="handleInput"
       @blur="$emit('blur', $event)"
     />
-    <button v-if="canClear && !attrs.readonly" type="button" class="fn-input-clear" aria-label="清除文本" title="清除文本" @mousedown.prevent @click.stop="clearValue">
-      <X width="1em" height="1em" aria-hidden="true" />
-    </button>
+    <Transition name="fn-input-clear">
+      <button v-if="canClear && !attrs.readonly" type="button" class="fn-input-clear" aria-label="清除文本" title="清除文本" @mousedown.prevent @click.stop="clearValue">
+        <X width="1em" height="1em" aria-hidden="true" />
+      </button>
+    </Transition>
     <span v-if="suffix" class="fn-input-suffix">{{ suffix }}</span>
     <button
       v-if="afterButton"
@@ -124,7 +126,7 @@ function handleAfterButtonClick(event: MouseEvent): void {
     align-items: center;
     overflow: hidden;
     border: 1px solid var(--fn-color-border, #d0d5dd);
-    border-radius: var(--fn-border-radius, 5px);
+    border-radius: var(--fn-border-radius);
     background: var(--fn-color-bg-container, #fff);
     transition:
       border-color var(--fn-focus-duration, 120ms) ease-out,
@@ -217,10 +219,11 @@ function handleAfterButtonClick(event: MouseEvent): void {
     padding: 0;
     transform: translateY(-50%);
     border: 0;
-    border-radius: var(--fn-border-radius, 5px);
+    border-radius: var(--fn-border-radius);
     color: var(--fn-color-text-secondary, #536176);
     background: transparent;
     cursor: pointer;
+    scale: 1;
 
     &:hover {
       color: var(--fn-color-text, #172033);
@@ -238,6 +241,26 @@ function handleAfterButtonClick(event: MouseEvent): void {
 
     &:focus-visible {
       outline-color: var(--fn-color-primary, #1677ff);
+    }
+  }
+
+  .fn-input-clear-enter-active,
+  .fn-input-clear-leave-active {
+    transition:
+      opacity var(--fn-focus-duration, 120ms) ease,
+      scale var(--fn-focus-duration, 120ms) ease;
+  }
+
+  .fn-input-clear-enter-from,
+  .fn-input-clear-leave-to {
+    opacity: 0;
+    scale: 0.8;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fn-input-clear-enter-active,
+    .fn-input-clear-leave-active {
+      transition: none;
     }
   }
 
@@ -260,7 +283,7 @@ function handleAfterButtonClick(event: MouseEvent): void {
   min-height: var(--fn-control-height, 32px);
   padding: 4px 10px;
   border: 1px solid var(--fn-color-border, #d0d5dd);
-  border-radius: var(--fn-border-radius, 5px);
+  border-radius: var(--fn-border-radius);
   outline: none;
   color: var(--fn-color-text, #344054);
   background: var(--fn-color-bg-container, #fff);
@@ -268,6 +291,10 @@ function handleAfterButtonClick(event: MouseEvent): void {
   transition:
     border-color var(--fn-focus-duration, 120ms) ease-out,
     box-shadow var(--fn-focus-duration, 120ms) ease-out;
+
+  &[type="number"]:not(.fn-input--has-clear) {
+    padding-right: 2px;
+  }
 
   &--has-clear {
     padding-right: 36px;

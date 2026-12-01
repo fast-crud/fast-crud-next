@@ -2,34 +2,36 @@
   <div
     ref="field"
     class="fn-select"
-    :class="[attrs.class, { 'is-open': open, 'is-disabled': disabled, 'fn-select--single-line': singleLine }]"
+    :class="[attrs.class, { 'is-open': open, 'is-disabled': disabled, 'fn-select--multiple': multiple, 'fn-select--single-line': singleLine, 'fn-select--dialog': openDialog }]"
     :style="[attrs.style as StyleValue, minWidthStyle]"
     @click="openFromField"
     @focusout="handleFocusOut"
   >
     <div ref="content" class="fn-select-content" :class="{ 'fn-select-content--single-line': singleLine }">
       <template v-if="multiple">
-        <FnTag
-          v-for="(item, index) in selected"
-          :key="valueKey(item.value)"
-          class="fn-select-tag"
-          :class="{ 'fn-select-measure': singleLine && index >= visibleTagCount }"
-          :aria-hidden="(singleLine && index >= visibleTagCount) || undefined"
-        >
-          <span class="fn-select-tag-label" :title="item.label">{{ item.label }}</span>
-          <button
-            v-if="!disabled && !item.disabled"
-            type="button"
-            class="fn-select-remove"
-            tabindex="-1"
-            :aria-label="'移除 ' + item.label"
-            :title="'移除 ' + item.label"
-            @mousedown.prevent
-            @click.stop="remove(item.value)"
+        <TransitionGroup name="fn-select-tag" tag="span" class="fn-select-tag-list">
+          <FnTag
+            v-for="(item, index) in selected"
+            :key="valueKey(item.value)"
+            class="fn-select-tag"
+            :class="{ 'fn-select-measure': singleLine && index >= visibleTagCount }"
+            :aria-hidden="(singleLine && index >= visibleTagCount) || undefined"
           >
-            <X width="1em" height="1em" aria-hidden="true" />
-          </button>
-        </FnTag>
+            <span class="fn-select-tag-label" :title="item.label">{{ item.label }}</span>
+            <button
+              v-if="!disabled && !item.disabled"
+              type="button"
+              class="fn-select-remove"
+              tabindex="-1"
+              :aria-label="'移除 ' + item.label"
+              :title="'移除 ' + item.label"
+              @mousedown.prevent
+              @click.stop="remove(item.value)"
+            >
+              <X width="1em" height="1em" aria-hidden="true" />
+            </button>
+          </FnTag>
+        </TransitionGroup>
         <template v-if="singleLine">
           <span
             v-if="hiddenTags.length"
@@ -45,7 +47,22 @@
           <span ref="inputProbe" class="fn-select-input-probe fn-select-measure" aria-hidden="true" />
         </template>
       </template>
+      <button
+        v-if="openDialog"
+        ref="input"
+        v-bind="inputAttrs()"
+        class="fn-select-input fn-select-dialog-trigger"
+        type="button"
+        :aria-label="String(attrs['aria-label'] || label || placeholder)"
+        aria-haspopup="dialog"
+        :aria-expanded="dialogOpen"
+        :disabled="disabled"
+        @keydown.backspace="handleKeydown"
+      >
+        {{ inputPlaceholder }}
+      </button>
       <input
+        v-else
         ref="input"
         v-bind="inputAttrs()"
         class="fn-select-input"
@@ -65,24 +82,26 @@
       />
     </div>
     <div class="fn-select-actions">
-      <button
-        v-if="clearable && canClear && !disabled"
-        type="button"
-        class="fn-select-action fn-select-clear"
-        tabindex="-1"
-        aria-label="清空选择"
-        title="清空选择"
-        @mousedown.prevent
-        @click.stop="clear"
-      >
-        <X width="1em" height="1em" aria-hidden="true" />
-      </button>
+      <Transition name="fn-select-clear">
+        <button
+          v-if="clearable && canClear && !disabled"
+          type="button"
+          class="fn-select-action fn-select-clear"
+          tabindex="-1"
+          aria-label="清空选择"
+          title="清空选择"
+          @mousedown.prevent
+          @click.stop="clear"
+        >
+          <X width="1em" height="1em" aria-hidden="true" />
+        </button>
+      </Transition>
       <button
         type="button"
         class="fn-select-action fn-select-toggle"
         tabindex="-1"
         :disabled="disabled"
-        :aria-label="open ? '收起选项' : '展开选项'"
+        :aria-label="openDialog ? '打开选择对话框' : open ? '收起选项' : '展开选项'"
         @mousedown.prevent
         @click.stop="toggle"
       >
@@ -90,7 +109,7 @@
       </button>
     </div>
   </div>
-  <Teleport to="body">
+  <Teleport v-if="!openDialog" :to="overlayTarget" defer>
     <Transition name="fn-select-panel">
       <div v-if="open" ref="panel" class="fn-select-panel" :style="[panelStyle, crudFontSizeStyle]">
         <div :id="listId" role="listbox">
@@ -108,7 +127,7 @@
             @click="choose(option)"
           >
             <span :title="option.label">{{ option.label }}</span>
-            <Check v-if="selectedValues.includes(option.value)" width="1em" height="1em" aria-hidden="true" />
+            <Check class="fn-select-option-check" :class="{ 'is-visible': selectedValues.includes(option.value) }" width="1em" height="1em" aria-hidden="true" />
           </div>
         </div>
         <div v-if="filteredOptions.length === 0" class="fn-select-empty" role="status">无匹配选项</div>
@@ -120,7 +139,7 @@
 <script setup lang="tsx">
 import { Check, ChevronDown, X } from "@lucide/vue";
 import { computed, inject, nextTick, ref, useAttrs, useId, watch, type CSSProperties, type StyleValue } from "vue";
-import { fnCrudFontSizeKey } from "../provider/context";
+import { fnCrudFontSizeKey, fnOverlayTargetKey } from "../provider/context";
 import FnTag from "../tag/fn-tag.vue";
 import { countVisibleTags } from "./select-tag-layout";
 import type { FnOptionValue, FnSelectOption } from "./types";
@@ -137,12 +156,15 @@ const props = withDefaults(
     disabled?: boolean;
     label?: string;
     placeholder?: string;
+    openDialog?: () => void;
+    dialogOpen?: boolean;
   }>(),
   { modelValue: undefined, options: () => [], placeholder: "请选择", wrap: true },
 );
 const emit = defineEmits<{ "update:modelValue": [value: FnOptionValue | FnOptionValue[]] }>();
 
 const attrs = useAttrs();
+const overlayTarget = inject(fnOverlayTargetKey, "body");
 const crudFontSize = inject(fnCrudFontSizeKey, undefined);
 const crudFontSizeStyle = computed<CSSProperties | undefined>(() =>
   crudFontSize
@@ -155,7 +177,7 @@ const crudFontSizeStyle = computed<CSSProperties | undefined>(() =>
 const field = ref<HTMLElement>();
 const content = ref<HTMLElement>();
 const inputProbe = ref<HTMLElement>();
-const input = ref<HTMLInputElement>();
+const input = ref<HTMLInputElement | HTMLButtonElement>();
 const panel = ref<HTMLElement>();
 const open = ref(false);
 const query = ref("");
@@ -224,10 +246,18 @@ function close(): void {
 function openFromField(): void {
   if (props.disabled) return;
   input.value?.focus();
+  if (props.openDialog) {
+    props.openDialog();
+    return;
+  }
   show();
 }
 
 function toggle(): void {
+  if (props.openDialog) {
+    openFromField();
+    return;
+  }
   if (open.value) close();
   else show();
   input.value?.focus();
@@ -447,7 +477,7 @@ watch(
   padding: 2px 4px 2px 8px;
   gap: 2px;
   border: 1px solid var(--fn-color-border, #d0d5dd);
-  border-radius: var(--fn-border-radius, 5px);
+  border-radius: var(--fn-border-radius);
   background: var(--fn-color-bg-container, #fff);
   color: var(--fn-color-text, #344054);
   font: inherit;
@@ -475,6 +505,10 @@ watch(
 
   &.fn-select--single-line {
     min-width: min(100%, 144px);
+  }
+
+  &.fn-select--multiple {
+    padding: 2px 4px 2px 4px;
   }
 
   .fn-select-content {
@@ -508,13 +542,47 @@ watch(
     }
   }
 
+  &.fn-select--dialog:not(.is-disabled),
+  .fn-select-dialog-trigger:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .fn-select-dialog-trigger {
+    overflow: hidden;
+    color: var(--fn-color-text-tertiary);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .fn-select-tag,
+  .fn-select-overflow {
+    --fn-tag-bg: color-mix(in srgb, var(--fn-color-fill-alter, #f5f7fa) 95%, var(--fn-color-text, #344054));
+    padding: 1px;
+    padding-inline-start: 6px;
+  }
+
   .fn-select-tag {
     display: inline-flex;
     align-items: center;
     min-width: 0;
-    padding: 0 3px 0 6px;
     gap: 2px;
-    line-height: 20px;
+  }
+
+  .fn-select-tag-list {
+    display: contents;
+  }
+
+  .fn-select-tag-enter-active,
+  .fn-select-tag-leave-active {
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease;
+  }
+
+  .fn-select-tag-enter-from,
+  .fn-select-tag-leave-to {
+    opacity: 0;
+    transform: scale(0.86);
   }
 
   .fn-select-tag-label {
@@ -551,14 +619,13 @@ watch(
   .fn-select-overflow {
     flex: none;
     width: max-content;
-    padding: 0 5px;
+    padding-inline-end: 6px;
     border: 1px solid var(--fn-color-border-secondary, #edf0f4);
-    border-radius: 4px;
-    background: var(--fn-color-fill-alter, #f5f7fa);
+    border-radius: var(--fn-border-radius);
+    background: var(--fn-tag-bg);
     color: var(--fn-color-text-secondary, #536176);
     font-size: var(--fn-crud-font-size, 12px);
     font-variant-numeric: tabular-nums;
-    line-height: 20px;
     white-space: nowrap;
   }
 
@@ -595,7 +662,7 @@ watch(
     height: 24px;
     padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: var(--fn-border-radius);
     color: var(--fn-color-text-secondary, #536176);
     background: transparent;
     cursor: pointer;
@@ -613,6 +680,20 @@ watch(
     width: 18px;
     height: 20px;
   }
+
+  .fn-select-clear-enter-active,
+  .fn-select-clear-leave-active {
+    transition:
+      opacity 120ms ease,
+      transform 120ms ease;
+  }
+
+  .fn-select-clear-enter-from,
+  .fn-select-clear-leave-to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
   .fn-select-toggle svg {
     transition: transform 120ms ease;
   }
@@ -623,14 +704,14 @@ watch(
 
 .fn-select-panel {
   position: fixed;
-  z-index: var(--fn-select-z-index, 1100);
+  z-index: var(--fn-select-z-index, 1101);
   box-sizing: border-box;
   max-height: 240px;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 4px;
   border: 1px solid var(--fn-color-border-secondary, #e1e6ed);
-  border-radius: 7px;
+  border-radius: var(--fn-border-radius);
   color: var(--fn-color-text, #344054);
   background: var(--fn-color-bg-elevated, #fff);
   box-shadow:
@@ -645,8 +726,17 @@ watch(
     min-height: 32px;
     padding: 4px 8px;
     gap: 10px;
-    border-radius: 4px;
+    border-radius: var(--fn-border-radius);
     cursor: pointer;
+    transition: background-color 120ms ease;
+
+    & + .fn-select-option {
+      margin-block-start: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
 
     > span {
       overflow: hidden;
@@ -655,10 +745,21 @@ watch(
     }
     &.is-selected {
       background: color-mix(in srgb, var(--fn-color-primary, #1677ff) 12%, transparent);
-      svg {
-        flex: none;
-        color: var(--fn-color-primary, #1677ff);
-      }
+    }
+
+    .fn-select-option-check {
+      flex: none;
+      color: var(--fn-color-primary, #1677ff);
+      opacity: 0;
+      scale: 0.7;
+      transition:
+        opacity 120ms ease,
+        scale 160ms cubic-bezier(0.12, 0.4, 0.29, 1.46);
+    }
+
+    &.is-selected .fn-select-option-check {
+      opacity: 1;
+      scale: 1;
     }
     &.is-active {
       background: var(--fn-color-fill-secondary, #f5f7fa);
@@ -679,6 +780,14 @@ watch(
 @media (prefers-reduced-motion: reduce) {
   .fn-select,
   .fn-select .fn-select-toggle svg {
+    transition: none;
+  }
+
+  .fn-select-tag-enter-active,
+  .fn-select-tag-leave-active,
+  .fn-select-clear-enter-active,
+  .fn-select-clear-leave-active,
+  .fn-select-option-check {
     transition: none;
   }
 }

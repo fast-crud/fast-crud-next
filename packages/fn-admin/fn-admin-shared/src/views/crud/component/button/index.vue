@@ -26,6 +26,7 @@ const state = reactive<FnCrudState<RowType>>({
   },
   rowHandle: { width: 150 },
   columns: {
+    id: { key: "id", title: "ID", form: { show: false }, cell: { order: 0, width: 80 } },
     name: { key: "name", title: "按钮名称", type: "text", cell: { width: 180 }, form: { value: "按钮示例" } },
     buttonText: {
       key: "buttonText",

@@ -1,4 +1,5 @@
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, Teleport } from "vue";
+import { readFileSync } from "node:fs";
 import { renderToString, type SSRContext } from "vue/server-renderer";
 import { expect, it } from "vitest";
 import FnConfigProvider from "../provider/fn-config-provider.vue";
@@ -11,61 +12,28 @@ const options = [
   { value: "active", label: "启用" },
 ];
 
-it.each([true, false])("为下拉 Teleport 选择挂载容器（有 Provider：%s）", async (withProvider) => {
-  interface TestNode {
-    text?: string;
-    className?: string;
-    parent?: TestNode;
-    children: TestNode[];
-  }
-
-  const createNode = (text?: string): TestNode => ({ text, children: [] });
-  const root = createNode();
-  const body = createNode();
-  function remove(node: TestNode) {
-    const siblings = node.parent?.children;
-    if (siblings) siblings.splice(siblings.indexOf(node), 1);
-    node.parent = undefined;
-  }
-  const renderer = createRenderer<TestNode, TestNode>({
-    createElement: () => createNode(),
-    createComment: createNode,
-    createText: createNode,
-    insert(node, parent, anchor) {
-      remove(node);
-      node.parent = parent;
-      parent.children.splice(anchor ? parent.children.indexOf(anchor) : parent.children.length, 0, node);
-    },
-    remove,
-    parentNode: (node) => node.parent ?? null,
-    nextSibling: (node) => node.parent?.children[node.parent.children.indexOf(node) + 1] ?? null,
-    setText: (node, value) => (node.text = value),
-    setElementText: (node, value) => (node.text = value),
-    patchProp(node, key, _oldValue, value) {
-      if (key === "class") node.className = value;
-    },
-    querySelector: (selector) => (selector === "body" ? body : null),
-  });
+it("嵌套 Provider 时把下拉挂载到内层 Provider，没有 Provider 时挂载到 body", async () => {
   const select = () => h(FnSelect, { options });
-  const app = renderer.createApp(() =>
-    withProvider
-      ? h(FnConfigProvider, null, () => h(FnConfigProvider, null, () => h(Teleport, { to: "body" }, [select()])))
-      : select(),
-  );
-  app.mount(root);
+  const standaloneContext: SSRContext = {};
+  await renderToString(createSSRApp(select), standaloneContext);
+  expect(standaloneContext.teleports?.body).toBeDefined();
 
-  try {
-    await nextTick();
-    expect(body.children.filter((node) => node.text === "")).toHaveLength(2);
-    if (withProvider) {
-      const outer = root.children[0];
-      const inner = outer.children.find((node) => node.className?.includes("fn-config-provider"));
-      const overlayHost = inner?.children.find((node) => node.className === "fn-config-provider-overlays");
-      expect(overlayHost?.children.filter((node) => node.text === "")).toHaveLength(2);
-    }
-  } finally {
-    app.unmount();
-  }
+  const providerContext: SSRContext = {};
+  const app = createSSRApp(() => h(FnConfigProvider, null, () => h(FnConfigProvider, { id: "inner-provider" }, select)));
+  const html = await renderToString(app, providerContext);
+  const targets = [...html.matchAll(/<div[^>]*class="fn-config-provider-overlays"[^>]*>/g)].map((match) => {
+    return match[0].match(/id="([^"]+)"/)?.[1];
+  });
+  expect(targets).toHaveLength(2);
+  expect(html.indexOf('id="inner-provider"')).toBeLessThan(html.indexOf(`id="${targets[1]}"`));
+  expect(Object.keys(providerContext.teleports ?? {})).toEqual([`[id="${targets[1]}"]`]);
+
+  const teleportedContext: SSRContext = {};
+  const teleportedApp = createSSRApp(() => h(FnConfigProvider, null, () => h(Teleport, { to: "body" }, [select()])));
+  const teleportedHtml = await renderToString(teleportedApp, teleportedContext);
+  const [providerTarget] = teleportedHtml.match(/id="([^"]+)" class="fn-config-provider-overlays"/)?.slice(1) ?? [];
+  expect(providerTarget).toBeDefined();
+  expect(Object.keys(teleportedContext.teleports ?? {})).toContain(`[id="${providerTarget}"]`);
 });
 
 it("多选显示数组中的所有选中项，包括数字和布尔值", async () => {
@@ -77,6 +45,18 @@ it("多选显示数组中的所有选中项，包括数字和布尔值", async (
   expect(html).toContain('aria-label="移除 零"');
   expect(html).toContain('aria-label="移除 否"');
   expect(html).not.toContain('aria-label="移除 启用"');
+});
+
+it("选项勾选图标保留节点以支持显隐过渡", async () => {
+  const source = readFileSync(new URL("./fn-select.vue", import.meta.url), "utf8");
+
+  expect(source).toContain("fn-select-option-check");
+});
+
+it("清除按钮使用 Transition 包裹显隐", async () => {
+  const source = readFileSync(new URL("./fn-select.vue", import.meta.url), "utf8");
+
+  expect(source).toContain('<Transition name="fn-select-clear">');
 });
 
 it("多选显示外部写入的单个值", async () => {
